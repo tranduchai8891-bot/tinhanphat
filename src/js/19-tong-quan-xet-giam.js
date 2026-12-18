@@ -313,6 +313,7 @@ function goNav(k){
   if(k==='team')return openTeam();
   if(k==='review')return openReview();
   if(k==='profiles')return openProfiles();
+  if(k==='grades')return openGrades();
   closeTeamPages();
   navMainK='calc';setNav(null);
   setTimeout(()=>window.scrollTo({top:0,behavior:'smooth'}),60);

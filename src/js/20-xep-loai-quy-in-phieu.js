@@ -101,7 +101,7 @@ function openGrades(){
   renderGrades();
   document.getElementById('gradeOverlay').style.display='flex';
   document.getElementById('gradeScroll').scrollTop=0;
-  setNav('team');
+  setNav('grades');
 }
 function closeGrades(){document.getElementById('gradeOverlay').style.display='none';setNav(null);}
 function gradeRowsFor(qk){

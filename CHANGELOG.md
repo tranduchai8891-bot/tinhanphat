@@ -1,5 +1,12 @@
 # Nhật ký thay đổi
 
+## v98 — 18/12/2026
+
+- **Thanh điều hướng dưới đáy** thu còn 3/4 chiều cao: khoảng 47px, trước đây 63px. Biểu tượng 18px, chữ 10,5px. Phần chừa trống cuối trang và cuối các popup cũng giảm theo.
+- Thêm mục **"Xếp loại"** giữa "Hồ sơ" và "Xét giảm". Bấm vào sẽ mở trang Xếp loại thi đua theo quý, và mục này sáng khi trang đang mở. Hồ sơ đang khóa thì hỏi mã PIN trước.
+- Phụ đề đầu trang "Tra cứu thời gian chấp hành và điều kiện giảm án": đưa thay đổi đã sửa trực tiếp trên GitHub ngày 14/12 vào `src/`, để lần ghép sau không bị mất và kiểm thử tự động báo xanh trở lại.
+- Kiểm thử: thêm kiểm tra thanh điều hướng 5 mục, chiều cao, nút Xếp loại, hỏi PIN khi khóa.
+
 ## v97 — 01/11/2026
 
 **Chính sách bảo mật nội dung (CSP)**

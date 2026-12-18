@@ -533,15 +533,16 @@ html.no-scroll,body.no-scroll{overflow:hidden;height:100%;touch-action:none;-web
 .history-link-btn.export:active{background:#616161}
 .history-link-btn.danger{background:#7f1d1d}
 /* Thanh điều hướng dưới đáy */
-body{padding-bottom:calc(66px + env(safe-area-inset-bottom))}
-.bottom-nav{position:fixed;left:0;right:0;bottom:0;z-index:995;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
-  background:#fff;border-top:1px solid #e6e3de;padding:4px 4px calc(4px + env(safe-area-inset-bottom));box-shadow:0 -4px 14px rgba(20,20,40,.06);transition:transform .2s}
+/* Thanh điều hướng dưới đáy: 5 mục, cao khoảng 47px (3/4 so với 63px trước đây) */
+body{padding-bottom:calc(50px + env(safe-area-inset-bottom))}
+.bottom-nav{position:fixed;left:0;right:0;bottom:0;z-index:995;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));
+  background:#fff;border-top:1px solid #e6e3de;padding:3px 2px calc(3px + env(safe-area-inset-bottom));box-shadow:0 -4px 14px rgba(20,20,40,.06);transition:transform .2s}
 body.typing .bottom-nav{transform:translateY(120%)}
-.bn-item{height:54px;border:none;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
-  font-family:'Be Vietnam Pro',-apple-system,sans-serif;font-size:11px;font-weight:600;color:#5b616e;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.bn-item svg{width:22px;height:22px}
+.bn-item{height:40px;border:none;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:0;
+  font-family:'Be Vietnam Pro',-apple-system,sans-serif;font-size:10.5px;line-height:1.15;font-weight:600;color:#5b616e;cursor:pointer;-webkit-tap-highlight-color:transparent;white-space:nowrap}
+.bn-item svg{width:18px;height:18px}
 .bn-item.on{color:#7f1d1d;font-weight:800}
-#teamOverlay,#reviewOverlay,#gradeOverlay,#profilesOverlay{z-index:990;padding-bottom:calc(74px + env(safe-area-inset-bottom))}
+#teamOverlay,#reviewOverlay,#gradeOverlay,#profilesOverlay{z-index:990;padding-bottom:calc(56px + env(safe-area-inset-bottom))}
 .team-page .modal-box{height:100%}
 .tp-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}
 .pf-btns{margin-bottom:12px}
