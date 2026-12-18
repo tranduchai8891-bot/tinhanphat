@@ -92,6 +92,16 @@ const N=+(process.argv[3]||30);
   const nProf=await ev(()=>loadProfiles().length);
   ok(T.tiles[0]==='Hồ sơ quản lý'+nProf&&T.text.includes('Đợt xét gần nhất')&&T.text.includes('Tết Nguyên Đán 2027')&&T.text.includes('còn 46 ngày'),'Tổng quan: số hồ sơ, đợt xét gần nhất Tết 2027 (còn 46 ngày)');
   ok(T.nav==='team'&&T.navTop,'Thanh điều hướng nằm trên trang, đang sáng mục Tổng quan');
+  // Thanh điều hướng v98: 5 mục, cao 3/4 (khoảng 47px); mục Xếp loại nằm giữa Hồ sơ và Xét giảm
+  const NB=await ev(()=>({items:[...document.querySelectorAll('#bottomNav .bn-item')].map(b=>b.textContent.trim()),
+    h:document.getElementById('bottomNav').getBoundingClientRect().height,
+    fit:[...document.querySelectorAll('#bottomNav .bn-item span')].every(s=>s.scrollWidth<=s.parentElement.getBoundingClientRect().width+0.5)}));
+  ok(NB.items.join(' · ')==='Tính án · Tổng quan · Hồ sơ · Xếp loại · Xét giảm','Thanh dưới có 5 mục: '+NB.items.join(' · '));
+  ok(NB.h>=45&&NB.h<=48&&NB.fit,'  Cao '+Math.round(NB.h)+'px (3/4 so với 63px trước đây), chữ từng mục vừa ô');
+  await pg.click('#bottomNav .bn-item[data-k="grades"]');await pg.waitForTimeout(200);
+  ok((await vis('gradeOverlay'))&&!(await vis('teamOverlay'))&&(await ev(()=>document.querySelector('#bottomNav .bn-item.on').dataset.k))==='grades',
+    'Bấm "Xếp loại": mở trang Xếp loại thi đua, đóng Tổng quan, mục Xếp loại sáng');
+  await pg.click('#bottomNav .bn-item[data-k="team"]');await pg.waitForTimeout(200);
   const okCount=await ev(()=>{const rd=upcomingReviews(profileToday(),1)[0];return loadProfiles().filter(p=>reviewStatus(p,rd).kind==='ok').length;});
   ok(T.tiles[2]==='Đủ ĐK đợt tới'+okCount,'Ô "Đủ ĐK đợt tới" = '+okCount+' (khớp danh sách xét)');
 
