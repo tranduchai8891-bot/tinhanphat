@@ -1,5 +1,11 @@
 # Nhật ký thay đổi
 
+## v99 — 18/12/2026
+
+- Thẻ **"Tổng được giảm"** trong popup "Kết quả tính toán" chỉ còn tính **tổng các kỳ giảm án**, không cộng thời gian tạm giam. Thời gian tạm giam xem ở thẻ riêng **"Trừ tạm giam"**. Ví dụ: tạm giam 2 tháng 15 ngày, giảm án 1 năm. Trước đây thẻ ghi "1 năm 2 tháng 15 ngày", nay ghi "1 năm". Không có kỳ giảm án thì ghi "0 ngày".
+- Áp dụng tương tự cho nội dung **Sao chép** kết quả ("Tổng được giảm") và **phiếu in** ("Tổng thời gian được giảm"). Như vậy thống nhất với mục "Tổng đã giảm" trong hồ sơ và Lịch sử.
+- **Ngày hết án, thời gian đã chấp hành, thời hạn còn lại không thay đổi**: vẫn trừ cả tạm giam lẫn giảm án như trước. Đã đối chiếu 400 kịch bản: chỉ dòng "Tổng được giảm" khác, và giá trị mới đúng bằng tổng kỳ giảm án đã nhập.
+
 ## v98 — 18/12/2026
 
 - **Thanh điều hướng dưới đáy** thu còn 3/4 chiều cao: khoảng 47px, trước đây 63px. Biểu tượng 18px, chữ 10,5px. Phần chừa trống cuối trang và cuối các popup cũng giảm theo.

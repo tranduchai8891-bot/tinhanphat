@@ -75,7 +75,7 @@ Cách tính: ${CALC_MODE_NAME[res.mode]}
 Ngày bắt giam: ${fmtDate(res.arrestDate)}
 Mức án ban đầu: ${fmtDays(res.sentMonths,res.sD)}
 Trừ tạm giam: ${fmtDays(res.preDetMonths,res.pdD)}
-Tổng được giảm: ${fmtDays(res.totalDeductMonths,res.totalDeductDays)}${escResultLines(res)}
+Tổng được giảm: ${fmtDays(res.remMonths,0)}${escResultLines(res)}
 Mốc đạt 1/4 mức án: ${fmtDate(res.m25)}
 Mốc đạt 1/3 mức án: ${fmtDate(res.m33)}
 Mốc đạt 1/2 mức án: ${fmtDate(res.m50)}
@@ -102,7 +102,9 @@ function renderResult(res,opt){
   setText('r-arrest',fmtDate(res.arrestDate));
   setText('r-original',fmtDays(res.sentMonths,res.sD));
   renderCrimeClass(res.sentMonths,res.sD);
-  setText('r-reduced',fmtDays(res.totalDeductMonths,res.totalDeductDays));
+  // "Tổng được giảm" chỉ gồm các kỳ giảm án; tạm giam ghi riêng ở thẻ "Trừ tạm giam".
+  // (Ngày hết án vẫn trừ cả hai: xem totalDeductMonths/totalDeductDays ở computeSentence.)
+  setText('r-reduced',fmtDays(res.remMonths,0));
   setText('r-served',fmtDaysFull(res.servedDiff));
   setText('r-remaining',fmtDaysFull(res.remainingDiff));
   setText('r-release',fmtDate(res.releaseDate));

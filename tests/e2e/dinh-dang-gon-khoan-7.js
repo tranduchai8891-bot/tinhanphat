@@ -45,6 +45,13 @@ const file='file://'+path.resolve(process.argv[2]);
       nextTo:Math.abs(pre.top-red.top)<2&&pre.left>red.right-1,below:esc.top>=red.bottom-1&&Math.abs(esc.left-red.left)<2,leftOf:Math.abs(esc.top-rel.top)<2&&esc.right<=rel.left+1,
       same:[pre,esc].every(b=>Math.abs(b.width-arr.width)<1)};});
   ok(lay.predet==='2 tháng 15 ngày'&&lay.nextTo,'Thẻ "Trừ tạm giam" ('+lay.predet+') nằm cạnh "Tổng được giảm" ('+lay.reduced+')');
+  // v99: "Tổng được giảm" chỉ gồm các kỳ giảm án (1 năm), không cộng tạm giam 2 tháng 15 ngày
+  const red=await pg.evaluate(()=>({card:document.getElementById('r-reduced').textContent,copy:lastResultText,
+    phieu:phieuHTML(lastCalcRaw,'').replace(/<[^>]+>/g,' ').replace(/\s+/g,' '),rel:fmtDate(lastCalcRaw.releaseDate)}));
+  ok(red.card==='1 năm','Thẻ "Tổng được giảm" chỉ tính giảm án: '+red.card+' (không cộng tạm giam)');
+  ok(red.copy.includes('Trừ tạm giam: 2 tháng 15 ngày')&&red.copy.includes('Tổng được giảm: 1 năm\n'),'  Nội dung Sao chép: "Trừ tạm giam: 2 tháng 15 ngày", "Tổng được giảm: 1 năm"');
+  ok(red.phieu.includes('Thời gian tạm giam trước đó 2 tháng 15 ngày')&&red.phieu.includes('Tổng thời gian được giảm 1 năm (kỳ 1: 1 năm)'),'  Phiếu in: "Tổng thời gian được giảm 1 năm (kỳ 1: 1 năm)"');
+  ok(red.rel==='30/11/1989','  Ngày hết án không đổi (vẫn trừ cả tạm giam lẫn giảm án): '+red.rel);
   ok(lay.esc==='4 tháng 16 ngày'&&lay.escN==='1 lần'&&lay.below&&lay.leftOf,'Thẻ "Trốn/TĐC" ('+lay.esc+', '+lay.escN+') dưới "Tổng được giảm", bên trái "Ngày hết án dự kiến"');
   ok(lay.same,'  Hai thẻ mới cùng cỡ với các thẻ Ngày bắt, Mức án…');
   const row=await pg.evaluate(()=>{const a=document.querySelector('#r-esc-n').getBoundingClientRect(),t=document.getElementById('r-esc').closest('.metric').querySelector('.lbl-txt');

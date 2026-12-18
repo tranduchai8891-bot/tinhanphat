@@ -52,7 +52,7 @@ function phieuHTML(res,name){
     ['Ngày bắt / bắt đầu chấp hành án',e(fmtDate(res.arrestDate))],
     ['Mức án',e(fmtDays(res.sentMonths,res.sD))],
     ['Thời gian tạm giam trước đó',e(fmtDays(res.preDetMonths,res.pdD))],
-    ['Tổng thời gian được giảm',e(fmtDays(res.totalDeductMonths,res.totalDeductDays))
+    ['Tổng thời gian được giảm',e(fmtDays(res.remMonths,0))
       +(rems.length?' <i>('+rems.map((r,i)=>'kỳ '+(i+1)+': '+fmtDays(r.months,0)).join('; ')+')</i>':'')],
   ];
   if(res.esc)rows.push(['Thời gian trốn/tạm đình chỉ',e(ymdText(res.escTotal)+' ('+res.esc.length+' lần)')]);
