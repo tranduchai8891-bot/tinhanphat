@@ -117,7 +117,7 @@ function renderTeam(){
   let html=backupReminderHTML()
     +'<div class="tp-stats">'
     + tile('','Hồ sơ quản lý',ps.length,"goNav('profiles')")
-    + tile('red','Hết án ≤ 30 ngày',in30,in30?"document.getElementById('tpSoon').scrollIntoView({behavior:'smooth'})":'')
+    + tile('red','Hết án ≤ 30 ngày',in30,in30?"tpShow('soon')":'')
     + tile('green','Đủ ĐK đợt tới',ok,"openReview()")
     + tile('amber','Chưa có ngày đến trại',noArr,noArr?"openReview()":'')
     +'</div>'
@@ -129,18 +129,84 @@ function renderTeam(){
     +  '<button type="button" class="modal-btn close tp-wide" onclick="openReview()">Lập danh sách đề nghị</button>'
     +'</div>'
     +'<button type="button" class="tp-link" onclick="openGrades()"><span><b>Xếp loại thi đua theo quý</b><small>Nhập Tốt/Khá/TB/Kém cho cả đội trên một màn hình</small></span>'
-    +'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></button>'
-    +'<div class="pd-sub tp-h" id="tpSoon">Sắp hết án (60 ngày tới) và đã đến hạn</div>';
-  if(soon.length){
-    html+=soon.slice(0,8).map(o=>{
-      const lbl=o.d<0?'Đã qua '+(-o.d)+' ngày':(o.d===0?'Hết án hôm nay':'Còn '+o.d+' ngày');
-      return '<button type="button" class="tp-item" onclick="openProfDetail('+o.i+')">'
-        +'<span class="tp-item-main"><span class="tp-item-name">'+escHtml(o.p.name)+'</span>'
-        +'<span class="tp-item-sub">Hết án '+escHtml(o.p.release)+'</span></span>'
-        +'<span class="tp-pill'+(o.d<=30?' red':'')+'">'+lbl+'</span></button>';
-    }).join('');
-  }else html+='<div class="tp-none">Không có phạm nhân nào hết án trong 60 ngày tới.</div>';
+    +'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></button>';
+  // Nút lọc danh sách: Sắp hết án | Đã chấp hành từ 1/2 mức án trở lên
+  const half=teamHalfList(ps,today);
+  const fb=(k,lbl,n)=>'<button type="button" role="tab" class="tp-filter-btn'+(tpFilter===k?' on':'')+'" aria-selected="'+(tpFilter===k)+'" data-f="'+k+'" onclick="tpSetFilter(\''+k+'\')">'
+    +'<span>'+lbl+'</span><b class="tp-filter-n">'+n+'</b></button>';
+  html+='<div class="tp-filter" role="tablist" aria-label="Lọc danh sách phạm nhân" id="tpSoon">'
+    +fb('soon','Sắp hết án',soon.length)+fb('half','Đã chấp hành ≥ 1/2 mức án',half.length)+'</div>'
+    +'<div class="tp-list" id="tpList">';
+  if(tpFilter==='half'){
+    html+='<div class="tp-list-head"><span class="tp-list-note">Đã qua mốc 1/2 mức án tính đến ngày '+fmtDate(today)+'</span>'
+      +(half.length?'<button type="button" class="tp-print" onclick="printHalfList()">In danh sách</button>':'')+'</div>';
+    if(half.length){
+      html+=half.map(o=>{
+        const d=o.r?Math.round((o.r-today)/86400000):null;
+        // ≤ 60 ngày: đếm ngày tới ngày hết án như danh sách Sắp hết án; xa hơn: thời hạn còn lại rút gọn
+        const lbl=d===null?'':(d<0?'Đã hết án':(d===0?'Hết án hôm nay':(d<=60?'Còn '+d+' ngày':tpShortLeft(o.p.remaining,d))));
+        return '<button type="button" class="tp-item" onclick="openProfDetail('+o.i+')">'
+          +'<span class="tp-item-main"><span class="tp-item-name">'+escHtml(o.p.name)+'</span>'
+          +'<span class="tp-item-sub">Đạt 1/2 ngày '+escHtml(o.p.m50)+' · Hết án '+escHtml(o.p.release)+'</span></span>'
+          +(lbl?'<span class="tp-pill '+(d<=0?'red':'green')+'">'+lbl+'</span>':'')+'</button>';
+      }).join('');
+    }else html+='<div class="tp-none">Chưa có phạm nhân nào chấp hành được từ 1/2 mức án trở lên.</div>';
+  }else{
+    html+='<div class="tp-list-head"><span class="tp-list-note">Sắp hết án (60 ngày tới) và đã đến hạn</span></div>';
+    if(soon.length){
+      html+=soon.slice(0,8).map(o=>{
+        const lbl=o.d<0?'Đã qua '+(-o.d)+' ngày':(o.d===0?'Hết án hôm nay':'Còn '+o.d+' ngày');
+        return '<button type="button" class="tp-item" onclick="openProfDetail('+o.i+')">'
+          +'<span class="tp-item-main"><span class="tp-item-name">'+escHtml(o.p.name)+'</span>'
+          +'<span class="tp-item-sub">Hết án '+escHtml(o.p.release)+'</span></span>'
+          +'<span class="tp-pill'+(o.d<=30?' red':'')+'">'+lbl+'</span></button>';
+      }).join('');
+    }else html+='<div class="tp-none">Không có phạm nhân nào hết án trong 60 ngày tới.</div>';
+  }
+  html+='</div>';
   box.innerHTML=html;
+}
+// ----- Lọc "Đã chấp hành từ 1/2 mức án trở lên": mốc 1/2 (đã tính tạm giam, thời gian trốn/tạm đình chỉ)
+// lấy từ hồ sơ vừa được tính lại theo ngày hôm nay (refreshProfiles); mốc 1/2 <= hôm nay là đạt.
+let tpFilter='soon';
+function teamHalfList(ps,today){
+  return ps.map((p,i)=>({p,i,m:parseVnDate(p.m50),r:parseVnDate(p.release)}))
+    .filter(o=>o.m&&o.m<=today)
+    .sort((a,b)=>(a.m-b.m)||String(a.p.name).localeCompare(String(b.p.name),'vi'));
+}
+// "2 năm 0 tháng 5 ngày" -> "Còn 2 năm 5 ngày" (tối đa 2 đơn vị khác 0)
+function tpShortLeft(txt,d){
+  const parts=(String(txt||'').match(/\d+\s*(năm|tháng|ngày)/g)||[]).filter(x=>!/^0\s/.test(x)).slice(0,2);
+  return 'Còn '+(parts.length?parts.join(' '):d+' ngày');
+}
+function tpSetFilter(f){
+  if(f!=='soon'&&f!=='half')return;
+  if(f===tpFilter)return;
+  tpFilter=f;renderTeam();
+  const l=document.getElementById('tpList');
+  if(l){l.classList.remove('tp-swap');void l.offsetWidth;l.classList.add('tp-swap');}
+}
+function tpShow(f){
+  tpSetFilter(f);
+  const el=document.getElementById('tpSoon');
+  if(el)el.scrollIntoView({behavior:'smooth',block:'start'});
+}
+function printHalfList(){
+  const today=profileToday();
+  const rows=teamHalfList(refreshProfiles(),today);
+  if(!rows.length){showWarn('Chưa có phạm nhân nào chấp hành được từ 1/2 mức án trở lên.');return;}
+  openPrintInfo(()=>{
+    const e=s=>escHtml(s==null?'':String(s));
+    const body='<table class="pr-table"><thead><tr>'+['STT','Họ và tên','Ngày bắt','Mức án','Tạm giam','Đã giảm','Ngày đạt 1/2 mức án','Đã chấp hành','Còn lại','Ngày hết án']
+      .map(h=>'<th'+(h==='Họ và tên'?' style="width:17%"':'')+'>'+h+'</th>').join('')+'</tr></thead><tbody>'
+      +rows.map((o,i)=>{const done=o.r&&o.r<today;
+        return '<tr><td class="c">'+(i+1)+'</td><td>'+e(o.p.name)+'</td><td class="c">'+e(o.p.arrestDate)+'</td><td>'+e(o.p.sentence)
+          +'</td><td>'+e(o.p.preDet||'')+'</td><td>'+e(o.p.remission||'')+'</td><td class="c">'+e(o.p.m50)+'</td><td>'+e(o.p.served||'')
+          +'</td><td>'+(done?'Đã hết án':e(o.p.remaining||''))+'</td><td class="c">'+e(o.p.release)+'</td></tr>';}).join('')
+      +'</tbody></table>';
+    printDoc('DANH SÁCH PHẠM NHÂN ĐÃ CHẤP HÀNH TỪ 1/2 MỨC ÁN PHẠT TÙ TRỞ LÊN',
+      'Tính đến ngày '+fmtDate(today)+' · Tổng số: '+rows.length+' phạm nhân',body,true);
+  });
 }
 
 // ===== ĐỀ NGHỊ XÉT GIẢM THEO ĐỢT =====
@@ -181,11 +247,11 @@ function renderReview(){
   const box=document.getElementById('reviewBody');
   const nOk=rows.filter(r=>r.s.kind==='ok').length, nOther=rows.length-nOk;
   const seg=reviewRounds().map(r=>'<button type="button" class="rv-seg-btn'+(r.key===rd.key?' on':'')+'" aria-pressed="'+(r.key===rd.key)+'" data-k="'+r.key+'"'
-    +' title="Giữ 2 giây để sửa ngày xét">'+escHtml(r.label)+'<small>xét '+fmtDate(r.date)+'</small></button>').join('');
+    +' title="Giữ 1 giây để sửa ngày xét">'+escHtml(r.label)+'<small>xét '+fmtDate(r.date)+'</small></button>').join('');
   const chip=(f,t)=>'<button type="button" class="rv-chip'+(rvFilter===f?' on':'')+'" aria-pressed="'+(rvFilter===f)+'" onclick="rvFilter=\''+f+'\';renderReview()">'+t+'</button>';
   const shown=rows.filter(r=>rvFilter==='all'||(rvFilter==='ok'?r.s.kind==='ok':r.s.kind!=='ok'));
   let html='<div class="rv-seg" role="group" aria-label="Chọn đợt xét">'+seg+'</div>'
-    +'<div class="rv-seg-hint">Giữ 2 giây vào một đợt để sửa ngày xét.</div>'
+    +'<div class="rv-seg-hint">Giữ 1 giây vào một đợt để sửa ngày xét.</div>'
     +'<div class="rv-chips">'+chip('all','Tất cả · '+rows.length)+chip('ok','Đủ điều kiện · '+nOk)+chip('other','Chưa đủ · '+nOther)+'</div>';
   if(!rows.length)html+='<div class="tp-empty"><b>Chưa có hồ sơ nào.</b><br>Lưu hồ sơ phạm nhân để lập danh sách.</div>';
   html+=shown.map(r=>{
@@ -204,15 +270,15 @@ function renderReview(){
   const n=rows.filter(r=>r.on).length;
   document.getElementById('reviewCount').innerHTML='Đã chọn <b>'+n+'</b> người · đợt '+escHtml(rd.label);
 }
-// ----- Nút đợt xét: bấm = chọn đợt; GIỮ 2 GIÂY = mở popup sửa ngày xét của đợt đó -----
-const RV_HOLD_MS=2000;
+// ----- Nút đợt xét: bấm = chọn đợt; GIỮ 1 GIÂY = mở popup sửa ngày xét của đợt đó -----
+const RV_HOLD_MS=1000;
 function bindRoundButton(btn){
   let timer=null, fired=false, sx=0, sy=0;
   const stop=()=>{if(timer){clearTimeout(timer);timer=null;}btn.classList.remove('holding');};
   btn.addEventListener('pointerdown',e=>{
     if(e.button>0)return;
     stop(); fired=false; sx=e.clientX; sy=e.clientY;
-    btn.classList.add('holding');                 // vệt chạy dưới nút trong 2 giây giữ
+    btn.classList.add('holding');                 // vệt chạy dưới nút trong 1 giây giữ
     timer=setTimeout(()=>{
       timer=null; fired=true; btn.classList.remove('holding');
       if(typeof haptic==='function')haptic(25);
@@ -223,7 +289,7 @@ function bindRoundButton(btn){
   ['pointerup','pointercancel','pointerleave'].forEach(t=>btn.addEventListener(t,stop));
   btn.addEventListener('contextmenu',e=>e.preventDefault());   // giữ lâu trên điện thoại không bật menu
   btn.addEventListener('click',e=>{
-    if(fired){fired=false;e.preventDefault();return;}          // vừa giữ 2 giây -> không tính là bấm chọn
+    if(fired){fired=false;e.preventDefault();return;}          // vừa giữ 1 giây -> không tính là bấm chọn
     rvRoundKey=btn.dataset.k; renderReview();
   });
 }
@@ -346,9 +412,56 @@ function printDoc(title,sub,bodyHTML,landscape){
   if(!st){st=document.createElement('style');st.id='printPageStyle';document.head.appendChild(st);}
   st.textContent='@page{size:A4 '+(landscape?'landscape':'portrait')+';margin:20mm 15mm 20mm '+(landscape?'20mm':'30mm')+'}';
   document.documentElement.classList.add('printing');
-  const done=()=>{document.documentElement.classList.remove('printing');window.removeEventListener('afterprint',done);};
-  window.addEventListener('afterprint',done);
-  setTimeout(()=>{try{window.print();}catch(err){showWarn('Thiết bị này không hỗ trợ in trực tiếp. Hãy dùng Xuất Excel.');}setTimeout(done,1500);},60);
+  printEvt=false;
+  let away=false;
+  const onAway=()=>{away=true;}, unhook=()=>{window.removeEventListener('blur',onAway);document.removeEventListener('visibilitychange',onAway);};
+  window.addEventListener('blur',onAway);document.addEventListener('visibilitychange',onAway);
+  setTimeout(()=>{
+    try{window.print();}catch(err){unhook();endPrintMode();printNotOpened();return;}
+    armPrintEnd();
+    // Không thấy dấu hiệu nào của hộp thoại in (trình duyệt trong Zalo/Facebook… bỏ qua lệnh in) -> báo cách khắc phục
+    setTimeout(()=>{unhook();if(!printEvt&&!away){endPrintMode();printNotOpened();}},PRINT_CHECK_MS);
+  },60);
+}
+// Giữ mẫu in (html.printing) tới khi người dùng chạm/gõ lại vào trang, KHÔNG gỡ theo hẹn giờ:
+// Safari (iPhone/iPad) và Firefox Android in không đồng bộ — window.print() trả về ngay, bản xem trước dựng sau đó,
+// nên nếu gỡ mẫu in sau 1,5 giây như trước thì bản in ra là màn hình ứng dụng chứ không phải mẫu.
+// Lớp printing chỉ có tác dụng khi in (@media print), màn hình vẫn hiển thị bình thường.
+const PRINT_CHECK_MS=2500;
+let printEvt=false;
+window.addEventListener('beforeprint',()=>{printEvt=true;});
+try{const mq=window.matchMedia('print'),f=e=>{if(e.matches)printEvt=true;};
+  if(mq.addEventListener)mq.addEventListener('change',f);else if(mq.addListener)mq.addListener(f);}catch(e){}
+function endPrintMode(){document.documentElement.classList.remove('printing');}
+const PRINT_END_EVENTS=['pointerdown','keydown','touchstart'];
+let printEndFn=null;
+function armPrintEnd(){
+  if(printEndFn)PRINT_END_EVENTS.forEach(t=>window.removeEventListener(t,printEndFn,true));
+  const fn=printEndFn=()=>{endPrintMode();PRINT_END_EVENTS.forEach(t=>window.removeEventListener(t,fn,true));if(printEndFn===fn)printEndFn=null;};
+  setTimeout(()=>{if(printEndFn===fn)PRINT_END_EVENTS.forEach(t=>window.addEventListener(t,fn,true));},300);
+}
+// Trình duyệt nằm trong ứng dụng khác (không có hộp thoại in)
+function inAppBrowserName(){
+  const ua=navigator.userAgent||'';
+  if(/Zalo/i.test(ua))return 'Zalo';
+  if(/FBAN|FBAV|FB_IAB|FBIOS|Messenger/i.test(ua))return 'Facebook';
+  if(/Instagram/i.test(ua))return 'Instagram';
+  if(/\bLine\//.test(ua))return 'Line';
+  if(/TikTok|musical_ly|Bytedance/i.test(ua))return 'TikTok';
+  if(/; wv\)/.test(ua))return '?';
+  return '';
+}
+function printNotOpened(){
+  const ua=navigator.userAgent||'', app=inAppBrowserName();
+  const ios=/iP(hone|ad|od)/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  let standalone=navigator.standalone===true;
+  try{standalone=standalone||window.matchMedia('(display-mode: standalone)').matches;}catch(e){}
+  let msg;
+  if(app)msg='Không mở được hộp thoại in vì ứng dụng đang chạy trong '+(app==='?'?'trình duyệt bên trong một ứng dụng khác':'trình duyệt của '+app)
+    +' — loại trình duyệt này không in được. Hãy bấm nút ⋯ (hoặc ⋮) ở góc màn hình, chọn “Mở bằng trình duyệt” (Chrome hoặc Safari) rồi in lại.';
+  else if(ios&&standalone)msg='Ứng dụng cài trên màn hình chính của iPhone/iPad không mở được hộp thoại in. Hãy mở trang này bằng Safari rồi in lại.';
+  else msg='Trình duyệt này không mở được hộp thoại in. Hãy mở bằng Chrome, Edge hoặc Safari bản mới rồi in lại, hoặc dùng “Xuất Excel”.';
+  showWarn(msg);
 }
 
 // ===== NHẮC SAO LƯU ĐỊNH KỲ =====
@@ -371,16 +484,73 @@ function backupReminderHTML(){
 
 // ===== THANH ĐIỀU HƯỚNG DƯỚI ĐÁY =====
 const TEAM_PAGES={team:'teamOverlay',review:'reviewOverlay',grades:'gradeOverlay',profiles:'profilesOverlay'};
-function closeTeamPages(except){
-  Object.keys(TEAM_PAGES).forEach(k=>{if(k!==except){const o=document.getElementById(TEAM_PAGES[k]);if(o)o.style.display='none';}});
+// animate=true (chỉ khi bấm "Tính án" ở thanh dưới): trang đang mở trượt xuống rồi mới ẩn
+function closeTeamPages(except,animate){
+  const soft=animate&&!navReducedMotion();
+  Object.keys(TEAM_PAGES).forEach(k=>{
+    if(k===except)return;
+    const o=document.getElementById(TEAM_PAGES[k]);
+    if(!o)return;
+    if(soft&&o.style.display==='flex'){
+      if(o.classList.contains('nav-out'))return;      // đang trượt xuống rồi
+      navAnimClear(o);o.classList.add('nav-out');
+      o._navT=setTimeout(()=>{o._navT=null;o.classList.remove('nav-out');o.style.display='none';},NAV_OUT_MS);
+    }else{
+      if(!soft&&o.style.display==='flex'&&!['nav-out','nav-xl','nav-xr'].some(c=>o.classList.contains(c))){navLeaving=o;setTimeout(()=>{navLeaving=null;},0);}
+      navAnimClear(o);o.style.display='none';
+    }
+  });
 }
+// ----- Hiệu ứng thanh điều hướng: viên nền trượt theo mục đang chọn (có độ nảy), icon bật lên,
+// trang mở theo hướng: từ "Tính án" thì trồi lên, giữa các trang thì trượt ngang theo thứ tự mục.
+// Chuyển giữa 2 trang: trang mới trượt vào (đục, có bóng) đè lên trang cũ đang lùi lại và tối dần, kiểu "đẩy trang".
+const NAV_ORDER=['calc','team','profiles','grades','review'], NAV_OUT_MS=220, NAV_SWAP_MS=440;
+const NAV_CLASSES=['nav-up','nav-r','nav-l','nav-out','nav-xl','nav-xr','nav-bgoff'];
+let navIdx=0, navLeaving=null;   // navLeaving: trang vừa bị ẩn bởi closeTeamPages trong cùng lượt bấm
+function navReducedMotion(){try{return window.matchMedia('(prefers-reduced-motion: reduce)').matches;}catch(e){return false;}}
+function navAnimClear(o){if(o._navT){clearTimeout(o._navT);o._navT=null;}o.classList.remove(...NAV_CLASSES);}
 function setNav(k){
+  const cur=k||navMainTab();
   document.querySelectorAll('#bottomNav .bn-item').forEach(b=>{
-    const on=b.dataset.k===(k||navMainTab());
+    const on=b.dataset.k===cur;
     b.classList.toggle('on',on);
     if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');
   });
+  const i=Math.max(0,NAV_ORDER.indexOf(cur)), prev=navIdx;
+  navIdx=i;
+  const nav=document.getElementById('bottomNav');
+  if(nav){
+    nav.style.setProperty('--bn-i',i);
+    const ind=nav.querySelector('.bn-ind');
+    if(ind&&i!==prev){ind.classList.remove('jelly');void ind.offsetWidth;ind.classList.add('jelly');}
+  }
+  const leaving=navLeaving; navLeaving=null;
+  if(k&&TEAM_PAGES[k]&&i!==prev&&!navReducedMotion()){
+    const o=document.getElementById(TEAM_PAGES[k]);
+    if(o){
+      navAnimClear(o);
+      if(prev>0&&leaving&&leaving!==o){
+        const fwd=i>prev;
+        o.classList.add(fwd?'nav-r':'nav-l','nav-bgoff');
+        navAnimClear(leaving);leaving.style.display='flex';leaving.classList.add(fwd?'nav-xl':'nav-xr');
+        const done=()=>{leaving._navT=null;leaving.classList.remove('nav-xl','nav-xr');leaving.style.display='none';o.classList.remove('nav-bgoff');};
+        leaving._navT=setTimeout(done,NAV_SWAP_MS);
+        o._navT=setTimeout(()=>{o._navT=null;o.classList.remove('nav-bgoff');},NAV_SWAP_MS);
+      }else o.classList.add('nav-up');
+    }
+  }
 }
+// Gợn sóng khi chạm vào mục ở thanh dưới
+(function(){
+  const nav=document.getElementById('bottomNav');
+  if(!nav)return;
+  nav.addEventListener('pointerdown',e=>{
+    const b=e.target.closest&&e.target.closest('.bn-item');
+    if(!b)return;
+    b.classList.remove('tap');void b.offsetWidth;b.classList.add('tap');
+  });
+  nav.addEventListener('animationend',e=>{if(e.animationName==='bnRipple')e.target.classList.remove('tap');});
+})();
 let navMainK='calc';
 function navMainTab(){return navMainK;}
 function goNav(k){
@@ -388,7 +558,7 @@ function goNav(k){
   if(k==='review')return openReview();
   if(k==='profiles')return openProfiles();
   if(k==='grades')return openGrades();
-  closeTeamPages();
+  closeTeamPages(null,true);
   navMainK='calc';setNav(null);
   setTimeout(()=>window.scrollTo({top:0,behavior:'smooth'}),60);
 }

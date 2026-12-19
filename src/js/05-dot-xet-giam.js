@@ -3,7 +3,7 @@ const REVIEW_DATES=QUY_DINH.dotXet;
 
 // ----- NGÀY XÉT THỰC TẾ CỦA TỪNG ĐỢT -----
 // Mặc định mỗi đợt xét vào ngày cố định ở QUY_DINH.dotXet (15/3, 15/7, 15/12). Ở trang "Đề nghị xét giảm",
-// giữ 2 giây vào một đợt để đổi ngày xét của RIÊNG đợt đó (VD đợt 2/9/2027 xét ngày 20/07/2027).
+// giữ 1 giây vào một đợt để đổi ngày xét của RIÊNG đợt đó (VD đợt 2/9/2027 xét ngày 20/07/2027).
 // Bộ ngày xét = {"ngày xét mặc định yyyy-mm-dd": "ngày xét thực tế yyyy-mm-dd"}; {} = toàn bộ ngày mặc định.
 //  - savedReviewDates: bộ ngày xét HIỆN HÀNH (đã sửa ở trang Đề nghị), lưu trên máy (không phải dữ liệu phạm nhân).
 //    Dùng cho danh sách Đề nghị xét giảm, Tổng quan và các lần tính án MỚI.

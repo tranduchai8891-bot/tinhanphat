@@ -64,7 +64,8 @@ const file='file://'+path.resolve(process.argv[2]);
     closeModal();openEscape();
     const a=document.getElementById('escF0').getBoundingClientRect(),t=document.getElementById('escT0').getBoundingClientRect();
     r.side=Math.abs(t.top-a.top)<2&&t.left>a.right-1;closeEscape();
-    goNav('team');const tb=document.querySelector('#teamOverlay .modal-box').getBoundingClientRect(),nav=document.getElementById('bottomNav').getBoundingClientRect();
+    goNav('team');document.querySelector('#teamOverlay .modal-box').getAnimations().forEach(x=>x.finish());   // đo bố cục sau hiệu ứng mở trang
+    const tb=document.querySelector('#teamOverlay .modal-box').getBoundingClientRect(),nav=document.getElementById('bottomNav').getBoundingClientRect();
     r.teamOk=tb.bottom<=nav.top+1&&nav.right<=innerWidth+1;closeTeam();
     const f=document.querySelector('.footer').getBoundingClientRect();r.footOk=f.right<=innerWidth+1&&f.left>=-1;
     return r;});

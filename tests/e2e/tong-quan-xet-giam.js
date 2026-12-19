@@ -15,7 +15,7 @@ const N=+(process.argv[3]||30);
   const ok=(c,m)=>console.log((c?'PASS ':'FAIL ')+m);
   const vis=id=>ev(i=>{const e=document.getElementById(i);return !!e&&getComputedStyle(e).display!=='none';},id);
   await pg.goto(file);await pg.waitForTimeout(1300);
-  await ev(()=>{window.print=()=>{window.__printed=(window.__printed||0)+1;window.__printHTML=document.getElementById('printArea').innerHTML;window.__printCls=document.documentElement.className;};});
+  await ev(()=>{window.print=()=>{window.dispatchEvent(new Event('beforeprint'));window.__printed=(window.__printed||0)+1;window.__printHTML=document.getElementById('printArea').innerHTML;window.__printCls=document.documentElement.className;};});
 
   // 0. Chưa có hồ sơ
   await ev(()=>goNav('team'));
@@ -98,7 +98,7 @@ const N=+(process.argv[3]||30);
     fit:[...document.querySelectorAll('#bottomNav .bn-item span')].every(s=>s.scrollWidth<=s.parentElement.getBoundingClientRect().width+0.5)}));
   ok(NB.items.join(' · ')==='Tính án · Tổng quan · Hồ sơ · Xếp loại · Xét giảm','Thanh dưới có 5 mục: '+NB.items.join(' · '));
   ok(NB.h>=45&&NB.h<=48&&NB.fit,'  Cao '+Math.round(NB.h)+'px (3/4 so với 63px trước đây), chữ từng mục vừa ô');
-  await pg.click('#bottomNav .bn-item[data-k="grades"]');await pg.waitForTimeout(200);
+  await pg.click('#bottomNav .bn-item[data-k="grades"]');await pg.waitForTimeout(600);   // chờ hiệu ứng chuyển trang (trang cũ lùi lại 0,44 giây) xong
   ok((await vis('gradeOverlay'))&&!(await vis('teamOverlay'))&&(await ev(()=>document.querySelector('#bottomNav .bn-item.on').dataset.k))==='grades',
     'Bấm "Xếp loại": mở trang Xếp loại thi đua, đóng Tổng quan, mục Xếp loại sáng');
   await pg.click('#bottomNav .bn-item[data-k="team"]');await pg.waitForTimeout(200);
@@ -106,7 +106,7 @@ const N=+(process.argv[3]||30);
   ok(T.tiles[2]==='Đủ ĐK đợt tới'+okCount,'Ô "Đủ ĐK đợt tới" = '+okCount+' (khớp danh sách xét)');
 
   // 4. Trang Đề nghị xét giảm
-  await pg.click('#bottomNav .bn-item[data-k="review"]');
+  await pg.click('#bottomNav .bn-item[data-k="review"]');await pg.waitForTimeout(600);   // chờ hiệu ứng chuyển trang (trang cũ lùi lại 0,44 giây) xong
   ok(await vis('reviewOverlay')&&!(await vis('teamOverlay')),'Chuyển sang Xét giảm: đóng Tổng quan, mở danh sách đề nghị');
   const R=await ev(()=>({seg:[...document.querySelectorAll('.rv-seg-btn')].map(b=>b.textContent),rows:document.querySelectorAll('.rv-row').length,
     checked:document.querySelectorAll('.rv-row input:checked').length,count:document.getElementById('reviewCount').textContent,
@@ -141,11 +141,13 @@ const N=+(process.argv[3]||30);
      'Bản in: tiêu đề, tên đơn vị, địa danh, ngày, chức vụ ký; khổ A4 ngang');
   ok(P.saved==='Trại giam X','  (ghi nhớ thông tin đơn vị cho lần in sau)');
   await pg.waitForTimeout(1700);
-  ok(!(await ev(()=>document.documentElement.classList.contains('printing'))),'  (in xong trả lại giao diện bình thường)');
+  ok(await ev(()=>document.documentElement.classList.contains('printing')),'  (giữ mẫu in tới khi người dùng chạm lại trang — Safari/Firefox Android in không đồng bộ)');
+  await pg.keyboard.press('Shift');await pg.waitForTimeout(100);
+  ok(!(await ev(()=>document.documentElement.classList.contains('printing'))),'  (người dùng thao tác lại trên trang: trả lại giao diện bình thường)');
 
   // 5. Thanh điều hướng: Hồ sơ mở popup "Hồ sơ đội phạm nhân" như Tổng quan; đang gõ thì ẩn
   ok(!(await ev(()=>!!document.getElementById('profileCard'))),'Màn hình chính không còn khung "Hồ sơ đội phạm nhân"');
-  await pg.click('#bottomNav .bn-item[data-k="profiles"]');await pg.waitForTimeout(300);
+  await pg.click('#bottomNav .bn-item[data-k="profiles"]');await pg.waitForTimeout(600);   // chờ hiệu ứng chuyển trang (trang cũ lùi lại 0,44 giây) xong
   const PF=await ev(()=>({n:document.querySelectorAll('#profileList .history-item').length,total:loadProfiles().length,cnt:document.getElementById('profileCount').textContent,
     title:document.querySelector('#profilesOverlay .result-header').textContent,on:document.querySelector('#bottomNav .bn-item.on').dataset.k,
     btns:[...document.querySelectorAll('#profileBtns button')].map(b=>b.textContent.replace(/[^\p{L} ]/gu,'').trim())}));
@@ -153,7 +155,7 @@ const N=+(process.argv[3]||30);
   ok(PF.n===PF.total&&PF.n>0&&PF.cnt===' ('+PF.total+'/200)'&&PF.btns.join(',')==='Excel,Bảo mật,Xóa hết','  Đủ '+PF.n+' hồ sơ'+PF.cnt+', có nút '+PF.btns.join(', '));
   const sc=await ev(()=>{const s=document.getElementById('profilesScroll');return {sh:s.scrollHeight,ch:s.clientHeight,list:getComputedStyle(document.getElementById('profileList')).overflowY};});
   ok(sc.list==='visible','  Danh sách cuộn cùng popup (không có khung cuộn riêng)');
-  await pg.click('#bottomNav .bn-item[data-k="team"]');await pg.waitForTimeout(200);
+  await pg.click('#bottomNav .bn-item[data-k="team"]');await pg.waitForTimeout(600);   // chờ hiệu ứng chuyển trang (trang cũ lùi lại 0,44 giây) xong
   ok((await vis('teamOverlay'))&&!(await vis('profilesOverlay')),'Đang mở Hồ sơ bấm Tổng quan: chuyển sang Tổng quan');
   await pg.click('#bottomNav .bn-item[data-k="profiles"]');await pg.waitForTimeout(200);
   await pg.click('#profileList .history-item .btn-save-prof');await pg.waitForTimeout(300);

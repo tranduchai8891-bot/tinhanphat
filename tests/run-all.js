@@ -19,7 +19,8 @@ const SUITES=[
   ['Án đã hết: dừng ở mức án','e2e/an-da-het.js'],
   ['Định dạng gọn, Khoản 7 cùng đợt năm sau','e2e/dinh-dang-gon-khoan-7.js'],
   ['Bảo mật nội dung (CSP), phông chữ nhúng sẵn','e2e/bao-mat-noi-dung.js'],
-  ['Sửa ngày xét của đợt (giữ 2 giây)','e2e/sua-ngay-xet.js']
+  ['Sửa ngày xét của đợt (giữ 1 giây)','e2e/sua-ngay-xet.js'],
+  ['Lọc ≥ 1/2 mức án, in trên mọi trình duyệt, hiệu ứng thanh dưới','e2e/loc-1-2-in-dieu-huong.js']
 ];
 if(!quick)SUITES.push(['400 kịch bản + hàm tính so với mẫu chuẩn','regression/so-sanh.js']);
 const logDir=path.join(__dirname,'..','test-output');fs.mkdirSync(logDir,{recursive:true});
