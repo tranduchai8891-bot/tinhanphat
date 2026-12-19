@@ -113,22 +113,56 @@ const file='file://'+path.resolve(process.argv[2]);
   ok(T&&T.tag==='Đủ điều kiện'&&T.on,'  Xét tính đến 20/07/2027: hồ sơ mẫu ĐỦ ĐIỀU KIỆN và được chọn sẵn ('+(T&&T.tag)+')');
   ok((await ev(()=>document.getElementById('reviewCount').textContent)).includes('đợt 2/9/2027'),'  Dòng đếm: '+await ev(()=>document.getElementById('reviewCount').textContent));
 
-  // 8. Ngày xét đã đổi dùng ở mọi chỗ tính đợt xét
-  const U=await ev(()=>({
+  // 8. Ngày xét hiện hành dùng cho danh sách đề nghị và các lần tính MỚI; hồ sơ, lịch sử đã lưu giữ ngày xét lúc lưu
+  const calc=(name,arrest)=>ev(([n,a])=>{
+    closeModal();
+    const s=(i,v)=>document.getElementById(i).value=v;
+    s('prisonerName',n);s('arrestDateText',a);s('sY','6 năm');s('sM','');s('sD','');s('pdY','');s('pdM','');s('pdD','');
+    remissions=[{years:0,months:0}];k7PickShown=true;pickedReduction=null;escapes=[];renderRemissions();setRefMode('today');calculate();
+    return document.getElementById('eligibleText').textContent;},[name,arrest]);
+  const U=await ev(()=>withReviewDates(savedReviewDates,()=>({
     fe:(r=>r.name+' '+fmtDate(r.date))(findEligibleReview(new Date(2027,6,16))),
     fe2:(r=>r.name+' '+fmtDate(r.date))(findEligibleReview(new Date(2027,6,21))),
     k7:fmtDate(k7EarliestNext(new Date(2026,6,20))),
     ro:fmtDate(reviewRoundOf(new Date(2027,7,1)).date),
-    up:upcomingReviews(new Date(2027,6,18),1).map(r=>r.label+' '+fmtDate(r.date)).join(),
-    ev:(()=>{const c=profileRemissionCtx(refreshProfiles()[0],new Date(2027,6,20));return evaluateRemission(c.e,c.x).html.replace(/<[^>]+>/g,'');})()
-  }));
-  ok(U.fe==='Quốc khánh 2/9 20/07/2027'&&U.fe2==='Tết Nguyên Đán 15/12/2027','Đạt mốc 16/07/2027 → đợt 2/9 xét 20/07/2027; đạt mốc 21/07/2027 → đợt Tết');
-  ok(U.k7==='20/07/2027'&&U.ro==='20/07/2027','Khoản 7: giảm đợt 2/9/2026 → sớm nhất xét 20/07/2027');
-  ok(U.up==='2/9/2027 20/07/2027','Từ 18/07/2027 đợt sắp tới là 2/9/2027 (xét 20/07/2027)');
-  ok(U.ev.includes('Đủ điều kiện xét giảm án')&&U.ev.includes('đợt 2/9/2027 (ngày xét 20/07/2027)'),'Trang Tra cứu giảm án: đề nghị đợt 2/9/2027 (ngày xét 20/07/2027)');
+    up:upcomingReviews(new Date(2027,6,18),1).map(r=>r.label+' '+fmtDate(r.date)).join()})));
+  ok(U.fe==='Quốc khánh 2/9 20/07/2027'&&U.fe2==='Tết Nguyên Đán 15/12/2027','Theo ngày xét hiện hành: đạt mốc 16/07/2027 → đợt 2/9 xét 20/07/2027; đạt mốc 21/07/2027 → đợt Tết');
+  ok(U.k7==='20/07/2027'&&U.ro==='20/07/2027','  Khoản 7: giảm đợt 2/9/2026 → sớm nhất xét 20/07/2027');
+  ok(U.up==='2/9/2027 20/07/2027','  Từ 18/07/2027 đợt sắp tới là 2/9/2027 (xét 20/07/2027)');
+  await ev(()=>closeReview());
+  // Tính MỚI cho phạm nhân chưa có hồ sơ (mốc 1/3 đạt 16/07/2027): dùng ngày xét đã sửa
+  let et=await calc('PN Moi','16/07/2025');
+  ok(et.includes('đợt Quốc khánh 2/9')&&et.includes('(ngày xét 20/07/2027)'),'Tính mới (chưa có hồ sơ): '+et);
+  const hMoi=await ev(()=>JSON.stringify(loadHistory()[0]._prof.reviewDates));
+  ok(hMoi==='{"2027-07-15":"2027-07-20"}','  Lịch sử ghi lại ngày xét đã dùng: '+hMoi);
+  await ev(()=>{openRemissionPage();});
+  const rmMoi=await ev(()=>document.getElementById('rmConclusion').textContent);
+  ok(rmMoi.includes('20/07/2027')&&!rmMoi.includes('15/07/2027'),'  Trang Tra cứu giảm án theo ngày xét 20/07/2027');
+  await ev(()=>{closeRemissionPage();saveProfileFromHistory(shownHistoryIdx);if(typeof closeSecurity==='function')closeSecurity();closeModal();});
+  ok((await ev(()=>JSON.stringify(loadProfiles().find(p=>p.name==='PN Moi').data.reviewDates)))==='{"2027-07-15":"2027-07-20"}','  Lưu hồ sơ PN Moi: hồ sơ giữ ngày xét 20/07/2027');
+  // Hồ sơ lưu TRƯỚC khi sửa (PN Mau, mốc 18/07/2027): mở lại vẫn theo ngày xét mặc định
+  ok((await ev(()=>JSON.stringify(loadProfiles().find(p=>p.name==='PN Mau').data.reviewDates||{})))==='{}','Hồ sơ PN Mau lưu trước khi sửa: không bị đổi ngày xét');
+  await ev(()=>{loadProfile(loadProfiles().findIndex(p=>p.name==='PN Mau'));calculate();});
+  et=await ev(()=>document.getElementById('eligibleText').textContent);
+  ok(et.includes('đợt Tết Nguyên Đán')&&et.includes('(ngày xét 15/12/2027)')&&!et.includes('20/07/2027'),'  Mở lại hồ sơ PN Mau, tính lại: vẫn ngày xét mặc định — '+et);
+  await ev(()=>{openRemissionPage();});
+  const rmMau=await ev(()=>document.getElementById('rmConclusion').textContent);
+  ok(!rmMau.includes('20/07/2027'),'  Trang Tra cứu giảm án của PN Mau không dùng ngày 20/07/2027');
+  await ev(()=>{closeRemissionPage();closeModal();});
+  ok((await ev(()=>JSON.stringify(loadHistory()[0]._prof.reviewDates)))==='{}','  Lần tính lại PN Mau ghi lịch sử với ngày xét mặc định');
+  // Lịch sử tra cứu từ trước (lần tính PN Mau đầu tiên, trước khi sửa): xem lại vẫn ngày mặc định
+  await ev(()=>{const H=loadHistory();openHistoryDetail(H.length-1);});
+  et=await ev(()=>document.getElementById('eligibleText').textContent);
+  ok(et.includes('(ngày xét 15/12/2027)')&&!et.includes('20/07/2027'),'Xem lại lịch sử từ trước: vẫn ngày xét mặc định — '+et);
+  await ev(()=>closeModal());
+  // Danh sách đề nghị vẫn xét mọi hồ sơ (cả PN Mau lưu trước) theo ngày xét đã sửa
+  await ev(()=>goNav('review'));await pg.waitForTimeout(500);
+  await pg.locator('.rv-seg-btn').nth(1).click();await pg.waitForTimeout(150);
+  T=await tagOf('PN Mau');
+  ok(T&&T.tag==='Đủ điều kiện','Danh sách đề nghị đợt 2/9/2027 vẫn xét PN Mau theo ngày 20/07/2027 ('+(T&&T.tag)+')');
 
   // 9. Tự kiểm tra #kiemthu vẫn ĐẠT khi máy đã đổi ngày xét, và không làm mất ngày đã đổi
-  const st=await ev(()=>{const r=runSelfTest();document.getElementById('selfTestOverlay').remove();return {pass:r.pass,fail:r.fail,after:fmtDate(findEligibleReview(new Date(2027,6,16)).date)};});
+  const st=await ev(()=>{const r=runSelfTest();document.getElementById('selfTestOverlay').remove();return {pass:r.pass,fail:r.fail,after:withReviewDates(savedReviewDates,()=>fmtDate(findEligibleReview(new Date(2027,6,16)).date))};});
   ok(st.fail===0&&st.pass===66,'Tự kiểm tra khi đã đổi ngày xét: '+st.pass+' ĐẠT, '+st.fail+' KHÔNG ĐẠT');
   ok(st.after==='20/07/2027','  Sau tự kiểm tra vẫn giữ ngày xét đã đổi');
 
@@ -143,8 +177,8 @@ const file='file://'+path.resolve(process.argv[2]);
   ok((await ev(()=>document.getElementById('rvDateNote').textContent)).includes('15/12/2027'),'Popup ghi ngày xét mặc định 15/12/2027');
   await save('10/01/2028');
   S=await seg();
-  const tet=await ev(()=>({a:(r=>r.name+' '+fmtDate(r.date))(findEligibleReview(new Date(2028,0,5))),b:(r=>r.name+' '+fmtDate(r.date))(findEligibleReview(new Date(2028,0,11))),
-    lbl:shortReviewLabel('Tết Nguyên Đán',new Date(2028,0,10))}));
+  const tet=await ev(()=>withReviewDates(savedReviewDates,()=>({a:(r=>r.name+' '+fmtDate(r.date))(findEligibleReview(new Date(2028,0,5))),b:(r=>r.name+' '+fmtDate(r.date))(findEligibleReview(new Date(2028,0,11))),
+    lbl:shortReviewLabel('Tết Nguyên Đán',new Date(2028,0,10))})));
   ok(S[2].t.includes('Tết Nguyên Đán 2028')&&S[2].t.includes('xét 10/01/2028'),'Đợt Tết 2028 đổi sang 10/01/2028: '+S[2].t);
   ok(tet.a==='Tết Nguyên Đán 10/01/2028'&&tet.b==='30/4 - 1/5 15/03/2028','  Đạt mốc 05/01/2028 → đợt Tết xét 10/01/2028; đạt mốc 11/01/2028 → đợt 30/4-1/5/2028');
 
@@ -159,6 +193,22 @@ const file='file://'+path.resolve(process.argv[2]);
   await pg.locator('.rv-seg-btn').nth(1).click();await pg.waitForTimeout(150);
   T=await tagOf('PN Mau');
   ok(T&&T.tag!=='Đủ điều kiện'&&!T.on,'  Chọn lại đợt 2/9/2027: hồ sơ mẫu trở lại chưa đủ điều kiện, không chọn sẵn ('+(T&&T.tag)+')');
+
+  // Về mặc định rồi: hồ sơ, lịch sử tạo lúc đã sửa (PN Moi) vẫn giữ ngày xét 20/07/2027; tính mới dùng ngày mặc định
+  await ev(()=>closeReview());
+  await ev(()=>{loadProfile(loadProfiles().findIndex(p=>p.name==='PN Moi'));calculate();});
+  et=await ev(()=>document.getElementById('eligibleText').textContent);
+  ok(et.includes('(ngày xét 20/07/2027)'),'Đã về mặc định: mở lại hồ sơ PN Moi vẫn giữ ngày xét 20/07/2027 — '+et);
+  await ev(()=>{closeModal();const H=loadHistory();openHistoryDetail(H.findIndex(h=>h.name==='PN Moi'));});
+  et=await ev(()=>document.getElementById('eligibleText').textContent);
+  ok(et.includes('(ngày xét 20/07/2027)'),'  Xem lại lịch sử PN Moi vẫn ngày xét 20/07/2027');
+  et=await calc('PN Khac','16/07/2025');
+  ok(et.includes('(ngày xét 15/12/2027)'),'  Tính mới phạm nhân khác: dùng ngày mặc định — '+et);
+  await ev(()=>closeModal());
+  // Xuất rồi nhập lại dữ liệu hồ sơ: giữ ngày xét của từng hồ sơ
+  ok(await ev(()=>{const p=loadProfiles().find(x=>x.name==='PN Moi');return JSON.stringify(sanitizeProfile(p).data.reviewDates)==='{"2027-07-15":"2027-07-20"}'
+     &&JSON.stringify(sanitizeProfile({name:'X',data:{reviewDates:{'2027-07-15':'2027-07-20','bad':'x','2027-12-15':5}}}).data.reviewDates)==='{"2027-07-15":"2027-07-20"}';}),
+     'Xuất/nhập dữ liệu (sanitizeProfile) giữ ngày xét của hồ sơ, loại giá trị sai');
 
   // 13. Không được trước hôm nay (hôm nay 01/07/2027, đợt 2/9/2027)
   const pg2=await open('2027-07-01T09:00:00+07:00');

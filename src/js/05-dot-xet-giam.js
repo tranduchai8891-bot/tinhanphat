@@ -4,15 +4,39 @@ const REVIEW_DATES=QUY_DINH.dotXet;
 // ----- NGÀY XÉT THỰC TẾ CỦA TỪNG ĐỢT -----
 // Mặc định mỗi đợt xét vào ngày cố định ở QUY_DINH.dotXet (15/3, 15/7, 15/12). Ở trang "Đề nghị xét giảm",
 // giữ 2 giây vào một đợt để đổi ngày xét của RIÊNG đợt đó (VD đợt 2/9/2027 xét ngày 20/07/2027).
-// Ngày đã đổi được dùng ở MỌI chỗ tính đợt xét: tra cứu giảm án, Tổng quan, Đề nghị, Khoản 7, chọn kỳ giảm...
-// Lưu trên máy: {"ngày xét mặc định yyyy-mm-dd": "ngày xét thực tế yyyy-mm-dd"} (không phải dữ liệu phạm nhân).
+// Bộ ngày xét = {"ngày xét mặc định yyyy-mm-dd": "ngày xét thực tế yyyy-mm-dd"}; {} = toàn bộ ngày mặc định.
+//  - savedReviewDates: bộ ngày xét HIỆN HÀNH (đã sửa ở trang Đề nghị), lưu trên máy (không phải dữ liệu phạm nhân).
+//    Dùng cho danh sách Đề nghị xét giảm, Tổng quan và các lần tính án MỚI.
+//  - Hồ sơ và lịch sử GIỮ bộ ngày xét lúc lưu (data.reviewDates / _prof.reviewDates); bản ghi lưu trước khi có
+//    tính năng này = ngày mặc định. Mở lại hồ sơ, xem lại lịch sử thì dùng đúng bộ ngày xét đó.
+//  - reviewOverrides: bộ ngày xét ĐANG DÙNG cho phép tính hiện tại (reviewDate() đọc biến này).
 // Chưa đổi đợt nào thì mọi kết quả giữ nguyên như trước.
 const REVIEW_DATES_KEY='prison_review_dates';
-let reviewOverrides=loadReviewOverrides();
+let savedReviewDates=loadReviewOverrides();
+let reviewOverrides=Object.assign({},savedReviewDates);
+function cleanReviewDates(o){
+  const out={};
+  if(o&&typeof o==='object'&&!Array.isArray(o))
+    Object.keys(o).slice(0,60).forEach(k=>{
+      const v=o[k];
+      if(/^\d{4}-\d{2}-\d{2}$/.test(k)&&typeof v==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v))out[k]=v;
+    });
+  return out;
+}
 function loadReviewOverrides(){
-  try{const o=JSON.parse(localStorage.getItem(REVIEW_DATES_KEY)||'{}');return (o&&typeof o==='object'&&!Array.isArray(o))?o:{};}
+  try{return cleanReviewDates(JSON.parse(localStorage.getItem(REVIEW_DATES_KEY)||'{}'));}
   catch(e){return {};}
 }
+// Dùng bộ ngày xét o cho các phép tính từ đây (tính án, xem lại lịch sử...)
+function useReviewDates(o){reviewOverrides=cleanReviewDates(o);}
+// Tạm dùng bộ ngày xét o trong fn rồi trả lại bộ đang dùng (trang Đề nghị, Tổng quan dùng bộ hiện hành)
+function withReviewDates(o,fn){
+  const prev=reviewOverrides;
+  reviewOverrides=cleanReviewDates(o);
+  try{return fn();}finally{reviewOverrides=prev;}
+}
+// Bản sao bộ ngày xét đang dùng (ghi vào lịch sử / hồ sơ)
+function currentReviewDates(){return Object.assign({},reviewOverrides);}
 const ymdKey=d=>d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate());
 // Đợt (theo tháng, xem tuThang) mà một ngày rơi vào: {r: đợt trong QUY_DINH.dotXet, y: năm của ngày xét mặc định}
 function reviewSlotOf(d){
@@ -40,13 +64,14 @@ function reviewWindow(y,r){
   const nx=list[(i+1)%list.length], toY=i+1<list.length?y:y+1;
   return {from, to:new Date(toY,nx.tuThang-1,0)};
 }
-// Đổi ngày xét của đợt có ngày xét mặc định def; d = null hoặc trùng ngày mặc định -> về mặc định
+// Đổi ngày xét HIỆN HÀNH của đợt có ngày xét mặc định def; d = null hoặc trùng ngày mặc định -> về mặc định.
+// Không đụng tới hồ sơ, lịch sử đã lưu (chúng giữ bộ ngày xét lúc lưu).
 function setReviewOverride(def,d){
   const k=ymdKey(def);
-  if(!d||ymdKey(d)===k)delete reviewOverrides[k];
-  else reviewOverrides[k]=ymdKey(d);
+  if(!d||ymdKey(d)===k)delete savedReviewDates[k];
+  else savedReviewDates[k]=ymdKey(d);
   try{
-    if(Object.keys(reviewOverrides).length)localStorage.setItem(REVIEW_DATES_KEY,JSON.stringify(reviewOverrides));
+    if(Object.keys(savedReviewDates).length)localStorage.setItem(REVIEW_DATES_KEY,JSON.stringify(savedReviewDates));
     else localStorage.removeItem(REVIEW_DATES_KEY);
   }catch(e){}
 }

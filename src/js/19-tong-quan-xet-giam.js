@@ -39,6 +39,7 @@ const sameDay=(a,b)=>!!a&&!!b&&a.getFullYear()===b.getFullYear()&&a.getMonth()==
 // Các đợt xét từ ngày "from" trở đi. date = ngày xét (đã đổi nếu có); def = ngày xét mặc định;
 // key cố định theo ngày mặc định để đổi ngày xét không làm mất đợt đang chọn / danh sách đã chọn.
 function upcomingReviews(from,n){
+  return withReviewDates(savedReviewDates,()=>{
   const out=[];
   for(let y=from.getFullYear()-1;out.length<n&&y<from.getFullYear()+3;y++)
     for(const r of REVIEW_DATES){
@@ -47,9 +48,12 @@ function upcomingReviews(from,n){
         label:shortReviewLabel(r.name,d),key:String(def.getTime())});
     }
   return out;
+  });
 }
 // Kết quả xét của 1 hồ sơ cho 1 đợt: kind = ok (đủ điều kiện đợt này) | later | wait | no | na
-function reviewStatus(p,rd){
+// Luôn xét theo bộ ngày xét HIỆN HÀNH (ngày đã sửa ở trang này), kể cả hồ sơ lưu trước đó.
+function reviewStatus(p,rd){return withReviewDates(savedReviewDates,()=>reviewStatusAt(p,rd));}
+function reviewStatusAt(p,rd){
   const c=profileRemissionCtx(p,rd.date);
   if(!c)return {kind:'na', tag:'Thiếu dữ liệu', note:'Mở lại hồ sơ, tính án rồi lưu lại để cập nhật.'};
   const r=evaluateRemission(c.e,c.x);

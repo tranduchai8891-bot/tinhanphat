@@ -1476,7 +1476,7 @@ body.typing .bottom-nav{transform:translateY(120%)}
           <div class="guide-step"><span class="guide-dot"></span><span>Thanh dưới đáy màn hình: <b>Tính án</b> · <b>Tổng quan</b> · <b>Hồ sơ</b> · <b>Xét giảm</b>. Khi đang gõ ô nhập, thanh tự ẩn để không che bàn phím.</span></div>
           <div class="guide-step"><span class="guide-dot"></span><span><b>Tổng quan</b>: số hồ sơ, người sắp hết án hoặc đã đến hạn, số người đủ điều kiện đợt xét gần nhất, người chưa có ngày đến trại. Có nhắc sao lưu khi quá 7 ngày chưa xuất file dữ liệu.</span></div>
           <div class="guide-step"><span class="guide-dot"></span><span><b>Xét giảm</b>: chọn đợt (3 đợt sắp tới); phần mềm tự xét từng hồ sơ <b>tính đến ngày xét của đợt đó</b> bằng đúng cách tính của trang Tra cứu giảm án, chọn sẵn người đủ điều kiện. Bỏ chọn nếu cần, rồi <b>Xuất Excel</b> hoặc <b>In danh sách</b> (A4 ngang).</span></div>
-          <div class="guide-step"><span class="guide-dot"></span><span><b>Đổi ngày xét của một đợt</b>: ở trang Xét giảm, <b>giữ 2 giây</b> vào đợt cần sửa, nhập ngày xét thực tế rồi bấm <b>Lưu</b>. Ngày mới phải nằm trong các tháng của đợt đó và không trước hôm nay; để trống rồi bấm Lưu thì dùng lại ngày mặc định (15/3, 15/7, 15/12). Ngày xét đã đổi được dùng ở mọi chỗ tính đợt xét: Tra cứu giảm án, Tổng quan, Xét giảm.</span></div>
+          <div class="guide-step"><span class="guide-dot"></span><span><b>Đổi ngày xét của một đợt</b>: ở trang Xét giảm, <b>giữ 2 giây</b> vào đợt cần sửa, nhập ngày xét thực tế rồi bấm <b>Lưu</b>. Ngày mới phải nằm trong các tháng của đợt đó và không trước hôm nay; để trống rồi bấm Lưu thì dùng lại ngày mặc định (15/3, 15/7, 15/12). Ngày xét đã đổi dùng cho danh sách Xét giảm, Tổng quan và các lần tính án mới. <b>Hồ sơ đã lưu và lịch sử tra cứu giữ ngày xét lúc lưu</b> (lưu trước khi đổi thì vẫn là ngày mặc định), mở lại không bị thay đổi.</span></div>
           <div class="guide-step"><span class="guide-dot"></span><span><b>Xếp loại thi đua theo quý</b> (trong Tổng quan): chọn Tốt/Khá/TB/Kém cho cả đội của từng quý, chọn là lưu ngay vào hồ sơ. Quý tự xếp theo Điều 25, 26 có ghi rõ; người chưa có ngày đến trại hoặc chưa đủ thời gian của quý thì không chọn được.</span></div>
           <div class="guide-step"><span class="guide-dot"></span><span><b>In phiếu</b> (trong Kết quả tính toán và Chi tiết hồ sơ): in hoặc lưu PDF phiếu tính thời hạn chấp hành án khổ A4. Lần đầu in, nhập tên cơ quan, đơn vị, địa danh, người lập, người ký — phần mềm ghi nhớ cho lần sau.</span></div>
           <div class="guide-step"><span class="guide-dot"></span><span><b>Nhập danh sách từ Excel</b> (Chia sẻ dữ liệu → Nhập danh sách từ Excel): tải file mẫu, điền mỗi phạm nhân một dòng (ngày ghi dạng ngày/tháng/năm), rồi chọn file để tạo hồ sơ hàng loạt. Dòng thiếu hoặc sai thông tin được bỏ qua và báo lại số dòng. Hồ sơ đã có (cùng tên, ngày bắt) được <b>cập nhật</b> theo file, vẫn giữ nguyên xếp loại quý, kỷ luật, phạm tội mới đã nhập trong phần mềm.</span></div>
@@ -2163,15 +2163,39 @@ const REVIEW_DATES=QUY_DINH.dotXet;
 // ----- NGÀY XÉT THỰC TẾ CỦA TỪNG ĐỢT -----
 // Mặc định mỗi đợt xét vào ngày cố định ở QUY_DINH.dotXet (15/3, 15/7, 15/12). Ở trang "Đề nghị xét giảm",
 // giữ 2 giây vào một đợt để đổi ngày xét của RIÊNG đợt đó (VD đợt 2/9/2027 xét ngày 20/07/2027).
-// Ngày đã đổi được dùng ở MỌI chỗ tính đợt xét: tra cứu giảm án, Tổng quan, Đề nghị, Khoản 7, chọn kỳ giảm...
-// Lưu trên máy: {"ngày xét mặc định yyyy-mm-dd": "ngày xét thực tế yyyy-mm-dd"} (không phải dữ liệu phạm nhân).
+// Bộ ngày xét = {"ngày xét mặc định yyyy-mm-dd": "ngày xét thực tế yyyy-mm-dd"}; {} = toàn bộ ngày mặc định.
+//  - savedReviewDates: bộ ngày xét HIỆN HÀNH (đã sửa ở trang Đề nghị), lưu trên máy (không phải dữ liệu phạm nhân).
+//    Dùng cho danh sách Đề nghị xét giảm, Tổng quan và các lần tính án MỚI.
+//  - Hồ sơ và lịch sử GIỮ bộ ngày xét lúc lưu (data.reviewDates / _prof.reviewDates); bản ghi lưu trước khi có
+//    tính năng này = ngày mặc định. Mở lại hồ sơ, xem lại lịch sử thì dùng đúng bộ ngày xét đó.
+//  - reviewOverrides: bộ ngày xét ĐANG DÙNG cho phép tính hiện tại (reviewDate() đọc biến này).
 // Chưa đổi đợt nào thì mọi kết quả giữ nguyên như trước.
 const REVIEW_DATES_KEY='prison_review_dates';
-let reviewOverrides=loadReviewOverrides();
+let savedReviewDates=loadReviewOverrides();
+let reviewOverrides=Object.assign({},savedReviewDates);
+function cleanReviewDates(o){
+  const out={};
+  if(o&&typeof o==='object'&&!Array.isArray(o))
+    Object.keys(o).slice(0,60).forEach(k=>{
+      const v=o[k];
+      if(/^\d{4}-\d{2}-\d{2}$/.test(k)&&typeof v==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v))out[k]=v;
+    });
+  return out;
+}
 function loadReviewOverrides(){
-  try{const o=JSON.parse(localStorage.getItem(REVIEW_DATES_KEY)||'{}');return (o&&typeof o==='object'&&!Array.isArray(o))?o:{};}
+  try{return cleanReviewDates(JSON.parse(localStorage.getItem(REVIEW_DATES_KEY)||'{}'));}
   catch(e){return {};}
 }
+// Dùng bộ ngày xét o cho các phép tính từ đây (tính án, xem lại lịch sử...)
+function useReviewDates(o){reviewOverrides=cleanReviewDates(o);}
+// Tạm dùng bộ ngày xét o trong fn rồi trả lại bộ đang dùng (trang Đề nghị, Tổng quan dùng bộ hiện hành)
+function withReviewDates(o,fn){
+  const prev=reviewOverrides;
+  reviewOverrides=cleanReviewDates(o);
+  try{return fn();}finally{reviewOverrides=prev;}
+}
+// Bản sao bộ ngày xét đang dùng (ghi vào lịch sử / hồ sơ)
+function currentReviewDates(){return Object.assign({},reviewOverrides);}
 const ymdKey=d=>d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate());
 // Đợt (theo tháng, xem tuThang) mà một ngày rơi vào: {r: đợt trong QUY_DINH.dotXet, y: năm của ngày xét mặc định}
 function reviewSlotOf(d){
@@ -2199,13 +2223,14 @@ function reviewWindow(y,r){
   const nx=list[(i+1)%list.length], toY=i+1<list.length?y:y+1;
   return {from, to:new Date(toY,nx.tuThang-1,0)};
 }
-// Đổi ngày xét của đợt có ngày xét mặc định def; d = null hoặc trùng ngày mặc định -> về mặc định
+// Đổi ngày xét HIỆN HÀNH của đợt có ngày xét mặc định def; d = null hoặc trùng ngày mặc định -> về mặc định.
+// Không đụng tới hồ sơ, lịch sử đã lưu (chúng giữ bộ ngày xét lúc lưu).
 function setReviewOverride(def,d){
   const k=ymdKey(def);
-  if(!d||ymdKey(d)===k)delete reviewOverrides[k];
-  else reviewOverrides[k]=ymdKey(d);
+  if(!d||ymdKey(d)===k)delete savedReviewDates[k];
+  else savedReviewDates[k]=ymdKey(d);
   try{
-    if(Object.keys(reviewOverrides).length)localStorage.setItem(REVIEW_DATES_KEY,JSON.stringify(reviewOverrides));
+    if(Object.keys(savedReviewDates).length)localStorage.setItem(REVIEW_DATES_KEY,JSON.stringify(savedReviewDates));
     else localStorage.removeItem(REVIEW_DATES_KEY);
   }catch(e){}
 }
@@ -2390,6 +2415,8 @@ function formMilestoneInfo(){
 }
 
 function openK7Pick(){
+  {const nm=(document.getElementById('prisonerName').value||'').trim(), a=formMilestoneInfo();
+   useReviewDates(reviewDatesForPrisoner(nm,a?fmtDate(a.arrest):''));}
   const info=formMilestoneInfo();
   const list=document.getElementById('k7PickList');
   if(!list)return;
@@ -3197,6 +3224,8 @@ function calculate(){
     escOwner=key;
     if(er.list.length)inp.escapes=er.list;
   }
+  // Ngày xét: phạm nhân đã có hồ sơ giữ ngày xét lúc lưu; tính mới dùng ngày xét hiện hành
+  useReviewDates(reviewDatesForPrisoner(inp.name,fmtDate(inp.arrestDate)));
   const res=computeSentence(inp,getRefDate(),CALC_MODE);
   const late=res.esc&&res.esc.find(p=>p.from>=res.releaseDate);
   if(late){showWarn('Thời gian trốn/tạm đình chỉ — lần '+late.n+' bắt đầu '+fmtDate(late.from)
@@ -3265,7 +3294,8 @@ function buildHistoryEntry(res){
       k9on:rmCtx.k9on,
       k9type:rmCtx.k9type,
       k9life:rmCtx.k9life,
-      grades:JSON.parse(JSON.stringify(quarterGrades))
+      grades:JSON.parse(JSON.stringify(quarterGrades)),
+      reviewDates:currentReviewDates()     // bộ ngày xét đã dùng cho lần tra cứu này
     },
     // Dữ liệu thô để dựng lại đầy đủ popup kết quả khi xem lại
     _raw:{
@@ -4781,7 +4811,9 @@ function openHistoryDetail(index){
     openHistoryDetailLegacy(h);
     return;
   }
-  // Tính lại từ dữ liệu nhập đã lưu, đúng ngày tham chiếu và chế độ tính của lần tra cứu đó
+  // Tính lại từ dữ liệu nhập đã lưu, đúng ngày tham chiếu, chế độ tính và ngày xét của lần tra cứu đó
+  // (bản ghi lưu trước khi có tính năng sửa ngày xét = ngày xét mặc định)
+  useReviewDates((h._prof&&h._prof.reviewDates)||{});
   const R=h._raw;
   const inp={
     name:R.name,
@@ -5333,6 +5365,12 @@ function onFlipAction(ev){
 
 // Lưu hồ sơ ngay từ trang Tra cứu giảm án (lấy bản ghi lịch sử mới nhất)
 let shownHistoryIdx=0;     // bản ghi lịch sử đang hiển thị trong popup kết quả
+// Bộ ngày xét áp dụng khi tính cho một phạm nhân: đã có hồ sơ -> GIỮ bộ ngày xét lúc lưu hồ sơ
+// (hồ sơ lưu trước khi có tính năng sửa ngày xét = ngày mặc định); chưa có hồ sơ -> bộ ngày xét hiện hành.
+function reviewDatesForPrisoner(name,arrestDate){
+  const p=name?loadProfiles().find(x=>x&&x.name===name&&x.arrestDate===arrestDate):null;
+  return p?((p.data&&p.data.reviewDates)||{}):savedReviewDates;
+}
 function saveProfileFromRemission(){
   if(!loadHistory().length){showWarn('Chưa có kết quả tính toán để lưu.');return}
   saveProfileFromHistory(shownHistoryIdx);
@@ -5356,6 +5394,11 @@ function saveProfileFromHistory(i,forcedName){
   }
   const list=loadProfiles();
   const idx=list.findIndex(p=>p.name===h.name&&p.arrestDate===h.arrestDate);
+  // Bộ ngày xét: hồ sơ đã có giữ nguyên bộ của nó; hồ sơ mới lấy bộ của lần tra cứu được lưu
+  if(h._prof){
+    const old=idx>=0?list[idx]:null;
+    h._prof.reviewDates=cleanReviewDates(old?((old.data&&old.data.reviewDates)||{}):(h._prof.reviewDates||{}));
+  }
   const prof={
     name:h.name, arrestDate:h.arrestDate, sentence:h.sentence, preDet:h.preDet,
     remission:h.remission, release:h.release, served:h.served, remaining:h.remaining,
@@ -5773,6 +5816,7 @@ function sanitizeProfile(p){
     }
     dd.picked=(d.picked&&typeof d.picked==='object'&&/^-?\d{1,15}$/.test(String(d.picked.value)))
       ?{value:String(d.picked.value),label:str(d.picked.label,80)}:null;
+    if(d.reviewDates)dd.reviewDates=cleanReviewDates(d.reviewDates);
     dd.minor=!!d.minor;
     dd.k8on=!!d.k8on;
     dd.k9on=!!d.k9on;
@@ -6114,6 +6158,7 @@ const sameDay=(a,b)=>!!a&&!!b&&a.getFullYear()===b.getFullYear()&&a.getMonth()==
 // Các đợt xét từ ngày "from" trở đi. date = ngày xét (đã đổi nếu có); def = ngày xét mặc định;
 // key cố định theo ngày mặc định để đổi ngày xét không làm mất đợt đang chọn / danh sách đã chọn.
 function upcomingReviews(from,n){
+  return withReviewDates(savedReviewDates,()=>{
   const out=[];
   for(let y=from.getFullYear()-1;out.length<n&&y<from.getFullYear()+3;y++)
     for(const r of REVIEW_DATES){
@@ -6122,9 +6167,12 @@ function upcomingReviews(from,n){
         label:shortReviewLabel(r.name,d),key:String(def.getTime())});
     }
   return out;
+  });
 }
 // Kết quả xét của 1 hồ sơ cho 1 đợt: kind = ok (đủ điều kiện đợt này) | later | wait | no | na
-function reviewStatus(p,rd){
+// Luôn xét theo bộ ngày xét HIỆN HÀNH (ngày đã sửa ở trang này), kể cả hồ sơ lưu trước đó.
+function reviewStatus(p,rd){return withReviewDates(savedReviewDates,()=>reviewStatusAt(p,rd));}
+function reviewStatusAt(p,rd){
   const c=profileRemissionCtx(p,rd.date);
   if(!c)return {kind:'na', tag:'Thiếu dữ liệu', note:'Mở lại hồ sơ, tính án rồi lưu lại để cập nhật.'};
   const r=evaluateRemission(c.e,c.x);
@@ -6827,7 +6875,8 @@ function buildImportedProfile(v,old,today){
       escapes:er.list.length?er.list.map(q=>({from:fmtDate(q.from),to:fmtDate(q.to)})):undefined,
       picked:od.picked||null, arrival:v.arrivalText||od.arrival||'', penalty:v.penalty?String(v.penalty):(od.penalty||''), minor:v.minor||!!od.minor,
       k8on:!!od.k8on, k8type:od.k8type||'', k8date:od.k8date||'', k8dec:od.k8dec||'',
-      k9on:!!od.k9on, k9type:od.k9type||'', k9life:!!od.k9life, grades:od.grades||{}}
+      k9on:!!od.k9on, k9type:od.k9type||'', k9life:!!od.k9life, grades:od.grades||{},
+      reviewDates:cleanReviewDates(old?(od.reviewDates||{}):savedReviewDates)}
   }};
 }
 function importRows(rows){

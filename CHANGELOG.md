@@ -12,17 +12,20 @@
   - không được trước hôm nay.
 
   Để trống rồi bấm Lưu thì dùng lại ngày mặc định (15/3, 15/7, 15/12).
-- Ngày xét đã đổi được dùng ở **mọi chỗ tính đợt xét**:
-  - danh sách đề nghị: xét từng hồ sơ tính đến ngày xét mới;
-  - Tổng quan;
-  - trang Tra cứu giảm án;
-  - Khoản 7 (cùng đợt năm sau);
-  - danh sách chọn kỳ giảm.
+- Ngày xét đã đổi được dùng cho:
+  - **danh sách Đề nghị xét giảm**: xét mọi hồ sơ tính đến ngày xét mới;
+  - **Tổng quan**;
+  - **các lần tính án mới** (phạm nhân chưa có hồ sơ): dòng đợt xét, trang Tra cứu giảm án, Khoản 7, phiếu in.
 
   Đổi ngày xét thì danh sách chọn sẵn của đợt đó được lập lại theo kết quả mới. Ngày đã đổi lưu trên máy, không phải dữ liệu phạm nhân.
+- **Hồ sơ đã lưu và lịch sử tra cứu giữ ngày xét lúc lưu**, không bị thay đổi khi sửa ngày xét về sau:
+  - mỗi lần tra cứu ghi kèm bộ ngày xét đã dùng; lưu hồ sơ thì hồ sơ giữ bộ đó;
+  - bản ghi lưu trước bản này dùng ngày xét mặc định;
+  - mở lại hồ sơ rồi tính lại, xem lại lịch sử, Tra cứu giảm án, phiếu in đều dùng đúng bộ ngày xét của bản ghi;
+  - xuất/nhập dữ liệu và nhập Excel giữ bộ ngày xét của hồ sơ đã có; hồ sơ mới nhập lấy bộ hiện hành.
 - Tự kiểm tra `#kiemthu` luôn chạy với ngày xét mặc định, nên vẫn ĐẠT dù máy đã đổi ngày xét.
-- **Chưa đổi đợt nào thì mọi kết quả giữ nguyên.** 400 kịch bản và 12 dấu vân tay đều khớp bản v99.
-- Thêm nhóm kiểm thử "Sửa ngày xét của đợt (giữ 2 giây)" (39 mục).
+- **Chưa đổi đợt nào thì mọi kết quả giữ nguyên.** 12 dấu vân tay khớp bản v99. 400 kịch bản chỉ khác ở trường mới `reviewDates` (bằng `{}`, tức ngày mặc định) lưu kèm hồ sơ và lịch sử; mẫu chuẩn đã cập nhật.
+- Thêm nhóm kiểm thử "Sửa ngày xét của đợt (giữ 2 giây)" (52 mục).
 
 ## v99 — 18/12/2026
 

@@ -23,6 +23,8 @@ function formMilestoneInfo(){
 }
 
 function openK7Pick(){
+  {const nm=(document.getElementById('prisonerName').value||'').trim(), a=formMilestoneInfo();
+   useReviewDates(reviewDatesForPrisoner(nm,a?fmtDate(a.arrest):''));}
   const info=formMilestoneInfo();
   const list=document.getElementById('k7PickList');
   if(!list)return;
