@@ -85,6 +85,8 @@ document.addEventListener('pointerdown',(e)=>{
 
 document.addEventListener('keydown',(e)=>{
   if(e.key==='Escape'){
+    const rv=document.getElementById('rvDateOverlay');
+    if(rv && rv.style.display==='flex'){closeRvDate();return;}
     const mc=document.getElementById('modeChoiceOverlay');
     if(mc && mc.classList.contains('show')){closeModeChoice();return;}
     const so=document.getElementById('scanOverlay');

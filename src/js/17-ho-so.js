@@ -20,6 +20,12 @@ function onFlipAction(ev){
 
 // Lưu hồ sơ ngay từ trang Tra cứu giảm án (lấy bản ghi lịch sử mới nhất)
 let shownHistoryIdx=0;     // bản ghi lịch sử đang hiển thị trong popup kết quả
+// Bộ ngày xét áp dụng khi tính cho một phạm nhân: đã có hồ sơ -> GIỮ bộ ngày xét lúc lưu hồ sơ
+// (hồ sơ lưu trước khi có tính năng sửa ngày xét = ngày mặc định); chưa có hồ sơ -> bộ ngày xét hiện hành.
+function reviewDatesForPrisoner(name,arrestDate){
+  const p=name?loadProfiles().find(x=>x&&x.name===name&&x.arrestDate===arrestDate):null;
+  return p?((p.data&&p.data.reviewDates)||{}):savedReviewDates;
+}
 function saveProfileFromRemission(){
   if(!loadHistory().length){showWarn('Chưa có kết quả tính toán để lưu.');return}
   saveProfileFromHistory(shownHistoryIdx);
@@ -43,6 +49,11 @@ function saveProfileFromHistory(i,forcedName){
   }
   const list=loadProfiles();
   const idx=list.findIndex(p=>p.name===h.name&&p.arrestDate===h.arrestDate);
+  // Bộ ngày xét: hồ sơ đã có giữ nguyên bộ của nó; hồ sơ mới lấy bộ của lần tra cứu được lưu
+  if(h._prof){
+    const old=idx>=0?list[idx]:null;
+    h._prof.reviewDates=cleanReviewDates(old?((old.data&&old.data.reviewDates)||{}):(h._prof.reviewDates||{}));
+  }
   const prof={
     name:h.name, arrestDate:h.arrestDate, sentence:h.sentence, preDet:h.preDet,
     remission:h.remission, release:h.release, served:h.served, remaining:h.remaining,

@@ -36,18 +36,24 @@ function profileRemissionCtx(p,T){
 }
 const stripTags=h=>String(h||'').replace(/<[^>]+>/g,'').replace(/\s+/g,' ').trim();
 const sameDay=(a,b)=>!!a&&!!b&&a.getFullYear()===b.getFullYear()&&a.getMonth()===b.getMonth()&&a.getDate()===b.getDate();
-// Các đợt xét từ ngày "from" trở đi
+// Các đợt xét từ ngày "from" trở đi. date = ngày xét (đã đổi nếu có); def = ngày xét mặc định;
+// key cố định theo ngày mặc định để đổi ngày xét không làm mất đợt đang chọn / danh sách đã chọn.
 function upcomingReviews(from,n){
+  return withReviewDates(savedReviewDates,()=>{
   const out=[];
-  for(let y=from.getFullYear();out.length<n&&y<from.getFullYear()+3;y++)
+  for(let y=from.getFullYear()-1;out.length<n&&y<from.getFullYear()+3;y++)
     for(const r of REVIEW_DATES){
-      const d=new Date(y,r.reviewMonth-1,r.reviewDay);
-      if(d>=from&&out.length<n)out.push({name:r.name,date:d,label:shortReviewLabel(r.name,d),key:String(d.getTime())});
+      const d=reviewDate(y,r), def=defaultReviewDate(y,r);
+      if(d>=from&&out.length<n)out.push({name:r.name,date:d,def,r,y,edited:d.getTime()!==def.getTime(),
+        label:shortReviewLabel(r.name,d),key:String(def.getTime())});
     }
   return out;
+  });
 }
 // Kết quả xét của 1 hồ sơ cho 1 đợt: kind = ok (đủ điều kiện đợt này) | later | wait | no | na
-function reviewStatus(p,rd){
+// Luôn xét theo bộ ngày xét HIỆN HÀNH (ngày đã sửa ở trang này), kể cả hồ sơ lưu trước đó.
+function reviewStatus(p,rd){return withReviewDates(savedReviewDates,()=>reviewStatusAt(p,rd));}
+function reviewStatusAt(p,rd){
   const c=profileRemissionCtx(p,rd.date);
   if(!c)return {kind:'na', tag:'Thiếu dữ liệu', note:'Mở lại hồ sơ, tính án rồi lưu lại để cập nhật.'};
   const r=evaluateRemission(c.e,c.x);
@@ -174,11 +180,12 @@ function renderReview(){
   rvRoundKey=rd.key;
   const box=document.getElementById('reviewBody');
   const nOk=rows.filter(r=>r.s.kind==='ok').length, nOther=rows.length-nOk;
-  const seg=reviewRounds().map(r=>'<button type="button" class="rv-seg-btn'+(r.key===rd.key?' on':'')+'" aria-pressed="'+(r.key===rd.key)+'" onclick="rvRoundKey=\''+r.key+'\';renderReview()">'
-    +escHtml(r.label)+'<small>xét '+fmtDate(r.date)+'</small></button>').join('');
+  const seg=reviewRounds().map(r=>'<button type="button" class="rv-seg-btn'+(r.key===rd.key?' on':'')+'" aria-pressed="'+(r.key===rd.key)+'" data-k="'+r.key+'"'
+    +' title="Giữ 2 giây để sửa ngày xét">'+escHtml(r.label)+'<small>xét '+fmtDate(r.date)+'</small></button>').join('');
   const chip=(f,t)=>'<button type="button" class="rv-chip'+(rvFilter===f?' on':'')+'" aria-pressed="'+(rvFilter===f)+'" onclick="rvFilter=\''+f+'\';renderReview()">'+t+'</button>';
   const shown=rows.filter(r=>rvFilter==='all'||(rvFilter==='ok'?r.s.kind==='ok':r.s.kind!=='ok'));
   let html='<div class="rv-seg" role="group" aria-label="Chọn đợt xét">'+seg+'</div>'
+    +'<div class="rv-seg-hint">Giữ 2 giây vào một đợt để sửa ngày xét.</div>'
     +'<div class="rv-chips">'+chip('all','Tất cả · '+rows.length)+chip('ok','Đủ điều kiện · '+nOk)+chip('other','Chưa đủ · '+nOther)+'</div>';
   if(!rows.length)html+='<div class="tp-empty"><b>Chưa có hồ sơ nào.</b><br>Lưu hồ sơ phạm nhân để lập danh sách.</div>';
   html+=shown.map(r=>{
@@ -193,9 +200,76 @@ function renderReview(){
       +'</div>';
   }).join('');
   box.innerHTML=html;
+  box.querySelectorAll('.rv-seg-btn').forEach(bindRoundButton);
   const n=rows.filter(r=>r.on).length;
   document.getElementById('reviewCount').innerHTML='Đã chọn <b>'+n+'</b> người · đợt '+escHtml(rd.label);
 }
+// ----- Nút đợt xét: bấm = chọn đợt; GIỮ 2 GIÂY = mở popup sửa ngày xét của đợt đó -----
+const RV_HOLD_MS=2000;
+function bindRoundButton(btn){
+  let timer=null, fired=false, sx=0, sy=0;
+  const stop=()=>{if(timer){clearTimeout(timer);timer=null;}btn.classList.remove('holding');};
+  btn.addEventListener('pointerdown',e=>{
+    if(e.button>0)return;
+    stop(); fired=false; sx=e.clientX; sy=e.clientY;
+    btn.classList.add('holding');                 // vệt chạy dưới nút trong 2 giây giữ
+    timer=setTimeout(()=>{
+      timer=null; fired=true; btn.classList.remove('holding');
+      if(typeof haptic==='function')haptic(25);
+      openRvDate(btn.dataset.k);
+    },RV_HOLD_MS);
+  });
+  btn.addEventListener('pointermove',e=>{if(timer&&(Math.abs(e.clientX-sx)>10||Math.abs(e.clientY-sy)>10))stop();});
+  ['pointerup','pointercancel','pointerleave'].forEach(t=>btn.addEventListener(t,stop));
+  btn.addEventListener('contextmenu',e=>e.preventDefault());   // giữ lâu trên điện thoại không bật menu
+  btn.addEventListener('click',e=>{
+    if(fired){fired=false;e.preventDefault();return;}          // vừa giữ 2 giây -> không tính là bấm chọn
+    rvRoundKey=btn.dataset.k; renderReview();
+  });
+}
+// ----- Popup sửa ngày xét của một đợt -----
+let rvEdit=null;
+function openRvDate(k){
+  const rd=reviewRounds().find(r=>r.key===k);
+  if(!rd)return;
+  rvEdit=rd;
+  document.getElementById('rvDateTitle').textContent='Ngày xét đợt '+rd.label;
+  const inp=document.getElementById('rvDateInput');
+  inp.value=fmtDate(rd.date);
+  clearFieldErrors(document.getElementById('rvDateField'));
+  dateAdjustNote(inp,'');
+  toggleClearBtn(inp);
+  document.getElementById('rvDateNote').textContent='Ngày xét mặc định: '+fmtDate(rd.def)
+    +'. Để trống rồi bấm Lưu để dùng lại ngày mặc định.';
+  document.getElementById('rvDateOverlay').style.display='flex';
+}
+function closeRvDate(){document.getElementById('rvDateOverlay').style.display='none';rvEdit=null;}
+function saveRvDate(){
+  if(!rvEdit)return closeRvDate();
+  const inp=document.getElementById('rvDateInput');
+  expandYearOnBlur(inp);
+  clearFieldErrors(document.getElementById('rvDateField'));
+  const v=inp.value.trim(), rd=rvEdit;
+  let d=null;
+  if(v){
+    const m=/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(v);
+    d=m?new Date(+m[3],+m[2]-1,+m[1]):null;
+    if(!d||d.getDate()!==+m[1]||d.getMonth()!==+m[2]-1)
+      return fieldError(['rvDateInput'],'Ngày xét chưa đúng: nhập đủ ngày/tháng/năm và là ngày có thật.');
+    const w=reviewWindow(rd.y,rd.r);
+    if(d<w.from||d>w.to)
+      return fieldError(['rvDateInput'],'Ngày xét đợt '+rd.label+' phải trong khoảng '+fmtDate(w.from)+' – '+fmtDate(w.to)+'.');
+    const today=profileToday();
+    if(d<today)return fieldError(['rvDateInput'],'Ngày xét không được trước hôm nay ('+fmtDate(today)+').');
+  }
+  // Đổi ngày xét thì kết quả xét của đợt này thay đổi -> chọn sẵn lại theo kết quả mới
+  if((d?d.getTime():rd.def.getTime())!==rd.date.getTime())delete rvSel[rd.key];
+  setReviewOverride(rd.def,d);
+  rvRoundKey=rd.key;
+  closeRvDate();
+  renderReview();
+}
+
 function rvToggle(k,on){
   const rd=currentRound();
   (rvSel[rd.key]||(rvSel[rd.key]={}))[k]=on;

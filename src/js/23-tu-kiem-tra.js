@@ -145,6 +145,10 @@ function runSelfTest(){
     return '<div style="display:flex;gap:8px;padding:7px 0;border-bottom:1px solid #eee;font-size:12.5px;line-height:1.45">'
       +'<b style="flex:0 0 74px;color:'+(ok?'#1d6f42':'#b91c1c')+'">'+(ok?'✔ ĐẠT':'✘ KHÔNG ĐẠT')+'</b>'
       +'<span>'+escHtml(title)+(detail?'<br><span style="color:#666">'+escHtml(detail)+'</span>':'')+'</span></div>';};
+  // Tự kiểm tra luôn chạy với ngày xét MẶC ĐỊNH (15/3, 15/7, 15/12), kể cả khi máy này đã đổi ngày xét của đợt nào đó
+  const savedReviewDates=reviewOverrides; reviewOverrides={};
+  let fp={};
+  try{
   html+='<h3 style="margin:14px 0 4px;font-size:14px;color:#7f1d1d">1. Ví dụ nghiệp vụ đã đối chiếu</h3>';
   selfTestCases().forEach(([title,fn,expect])=>{
     let got; try{got=fn();}catch(e){got='Lỗi: '+e.message;}
@@ -156,12 +160,12 @@ function runSelfTest(){
     html+=row(got===expect,title,got===expect?('= '+expect):('Mong đợi: '+expect+' — Thực tế: '+got));
   });
   html+='<h3 style="margin:16px 0 4px;font-size:14px;color:#7f1d1d">3. Dấu vân tay các hàm tính (hàng chục nghìn trường hợp)</h3>';
-  let fp={};
   try{fp=selfTestFingerprints();}catch(e){html+=row(false,'Không chạy được phần dấu vân tay','Lỗi: '+e.message);}
   Object.keys(fp).forEach(k=>{
     const ok=SELFTEST_FINGERPRINTS[k]===fp[k];
     html+=row(ok,k,ok?('Mã '+fp[k]):('Mã ghi sẵn: '+(SELFTEST_FINGERPRINTS[k]||'(chưa có)')+' — Mã hiện tại: '+fp[k]));
   });
+  }finally{reviewOverrides=savedReviewDates;}
   const secs=((performance.now()-t0)/1000).toFixed(1);
   const ov=document.createElement('div');
   ov.id='selfTestOverlay';

@@ -49,6 +49,7 @@ function sanitizeProfile(p){
     }
     dd.picked=(d.picked&&typeof d.picked==='object'&&/^-?\d{1,15}$/.test(String(d.picked.value)))
       ?{value:String(d.picked.value),label:str(d.picked.label,80)}:null;
+    if(d.reviewDates)dd.reviewDates=cleanReviewDates(d.reviewDates);
     dd.minor=!!d.minor;
     dd.k8on=!!d.k8on;
     dd.k9on=!!d.k9on;

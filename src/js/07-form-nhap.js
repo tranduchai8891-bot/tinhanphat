@@ -23,6 +23,8 @@ function formMilestoneInfo(){
 }
 
 function openK7Pick(){
+  {const nm=(document.getElementById('prisonerName').value||'').trim(), a=formMilestoneInfo();
+   useReviewDates(reviewDatesForPrisoner(nm,a?fmtDate(a.arrest):''));}
   const info=formMilestoneInfo();
   const list=document.getElementById('k7PickList');
   if(!list)return;
@@ -37,7 +39,7 @@ function openK7Pick(){
       let y=first.year, idx=REVIEW_DATES.findIndex(r=>r.name===first.name);
       for(let n=0;n<200;n++){
         const r=REVIEW_DATES[idx];
-        const dt=new Date(y,r.reviewMonth-1,r.reviewDay);
+        const dt=reviewDate(y,r);
         if(dt>today)break;
         const label=r.name+' (ngày xét '+fmtDate(dt)+')';
         html+='<div class="k7pick-opt" data-v="'+dt.getTime()+'" data-l="'+label+'" data-n="'+r.name+'" onclick="selK7Pick(this)">'

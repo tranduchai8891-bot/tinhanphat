@@ -64,6 +64,25 @@
   </div>
 </div>
 
+<!-- POPUP SỬA NGÀY XÉT CỦA MỘT ĐỢT (giữ 2 giây vào đợt ở trang Đề nghị xét giảm) -->
+<div class="modal-overlay" id="rvDateOverlay" style="z-index:2100" onclick="if(event.target===this)closeRvDate()">
+  <div class="qpick-box rvdate-box" role="dialog" aria-modal="true" aria-labelledby="rvDateTitle">
+    <div class="qpick-title" id="rvDateTitle">Ngày xét</div>
+    <div class="field" id="rvDateField">
+      <label for="rvDateInput">Ngày xét</label>
+      <div class="input-clearable">
+        <input type="text" id="rvDateInput" class="date-single-input" placeholder="ngày/tháng/năm" inputmode="numeric" maxlength="10" oninput="formatDateInput(this);toggleClearBtn(this)" onfocus="toggleClearBtn(this)" onblur="expandYearOnBlur(this);toggleClearBtn(this)" onkeydown="if(event.key==='Enter'){event.preventDefault();saveRvDate();}">
+        <button type="button" class="input-clear-btn" onclick="clearInput('rvDateInput');clearFieldErrors(document.getElementById('rvDateField'))" title="Xóa">✕</button>
+      </div>
+    </div>
+    <div class="rvdate-note" id="rvDateNote"></div>
+    <div style="display:flex;gap:8px;margin-top:12px">
+      <button class="modal-btn ghost" style="flex:1" onclick="closeRvDate()">Hủy</button>
+      <button class="modal-btn close" style="flex:1" onclick="saveRvDate()">Lưu</button>
+    </div>
+  </div>
+</div>
+
 <!-- TRANG XẾP LOẠI QUÝ CẢ ĐỘI -->
 <div class="modal-overlay team-page" id="gradeOverlay" onclick="if(event.target===this)closeGrades()">
   <div class="modal-box">

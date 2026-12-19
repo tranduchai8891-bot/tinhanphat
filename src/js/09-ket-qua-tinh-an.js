@@ -224,6 +224,8 @@ function calculate(){
     escOwner=key;
     if(er.list.length)inp.escapes=er.list;
   }
+  // Ngày xét: phạm nhân đã có hồ sơ giữ ngày xét lúc lưu; tính mới dùng ngày xét hiện hành
+  useReviewDates(reviewDatesForPrisoner(inp.name,fmtDate(inp.arrestDate)));
   const res=computeSentence(inp,getRefDate(),CALC_MODE);
   const late=res.esc&&res.esc.find(p=>p.from>=res.releaseDate);
   if(late){showWarn('Thời gian trốn/tạm đình chỉ — lần '+late.n+' bắt đầu '+fmtDate(late.from)
@@ -292,7 +294,8 @@ function buildHistoryEntry(res){
       k9on:rmCtx.k9on,
       k9type:rmCtx.k9type,
       k9life:rmCtx.k9life,
-      grades:JSON.parse(JSON.stringify(quarterGrades))
+      grades:JSON.parse(JSON.stringify(quarterGrades)),
+      reviewDates:currentReviewDates()     // bộ ngày xét đã dùng cho lần tra cứu này
     },
     // Dữ liệu thô để dựng lại đầy đủ popup kết quả khi xem lại
     _raw:{

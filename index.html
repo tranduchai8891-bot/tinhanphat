@@ -600,6 +600,13 @@ body.typing .bottom-nav{transform:translateY(120%)}
   cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;line-height:1.25;padding:4px}
 .rv-seg-btn small{font-size:10px;font-weight:600;opacity:.85}
 .rv-seg-btn.on{background:#7f1d1d;color:#fff}
+/* Giữ 2 giây vào nút đợt để sửa ngày xét: không bật menu/chọn chữ khi giữ lâu, vệt chạy dưới nút trong lúc giữ */
+.rv-seg-btn{position:relative;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+.rv-seg-btn::after{content:'';position:absolute;left:0;bottom:0;height:3px;width:0;background:currentColor;opacity:.6}
+.rv-seg-btn.holding::after{width:100%;transition:width 2s linear}
+.rv-seg-hint{font-size:11px;color:#6b7280;text-align:center;margin:-4px 0 10px}
+.rvdate-box{max-width:340px}
+.rvdate-note{font-size:11.5px;color:#6b7280;line-height:1.45;margin-top:-4px}
 .rv-chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
 .rv-chip{min-height:34px;padding:0 11px;border-radius:17px;border:1.5px solid #dcdfe4;background:#fff;font-family:'Be Vietnam Pro',-apple-system,sans-serif;font-size:12px;font-weight:600;color:#525866;cursor:pointer}
 .rv-chip.on{border-color:#7f1d1d;background:#fdf0ee;color:#7f1d1d;font-weight:800}
@@ -1469,6 +1476,7 @@ body.typing .bottom-nav{transform:translateY(120%)}
           <div class="guide-step"><span class="guide-dot"></span><span>Thanh dưới đáy màn hình: <b>Tính án</b> · <b>Tổng quan</b> · <b>Hồ sơ</b> · <b>Xét giảm</b>. Khi đang gõ ô nhập, thanh tự ẩn để không che bàn phím.</span></div>
           <div class="guide-step"><span class="guide-dot"></span><span><b>Tổng quan</b>: số hồ sơ, người sắp hết án hoặc đã đến hạn, số người đủ điều kiện đợt xét gần nhất, người chưa có ngày đến trại. Có nhắc sao lưu khi quá 7 ngày chưa xuất file dữ liệu.</span></div>
           <div class="guide-step"><span class="guide-dot"></span><span><b>Xét giảm</b>: chọn đợt (3 đợt sắp tới); phần mềm tự xét từng hồ sơ <b>tính đến ngày xét của đợt đó</b> bằng đúng cách tính của trang Tra cứu giảm án, chọn sẵn người đủ điều kiện. Bỏ chọn nếu cần, rồi <b>Xuất Excel</b> hoặc <b>In danh sách</b> (A4 ngang).</span></div>
+          <div class="guide-step"><span class="guide-dot"></span><span><b>Đổi ngày xét của một đợt</b>: ở trang Xét giảm, <b>giữ 2 giây</b> vào đợt cần sửa, nhập ngày xét thực tế rồi bấm <b>Lưu</b>. Ngày mới phải nằm trong các tháng của đợt đó và không trước hôm nay; để trống rồi bấm Lưu thì dùng lại ngày mặc định (15/3, 15/7, 15/12). Ngày xét đã đổi dùng cho danh sách Xét giảm, Tổng quan và các lần tính án mới. <b>Hồ sơ đã lưu và lịch sử tra cứu giữ ngày xét lúc lưu</b> (lưu trước khi đổi thì vẫn là ngày mặc định), mở lại không bị thay đổi.</span></div>
           <div class="guide-step"><span class="guide-dot"></span><span><b>Xếp loại thi đua theo quý</b> (trong Tổng quan): chọn Tốt/Khá/TB/Kém cho cả đội của từng quý, chọn là lưu ngay vào hồ sơ. Quý tự xếp theo Điều 25, 26 có ghi rõ; người chưa có ngày đến trại hoặc chưa đủ thời gian của quý thì không chọn được.</span></div>
           <div class="guide-step"><span class="guide-dot"></span><span><b>In phiếu</b> (trong Kết quả tính toán và Chi tiết hồ sơ): in hoặc lưu PDF phiếu tính thời hạn chấp hành án khổ A4. Lần đầu in, nhập tên cơ quan, đơn vị, địa danh, người lập, người ký — phần mềm ghi nhớ cho lần sau.</span></div>
           <div class="guide-step"><span class="guide-dot"></span><span><b>Nhập danh sách từ Excel</b> (Chia sẻ dữ liệu → Nhập danh sách từ Excel): tải file mẫu, điền mỗi phạm nhân một dòng (ngày ghi dạng ngày/tháng/năm), rồi chọn file để tạo hồ sơ hàng loạt. Dòng thiếu hoặc sai thông tin được bỏ qua và báo lại số dòng. Hồ sơ đã có (cùng tên, ngày bắt) được <b>cập nhật</b> theo file, vẫn giữ nguyên xếp loại quý, kỷ luật, phạm tội mới đã nhập trong phần mềm.</span></div>
@@ -1684,6 +1692,25 @@ body.typing .bottom-nav{transform:translateY(120%)}
         <button class="modal-btn ghost" onclick="printReview()">In danh sách</button>
         <button class="modal-btn close" onclick="exportReviewExcel()">Xuất Excel</button>
       </div>
+    </div>
+  </div>
+</div>
+
+<!-- POPUP SỬA NGÀY XÉT CỦA MỘT ĐỢT (giữ 2 giây vào đợt ở trang Đề nghị xét giảm) -->
+<div class="modal-overlay" id="rvDateOverlay" style="z-index:2100" onclick="if(event.target===this)closeRvDate()">
+  <div class="qpick-box rvdate-box" role="dialog" aria-modal="true" aria-labelledby="rvDateTitle">
+    <div class="qpick-title" id="rvDateTitle">Ngày xét</div>
+    <div class="field" id="rvDateField">
+      <label for="rvDateInput">Ngày xét</label>
+      <div class="input-clearable">
+        <input type="text" id="rvDateInput" class="date-single-input" placeholder="ngày/tháng/năm" inputmode="numeric" maxlength="10" oninput="formatDateInput(this);toggleClearBtn(this)" onfocus="toggleClearBtn(this)" onblur="expandYearOnBlur(this);toggleClearBtn(this)" onkeydown="if(event.key==='Enter'){event.preventDefault();saveRvDate();}">
+        <button type="button" class="input-clear-btn" onclick="clearInput('rvDateInput');clearFieldErrors(document.getElementById('rvDateField'))" title="Xóa">✕</button>
+      </div>
+    </div>
+    <div class="rvdate-note" id="rvDateNote"></div>
+    <div style="display:flex;gap:8px;margin-top:12px">
+      <button class="modal-btn ghost" style="flex:1" onclick="closeRvDate()">Hủy</button>
+      <button class="modal-btn close" style="flex:1" onclick="saveRvDate()">Lưu</button>
     </div>
   </div>
 </div>
@@ -2133,23 +2160,95 @@ function calcMilestoneDate(arrestDate,totalMonths,extraDays,divisor,preDetMonths
 // ===== CÁC ĐỢT XÉT GIẢM ÁN TRONG NĂM (xem QUY_DINH.dotXet) =====
 const REVIEW_DATES=QUY_DINH.dotXet;
 
-// Quy một ngày bất kỳ (ngày xét thực tế, ngày quyết định giảm...) về ĐỢT xét giảm tương ứng (xem tuThang ở QUY_DINH).
-// Trả về {name, date}: date = ngày xét cố định của đợt đó. Ví dụ: 20/07/2025 -> Quốc khánh 2/9, ngày xét 15/07/2025;
-// 10/02/2026 -> Tết Nguyên Đán (Tết 2026), ngày xét 15/12/2025.
-function reviewRoundOf(d){
+// ----- NGÀY XÉT THỰC TẾ CỦA TỪNG ĐỢT -----
+// Mặc định mỗi đợt xét vào ngày cố định ở QUY_DINH.dotXet (15/3, 15/7, 15/12). Ở trang "Đề nghị xét giảm",
+// giữ 2 giây vào một đợt để đổi ngày xét của RIÊNG đợt đó (VD đợt 2/9/2027 xét ngày 20/07/2027).
+// Bộ ngày xét = {"ngày xét mặc định yyyy-mm-dd": "ngày xét thực tế yyyy-mm-dd"}; {} = toàn bộ ngày mặc định.
+//  - savedReviewDates: bộ ngày xét HIỆN HÀNH (đã sửa ở trang Đề nghị), lưu trên máy (không phải dữ liệu phạm nhân).
+//    Dùng cho danh sách Đề nghị xét giảm, Tổng quan và các lần tính án MỚI.
+//  - Hồ sơ và lịch sử GIỮ bộ ngày xét lúc lưu (data.reviewDates / _prof.reviewDates); bản ghi lưu trước khi có
+//    tính năng này = ngày mặc định. Mở lại hồ sơ, xem lại lịch sử thì dùng đúng bộ ngày xét đó.
+//  - reviewOverrides: bộ ngày xét ĐANG DÙNG cho phép tính hiện tại (reviewDate() đọc biến này).
+// Chưa đổi đợt nào thì mọi kết quả giữ nguyên như trước.
+const REVIEW_DATES_KEY='prison_review_dates';
+let savedReviewDates=loadReviewOverrides();
+let reviewOverrides=Object.assign({},savedReviewDates);
+function cleanReviewDates(o){
+  const out={};
+  if(o&&typeof o==='object'&&!Array.isArray(o))
+    Object.keys(o).slice(0,60).forEach(k=>{
+      const v=o[k];
+      if(/^\d{4}-\d{2}-\d{2}$/.test(k)&&typeof v==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v))out[k]=v;
+    });
+  return out;
+}
+function loadReviewOverrides(){
+  try{return cleanReviewDates(JSON.parse(localStorage.getItem(REVIEW_DATES_KEY)||'{}'));}
+  catch(e){return {};}
+}
+// Dùng bộ ngày xét o cho các phép tính từ đây (tính án, xem lại lịch sử...)
+function useReviewDates(o){reviewOverrides=cleanReviewDates(o);}
+// Tạm dùng bộ ngày xét o trong fn rồi trả lại bộ đang dùng (trang Đề nghị, Tổng quan dùng bộ hiện hành)
+function withReviewDates(o,fn){
+  const prev=reviewOverrides;
+  reviewOverrides=cleanReviewDates(o);
+  try{return fn();}finally{reviewOverrides=prev;}
+}
+// Bản sao bộ ngày xét đang dùng (ghi vào lịch sử / hồ sơ)
+function currentReviewDates(){return Object.assign({},reviewOverrides);}
+const ymdKey=d=>d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate());
+// Đợt (theo tháng, xem tuThang) mà một ngày rơi vào: {r: đợt trong QUY_DINH.dotXet, y: năm của ngày xét mặc định}
+function reviewSlotOf(d){
   const m=d.getMonth()+1, list=REVIEW_DATES.slice().sort((a,b)=>a.tuThang-b.tuThang);
   let r=null, y=d.getFullYear();
   for(const x of list)if(m>=x.tuThang)r=x;
   if(!r){r=list[list.length-1];y--;}          // đầu năm (trước tuThang nhỏ nhất): thuộc đợt cuối của năm trước (Tết)
-  return {name:r.name,date:new Date(y,r.reviewMonth-1,r.reviewDay)};
+  return {r,y};
+}
+function defaultReviewDate(y,r){return new Date(y,r.reviewMonth-1,r.reviewDay);}
+// Ngày xét của đợt r năm y: ngày đã đổi (nếu có và hợp lệ) hoặc ngày mặc định
+function reviewDate(y,r){
+  const def=defaultReviewDate(y,r), v=reviewOverrides[ymdKey(def)];
+  const m=typeof v==='string'&&/^(\d{4})-(\d{2})-(\d{2})$/.exec(v);
+  if(m){
+    const d=new Date(+m[1],+m[2]-1,+m[3]);
+    if(d.getDate()===+m[3]){const s=reviewSlotOf(d);if(s.r===r&&s.y===y)return d;}  // chỉ nhận ngày nằm trong khoảng của đúng đợt đó
+  }
+  return def;
+}
+// Khoảng ngày được phép đặt ngày xét cho đợt r năm y (các tháng thuộc đợt đó, xem tuThang)
+function reviewWindow(y,r){
+  const list=REVIEW_DATES.slice().sort((a,b)=>a.tuThang-b.tuThang), i=list.indexOf(r);
+  const from=new Date(y,r.tuThang-1,1);
+  const nx=list[(i+1)%list.length], toY=i+1<list.length?y:y+1;
+  return {from, to:new Date(toY,nx.tuThang-1,0)};
+}
+// Đổi ngày xét HIỆN HÀNH của đợt có ngày xét mặc định def; d = null hoặc trùng ngày mặc định -> về mặc định.
+// Không đụng tới hồ sơ, lịch sử đã lưu (chúng giữ bộ ngày xét lúc lưu).
+function setReviewOverride(def,d){
+  const k=ymdKey(def);
+  if(!d||ymdKey(d)===k)delete savedReviewDates[k];
+  else savedReviewDates[k]=ymdKey(d);
+  try{
+    if(Object.keys(savedReviewDates).length)localStorage.setItem(REVIEW_DATES_KEY,JSON.stringify(savedReviewDates));
+    else localStorage.removeItem(REVIEW_DATES_KEY);
+  }catch(e){}
+}
+
+// Quy một ngày bất kỳ (ngày xét thực tế, ngày quyết định giảm...) về ĐỢT xét giảm tương ứng (xem tuThang ở QUY_DINH).
+// Trả về {name, date}: date = ngày xét của đợt đó. Ví dụ: 20/07/2025 -> Quốc khánh 2/9, ngày xét 15/07/2025;
+// 10/02/2026 -> Tết Nguyên Đán (Tết 2026), ngày xét 15/12/2025.
+function reviewRoundOf(d){
+  const s=reviewSlotOf(d);
+  return {name:s.r.name,date:reviewDate(s.y,s.r)};
 }
 // Khoản 7 — Điều 12 Thông tư liên tịch 02/2021/TTLT-TANDTC-VKSNDTC-BCA-BQP: mỗi năm chỉ được xét giảm tối đa 01 lần.
 // Đã được giảm ở đợt nào thì đợt SỚM NHẤT được xét tiếp là cùng đợt đó của năm sau (khi đủ điều kiện xếp loại,
 // chấp hành kỷ luật theo Điều 5 Nghị quyết 03/2024/NQ-HĐTP), không cần đủ tròn 12 tháng giữa 2 ngày xét.
 // Ví dụ: giảm đợt 2/9/2025 (ngày xét thực tế 20/07/2025) -> sớm nhất đợt 2/9/2026 (ngày xét 15/07/2026).
 function k7EarliestNext(lastRed){
-  const r=reviewRoundOf(lastRed).date;
-  return new Date(r.getFullYear()+QUY_DINH.khoan7.cachNam,r.getMonth(),r.getDate());
+  const s=reviewSlotOf(lastRed);
+  return reviewDate(s.y+QUY_DINH.khoan7.cachNam,s.r);
 }
 
 // Mốc theo tỉ lệ bất kỳ num/den của mức án (VD 1/2, 2/3 mức hình phạt chung - Khoản 9, 10),
@@ -2197,13 +2296,14 @@ function setEligibleText(oneThirdDate,eligibleReview,today){
 
 // Đợt xét đầu tiên có ngày xét ĐÚNG hoặc SAU ngày đạt mốc
 function findEligibleReview(oneThirdDate){
-  // Duyệt từ năm của oneThirdDate, tìm ngày xét đầu tiên >= oneThirdDate
+  // Duyệt từ năm trước năm của oneThirdDate (đợt Tết có thể đổi ngày xét sang tháng 1-2 năm sau),
+  // tìm ngày xét đầu tiên >= oneThirdDate
   const startYear=oneThirdDate.getFullYear();
-  for(let y=startYear;y<=startYear+2;y++){
+  for(let y=startYear-1;y<=startYear+2;y++){
     for(const r of REVIEW_DATES){
-      const reviewDate=new Date(y,r.reviewMonth-1,r.reviewDay);
-      if(reviewDate>=oneThirdDate){
-        return {name:r.name, date:reviewDate, year:y};
+      const rd=reviewDate(y,r);
+      if(rd>=oneThirdDate){
+        return {name:r.name, date:rd, year:y};
       }
     }
   }
@@ -2315,6 +2415,8 @@ function formMilestoneInfo(){
 }
 
 function openK7Pick(){
+  {const nm=(document.getElementById('prisonerName').value||'').trim(), a=formMilestoneInfo();
+   useReviewDates(reviewDatesForPrisoner(nm,a?fmtDate(a.arrest):''));}
   const info=formMilestoneInfo();
   const list=document.getElementById('k7PickList');
   if(!list)return;
@@ -2329,7 +2431,7 @@ function openK7Pick(){
       let y=first.year, idx=REVIEW_DATES.findIndex(r=>r.name===first.name);
       for(let n=0;n<200;n++){
         const r=REVIEW_DATES[idx];
-        const dt=new Date(y,r.reviewMonth-1,r.reviewDay);
+        const dt=reviewDate(y,r);
         if(dt>today)break;
         const label=r.name+' (ngày xét '+fmtDate(dt)+')';
         html+='<div class="k7pick-opt" data-v="'+dt.getTime()+'" data-l="'+label+'" data-n="'+r.name+'" onclick="selK7Pick(this)">'
@@ -3122,6 +3224,8 @@ function calculate(){
     escOwner=key;
     if(er.list.length)inp.escapes=er.list;
   }
+  // Ngày xét: phạm nhân đã có hồ sơ giữ ngày xét lúc lưu; tính mới dùng ngày xét hiện hành
+  useReviewDates(reviewDatesForPrisoner(inp.name,fmtDate(inp.arrestDate)));
   const res=computeSentence(inp,getRefDate(),CALC_MODE);
   const late=res.esc&&res.esc.find(p=>p.from>=res.releaseDate);
   if(late){showWarn('Thời gian trốn/tạm đình chỉ — lần '+late.n+' bắt đầu '+fmtDate(late.from)
@@ -3190,7 +3294,8 @@ function buildHistoryEntry(res){
       k9on:rmCtx.k9on,
       k9type:rmCtx.k9type,
       k9life:rmCtx.k9life,
-      grades:JSON.parse(JSON.stringify(quarterGrades))
+      grades:JSON.parse(JSON.stringify(quarterGrades)),
+      reviewDates:currentReviewDates()     // bộ ngày xét đã dùng cho lần tra cứu này
     },
     // Dữ liệu thô để dựng lại đầy đủ popup kết quả khi xem lại
     _raw:{
@@ -3325,7 +3430,7 @@ function buildK7Reviews(){
   let html='',count=0,prevLabel='';
   for(let n=0;n<200;n++){
     const r=REVIEW_DATES[idx];
-    const d=new Date(y,r.reviewMonth-1,r.reviewDay);
+    const d=reviewDate(y,r);
     if(d>limit)break;
     const val=String(d.getTime());
     const label=r.name+' (ngày xét '+fmtDate(d)+')';
@@ -3396,10 +3501,10 @@ function detectReductionSeries(e,x,nPeriods){
   const streakUpTo=(rd,from)=>gradeStats(qs.filter(q=>q.end<=rd&&(!from||q.end>from)),gradeFn).adj;
   // Đợt xét đầu tiên (>= notBefore, đã diễn ra) thỏa số quý yêu cầu
   const findNext=(notBefore,need,from)=>{
-    let y=notBefore.getFullYear();
-    for(let k=0;k<40;k++){
+    let y=notBefore.getFullYear()-1;        // từ năm trước: đợt Tết có thể đổi ngày xét sang tháng 1-2
+    for(let k=0;k<41;k++){
       for(const r of REVIEW_DATES){
-        const rd=new Date(y,r.reviewMonth-1,r.reviewDay);
+        const rd=reviewDate(y,r);
         if(rd<notBefore)continue;
         if(rd>e.today)return null;          // chưa tới -> chưa được giảm
         if(streakUpTo(rd,from)>=need)return {name:r.name,date:rd};
@@ -4153,10 +4258,10 @@ function evaluateRemission(e,x){
   // (chỉ tính các quý đã kết thúc trước ngày xét)
   const reviewWithQuarters=(need,minDate)=>{
     if(!arrival||!need)return null;
-    let y=milestone.getFullYear(), found=null;
-    for(let k=0;k<40&&!found;k++){
+    let y=milestone.getFullYear()-1, found=null;     // từ năm trước: đợt Tết có thể đổi ngày xét sang tháng 1-2
+    for(let k=0;k<41&&!found;k++){
       for(const r of REVIEW_DATES){
-        const rd=new Date(y,r.reviewMonth-1,r.reviewDay);
+        const rd=reviewDate(y,r);
         if(rd<milestone)continue;
         if(rd<e.today)continue;                   // bỏ qua các đợt ĐÃ DIỄN RA
         if(minDate&&rd<minDate)continue;          // đủ khoảng cách với lần giảm trước
@@ -4188,10 +4293,10 @@ function evaluateRemission(e,x){
         +'Chưa đạt mốc thời gian '+fracTxt+' mức án (dự kiến đạt ngày <b>'+fmtDate(milestone)+'</b>).');
     }
     if(k8Have>=k8Need&&qAdj>=k8Need){
-      let rv=null,yy=k8Date.getFullYear();
-      for(let n=0;n<40&&!rv;n++){
+      let rv=null,yy=k8Date.getFullYear()-1;            // từ năm trước: đợt Tết có thể đổi ngày xét sang tháng 1-2
+      for(let n=0;n<41&&!rv;n++){
         for(const r of REVIEW_DATES){
-          const rd=new Date(yy,r.reviewMonth-1,r.reviewDay);
+          const rd=reviewDate(yy,r);
           if(rd<milestone)continue;
           if(rd<e.today)continue;
           if(k8List.filter(q=>q.end<=rd).length>=k8Need){rv={name:r.name,date:rd};break;}
@@ -4267,10 +4372,10 @@ function evaluateRemission(e,x){
       const st=gradeStats(qList.filter(q=>q.end>lastRed),gradeFn);
       qSinceTotal=st.total; qSinceAdj=st.adj;
       if(e.today<k7MinNext){
-        let rvN=null,yN=k7MinNext.getFullYear();
-        for(let n=0;n<6&&!rvN;n++){
+        let rvN=null,yN=k7MinNext.getFullYear()-1;
+        for(let n=0;n<7&&!rvN;n++){
           for(const r of REVIEW_DATES){
-            const rd=new Date(yN,r.reviewMonth-1,r.reviewDay);
+            const rd=reviewDate(yN,r);
             if(rd>=k7MinNext){rvN={name:r.name,date:rd};break;}
           }
           yN++;
@@ -4706,7 +4811,9 @@ function openHistoryDetail(index){
     openHistoryDetailLegacy(h);
     return;
   }
-  // Tính lại từ dữ liệu nhập đã lưu, đúng ngày tham chiếu và chế độ tính của lần tra cứu đó
+  // Tính lại từ dữ liệu nhập đã lưu, đúng ngày tham chiếu, chế độ tính và ngày xét của lần tra cứu đó
+  // (bản ghi lưu trước khi có tính năng sửa ngày xét = ngày xét mặc định)
+  useReviewDates((h._prof&&h._prof.reviewDates)||{});
   const R=h._raw;
   const inp={
     name:R.name,
@@ -5258,6 +5365,12 @@ function onFlipAction(ev){
 
 // Lưu hồ sơ ngay từ trang Tra cứu giảm án (lấy bản ghi lịch sử mới nhất)
 let shownHistoryIdx=0;     // bản ghi lịch sử đang hiển thị trong popup kết quả
+// Bộ ngày xét áp dụng khi tính cho một phạm nhân: đã có hồ sơ -> GIỮ bộ ngày xét lúc lưu hồ sơ
+// (hồ sơ lưu trước khi có tính năng sửa ngày xét = ngày mặc định); chưa có hồ sơ -> bộ ngày xét hiện hành.
+function reviewDatesForPrisoner(name,arrestDate){
+  const p=name?loadProfiles().find(x=>x&&x.name===name&&x.arrestDate===arrestDate):null;
+  return p?((p.data&&p.data.reviewDates)||{}):savedReviewDates;
+}
 function saveProfileFromRemission(){
   if(!loadHistory().length){showWarn('Chưa có kết quả tính toán để lưu.');return}
   saveProfileFromHistory(shownHistoryIdx);
@@ -5281,6 +5394,11 @@ function saveProfileFromHistory(i,forcedName){
   }
   const list=loadProfiles();
   const idx=list.findIndex(p=>p.name===h.name&&p.arrestDate===h.arrestDate);
+  // Bộ ngày xét: hồ sơ đã có giữ nguyên bộ của nó; hồ sơ mới lấy bộ của lần tra cứu được lưu
+  if(h._prof){
+    const old=idx>=0?list[idx]:null;
+    h._prof.reviewDates=cleanReviewDates(old?((old.data&&old.data.reviewDates)||{}):(h._prof.reviewDates||{}));
+  }
   const prof={
     name:h.name, arrestDate:h.arrestDate, sentence:h.sentence, preDet:h.preDet,
     remission:h.remission, release:h.release, served:h.served, remaining:h.remaining,
@@ -5698,6 +5816,7 @@ function sanitizeProfile(p){
     }
     dd.picked=(d.picked&&typeof d.picked==='object'&&/^-?\d{1,15}$/.test(String(d.picked.value)))
       ?{value:String(d.picked.value),label:str(d.picked.label,80)}:null;
+    if(d.reviewDates)dd.reviewDates=cleanReviewDates(d.reviewDates);
     dd.minor=!!d.minor;
     dd.k8on=!!d.k8on;
     dd.k9on=!!d.k9on;
@@ -6036,18 +6155,24 @@ function profileRemissionCtx(p,T){
 }
 const stripTags=h=>String(h||'').replace(/<[^>]+>/g,'').replace(/\s+/g,' ').trim();
 const sameDay=(a,b)=>!!a&&!!b&&a.getFullYear()===b.getFullYear()&&a.getMonth()===b.getMonth()&&a.getDate()===b.getDate();
-// Các đợt xét từ ngày "from" trở đi
+// Các đợt xét từ ngày "from" trở đi. date = ngày xét (đã đổi nếu có); def = ngày xét mặc định;
+// key cố định theo ngày mặc định để đổi ngày xét không làm mất đợt đang chọn / danh sách đã chọn.
 function upcomingReviews(from,n){
+  return withReviewDates(savedReviewDates,()=>{
   const out=[];
-  for(let y=from.getFullYear();out.length<n&&y<from.getFullYear()+3;y++)
+  for(let y=from.getFullYear()-1;out.length<n&&y<from.getFullYear()+3;y++)
     for(const r of REVIEW_DATES){
-      const d=new Date(y,r.reviewMonth-1,r.reviewDay);
-      if(d>=from&&out.length<n)out.push({name:r.name,date:d,label:shortReviewLabel(r.name,d),key:String(d.getTime())});
+      const d=reviewDate(y,r), def=defaultReviewDate(y,r);
+      if(d>=from&&out.length<n)out.push({name:r.name,date:d,def,r,y,edited:d.getTime()!==def.getTime(),
+        label:shortReviewLabel(r.name,d),key:String(def.getTime())});
     }
   return out;
+  });
 }
 // Kết quả xét của 1 hồ sơ cho 1 đợt: kind = ok (đủ điều kiện đợt này) | later | wait | no | na
-function reviewStatus(p,rd){
+// Luôn xét theo bộ ngày xét HIỆN HÀNH (ngày đã sửa ở trang này), kể cả hồ sơ lưu trước đó.
+function reviewStatus(p,rd){return withReviewDates(savedReviewDates,()=>reviewStatusAt(p,rd));}
+function reviewStatusAt(p,rd){
   const c=profileRemissionCtx(p,rd.date);
   if(!c)return {kind:'na', tag:'Thiếu dữ liệu', note:'Mở lại hồ sơ, tính án rồi lưu lại để cập nhật.'};
   const r=evaluateRemission(c.e,c.x);
@@ -6174,11 +6299,12 @@ function renderReview(){
   rvRoundKey=rd.key;
   const box=document.getElementById('reviewBody');
   const nOk=rows.filter(r=>r.s.kind==='ok').length, nOther=rows.length-nOk;
-  const seg=reviewRounds().map(r=>'<button type="button" class="rv-seg-btn'+(r.key===rd.key?' on':'')+'" aria-pressed="'+(r.key===rd.key)+'" onclick="rvRoundKey=\''+r.key+'\';renderReview()">'
-    +escHtml(r.label)+'<small>xét '+fmtDate(r.date)+'</small></button>').join('');
+  const seg=reviewRounds().map(r=>'<button type="button" class="rv-seg-btn'+(r.key===rd.key?' on':'')+'" aria-pressed="'+(r.key===rd.key)+'" data-k="'+r.key+'"'
+    +' title="Giữ 2 giây để sửa ngày xét">'+escHtml(r.label)+'<small>xét '+fmtDate(r.date)+'</small></button>').join('');
   const chip=(f,t)=>'<button type="button" class="rv-chip'+(rvFilter===f?' on':'')+'" aria-pressed="'+(rvFilter===f)+'" onclick="rvFilter=\''+f+'\';renderReview()">'+t+'</button>';
   const shown=rows.filter(r=>rvFilter==='all'||(rvFilter==='ok'?r.s.kind==='ok':r.s.kind!=='ok'));
   let html='<div class="rv-seg" role="group" aria-label="Chọn đợt xét">'+seg+'</div>'
+    +'<div class="rv-seg-hint">Giữ 2 giây vào một đợt để sửa ngày xét.</div>'
     +'<div class="rv-chips">'+chip('all','Tất cả · '+rows.length)+chip('ok','Đủ điều kiện · '+nOk)+chip('other','Chưa đủ · '+nOther)+'</div>';
   if(!rows.length)html+='<div class="tp-empty"><b>Chưa có hồ sơ nào.</b><br>Lưu hồ sơ phạm nhân để lập danh sách.</div>';
   html+=shown.map(r=>{
@@ -6193,9 +6319,76 @@ function renderReview(){
       +'</div>';
   }).join('');
   box.innerHTML=html;
+  box.querySelectorAll('.rv-seg-btn').forEach(bindRoundButton);
   const n=rows.filter(r=>r.on).length;
   document.getElementById('reviewCount').innerHTML='Đã chọn <b>'+n+'</b> người · đợt '+escHtml(rd.label);
 }
+// ----- Nút đợt xét: bấm = chọn đợt; GIỮ 2 GIÂY = mở popup sửa ngày xét của đợt đó -----
+const RV_HOLD_MS=2000;
+function bindRoundButton(btn){
+  let timer=null, fired=false, sx=0, sy=0;
+  const stop=()=>{if(timer){clearTimeout(timer);timer=null;}btn.classList.remove('holding');};
+  btn.addEventListener('pointerdown',e=>{
+    if(e.button>0)return;
+    stop(); fired=false; sx=e.clientX; sy=e.clientY;
+    btn.classList.add('holding');                 // vệt chạy dưới nút trong 2 giây giữ
+    timer=setTimeout(()=>{
+      timer=null; fired=true; btn.classList.remove('holding');
+      if(typeof haptic==='function')haptic(25);
+      openRvDate(btn.dataset.k);
+    },RV_HOLD_MS);
+  });
+  btn.addEventListener('pointermove',e=>{if(timer&&(Math.abs(e.clientX-sx)>10||Math.abs(e.clientY-sy)>10))stop();});
+  ['pointerup','pointercancel','pointerleave'].forEach(t=>btn.addEventListener(t,stop));
+  btn.addEventListener('contextmenu',e=>e.preventDefault());   // giữ lâu trên điện thoại không bật menu
+  btn.addEventListener('click',e=>{
+    if(fired){fired=false;e.preventDefault();return;}          // vừa giữ 2 giây -> không tính là bấm chọn
+    rvRoundKey=btn.dataset.k; renderReview();
+  });
+}
+// ----- Popup sửa ngày xét của một đợt -----
+let rvEdit=null;
+function openRvDate(k){
+  const rd=reviewRounds().find(r=>r.key===k);
+  if(!rd)return;
+  rvEdit=rd;
+  document.getElementById('rvDateTitle').textContent='Ngày xét đợt '+rd.label;
+  const inp=document.getElementById('rvDateInput');
+  inp.value=fmtDate(rd.date);
+  clearFieldErrors(document.getElementById('rvDateField'));
+  dateAdjustNote(inp,'');
+  toggleClearBtn(inp);
+  document.getElementById('rvDateNote').textContent='Ngày xét mặc định: '+fmtDate(rd.def)
+    +'. Để trống rồi bấm Lưu để dùng lại ngày mặc định.';
+  document.getElementById('rvDateOverlay').style.display='flex';
+}
+function closeRvDate(){document.getElementById('rvDateOverlay').style.display='none';rvEdit=null;}
+function saveRvDate(){
+  if(!rvEdit)return closeRvDate();
+  const inp=document.getElementById('rvDateInput');
+  expandYearOnBlur(inp);
+  clearFieldErrors(document.getElementById('rvDateField'));
+  const v=inp.value.trim(), rd=rvEdit;
+  let d=null;
+  if(v){
+    const m=/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(v);
+    d=m?new Date(+m[3],+m[2]-1,+m[1]):null;
+    if(!d||d.getDate()!==+m[1]||d.getMonth()!==+m[2]-1)
+      return fieldError(['rvDateInput'],'Ngày xét chưa đúng: nhập đủ ngày/tháng/năm và là ngày có thật.');
+    const w=reviewWindow(rd.y,rd.r);
+    if(d<w.from||d>w.to)
+      return fieldError(['rvDateInput'],'Ngày xét đợt '+rd.label+' phải trong khoảng '+fmtDate(w.from)+' – '+fmtDate(w.to)+'.');
+    const today=profileToday();
+    if(d<today)return fieldError(['rvDateInput'],'Ngày xét không được trước hôm nay ('+fmtDate(today)+').');
+  }
+  // Đổi ngày xét thì kết quả xét của đợt này thay đổi -> chọn sẵn lại theo kết quả mới
+  if((d?d.getTime():rd.def.getTime())!==rd.date.getTime())delete rvSel[rd.key];
+  setReviewOverride(rd.def,d);
+  rvRoundKey=rd.key;
+  closeRvDate();
+  renderReview();
+}
+
 function rvToggle(k,on){
   const rd=currentRound();
   (rvSel[rd.key]||(rvSel[rd.key]={}))[k]=on;
@@ -6682,7 +6875,8 @@ function buildImportedProfile(v,old,today){
       escapes:er.list.length?er.list.map(q=>({from:fmtDate(q.from),to:fmtDate(q.to)})):undefined,
       picked:od.picked||null, arrival:v.arrivalText||od.arrival||'', penalty:v.penalty?String(v.penalty):(od.penalty||''), minor:v.minor||!!od.minor,
       k8on:!!od.k8on, k8type:od.k8type||'', k8date:od.k8date||'', k8dec:od.k8dec||'',
-      k9on:!!od.k9on, k9type:od.k9type||'', k9life:!!od.k9life, grades:od.grades||{}}
+      k9on:!!od.k9on, k9type:od.k9type||'', k9life:!!od.k9life, grades:od.grades||{},
+      reviewDates:cleanReviewDates(old?(od.reviewDates||{}):savedReviewDates)}
   }};
 }
 function importRows(rows){
@@ -6818,6 +7012,8 @@ document.addEventListener('pointerdown',(e)=>{
 
 document.addEventListener('keydown',(e)=>{
   if(e.key==='Escape'){
+    const rv=document.getElementById('rvDateOverlay');
+    if(rv && rv.style.display==='flex'){closeRvDate();return;}
     const mc=document.getElementById('modeChoiceOverlay');
     if(mc && mc.classList.contains('show')){closeModeChoice();return;}
     const so=document.getElementById('scanOverlay');
@@ -6973,6 +7169,10 @@ function runSelfTest(){
     return '<div style="display:flex;gap:8px;padding:7px 0;border-bottom:1px solid #eee;font-size:12.5px;line-height:1.45">'
       +'<b style="flex:0 0 74px;color:'+(ok?'#1d6f42':'#b91c1c')+'">'+(ok?'✔ ĐẠT':'✘ KHÔNG ĐẠT')+'</b>'
       +'<span>'+escHtml(title)+(detail?'<br><span style="color:#666">'+escHtml(detail)+'</span>':'')+'</span></div>';};
+  // Tự kiểm tra luôn chạy với ngày xét MẶC ĐỊNH (15/3, 15/7, 15/12), kể cả khi máy này đã đổi ngày xét của đợt nào đó
+  const savedReviewDates=reviewOverrides; reviewOverrides={};
+  let fp={};
+  try{
   html+='<h3 style="margin:14px 0 4px;font-size:14px;color:#7f1d1d">1. Ví dụ nghiệp vụ đã đối chiếu</h3>';
   selfTestCases().forEach(([title,fn,expect])=>{
     let got; try{got=fn();}catch(e){got='Lỗi: '+e.message;}
@@ -6984,12 +7184,12 @@ function runSelfTest(){
     html+=row(got===expect,title,got===expect?('= '+expect):('Mong đợi: '+expect+' — Thực tế: '+got));
   });
   html+='<h3 style="margin:16px 0 4px;font-size:14px;color:#7f1d1d">3. Dấu vân tay các hàm tính (hàng chục nghìn trường hợp)</h3>';
-  let fp={};
   try{fp=selfTestFingerprints();}catch(e){html+=row(false,'Không chạy được phần dấu vân tay','Lỗi: '+e.message);}
   Object.keys(fp).forEach(k=>{
     const ok=SELFTEST_FINGERPRINTS[k]===fp[k];
     html+=row(ok,k,ok?('Mã '+fp[k]):('Mã ghi sẵn: '+(SELFTEST_FINGERPRINTS[k]||'(chưa có)')+' — Mã hiện tại: '+fp[k]));
   });
+  }finally{reviewOverrides=savedReviewDates;}
   const secs=((performance.now()-t0)/1000).toFixed(1);
   const ov=document.createElement('div');
   ov.id='selfTestOverlay';

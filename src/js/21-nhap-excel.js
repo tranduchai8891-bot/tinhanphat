@@ -181,7 +181,8 @@ function buildImportedProfile(v,old,today){
       escapes:er.list.length?er.list.map(q=>({from:fmtDate(q.from),to:fmtDate(q.to)})):undefined,
       picked:od.picked||null, arrival:v.arrivalText||od.arrival||'', penalty:v.penalty?String(v.penalty):(od.penalty||''), minor:v.minor||!!od.minor,
       k8on:!!od.k8on, k8type:od.k8type||'', k8date:od.k8date||'', k8dec:od.k8dec||'',
-      k9on:!!od.k9on, k9type:od.k9type||'', k9life:!!od.k9life, grades:od.grades||{}}
+      k9on:!!od.k9on, k9type:od.k9type||'', k9life:!!od.k9life, grades:od.grades||{},
+      reviewDates:cleanReviewDates(old?(od.reviewDates||{}):savedReviewDates)}
   }};
 }
 function importRows(rows){

@@ -30,7 +30,9 @@ function openHistoryDetail(index){
     openHistoryDetailLegacy(h);
     return;
   }
-  // Tính lại từ dữ liệu nhập đã lưu, đúng ngày tham chiếu và chế độ tính của lần tra cứu đó
+  // Tính lại từ dữ liệu nhập đã lưu, đúng ngày tham chiếu, chế độ tính và ngày xét của lần tra cứu đó
+  // (bản ghi lưu trước khi có tính năng sửa ngày xét = ngày xét mặc định)
+  useReviewDates((h._prof&&h._prof.reviewDates)||{});
   const R=h._raw;
   const inp={
     name:R.name,
