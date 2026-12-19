@@ -1,5 +1,24 @@
 # Nhật ký thay đổi
 
+## v103 — 19/12/2026
+
+- **Hết chớp nháy khi bấm ô "Danh sách đã chấp hành 1/2"**.
+  - Trước đây mỗi lần bấm, cả trang Tổng quan được dựng lại, và hiệu ứng "hiện lần lượt" lúc mở trang chạy lại trên mọi ô, thẻ.
+  - Nay danh sách luôn có sẵn và chỉ mở/thu gọn mượt tại chỗ (chiều cao, độ mờ).
+  - Hiệu ứng hiện lần lượt chỉ chạy lúc vừa mở trang (tự gỡ sau 0,8 giây), nên các lần dựng lại sau cũng không chớp.
+- **Danh sách đã chấp hành 1/2**:
+  - Dòng ghi chú chỉ còn "Tính đến ngày dd/mm/yyyy".
+  - Nút "In danh sách" đổi thành **"Ngày xét"**: mở popup cùng cấu trúc popup sửa ngày xét đợt giảm án (ô Ngày xét như ô ngày bắt, Hủy, Lưu).
+  - Danh sách tính lại theo ngày xét: người có mốc 1/2 trước hoặc đúng ngày xét; thời gian còn lại tính đến ngày xét.
+  - Ngày xét không được trước hôm nay. Để trống thì về hôm nay. Ngày được ghi nhớ trên máy và tự về hôm nay khi đã qua.
+  - Ô vẫn bấm được khi chưa ai đạt mốc 1/2, để chọn một ngày xét xa hơn.
+- **Chuyển trang ở thanh dưới kiểu chồng thẻ**:
+  - Mép 2 thẻ phía sau luôn nhô ra trên đầu trang.
+  - Sang mục bên phải: thẻ mới trượt từ phải vào, nằm lên trên; thẻ cũ thu nhỏ, lùi vào chồng và tối dần.
+  - Sang mục bên trái: thẻ trên cùng trượt ra phải, để lộ thẻ phía sau nhô lên và sáng dần.
+  - Mở từ Tính án (trồi lên) và về Tính án (trượt xuống) giữ như cũ.
+- Kết quả tính án không đổi.
+
 ## v102 — 19/12/2026
 
 - **Tổng quan đội**: phần "Đã chấp hành ≥ 1/2 mức án" thành ô số liệu **"Danh sách đã chấp hành 1/2"**.

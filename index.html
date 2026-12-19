@@ -585,42 +585,49 @@ body.typing .bottom-nav{transform:translateY(120%)}
 .bn-item.tap::before{animation:bnRipple .5s ease-out}
 @keyframes bnRipple{0%{transform:scale(.25);opacity:1}100%{transform:scale(1.35);opacity:0}}
 .team-page.nav-up .modal-box{animation:navUp .46s cubic-bezier(.2,.9,.25,1)}
+/* Các trang như một chồng thẻ: mép 2 thẻ phía sau luôn nhô ra trên đầu trang (bóng âm, không ảnh hưởng bố cục) */
+.team-page .modal-box{box-shadow:0 -15px 0 -10px rgba(255,255,255,.58),0 -29px 0 -20px rgba(255,255,255,.3),0 10px 40px rgba(0,0,0,.3)}
 .team-page.nav-r,.team-page.nav-l,.team-page.nav-xl,.team-page.nav-xr{animation:none;overflow:hidden}
 .team-page.nav-bgoff{background:transparent}
-.team-page.nav-xl,.team-page.nav-xr{z-index:989!important;pointer-events:none}
+.team-page.nav-xl,.team-page.nav-xr{pointer-events:none}
+.team-page.nav-xl{z-index:989!important}     /* sang phải: thẻ cũ nằm dưới, lùi vào chồng */
+.team-page.nav-xr{z-index:991!important}     /* sang trái: thẻ cũ nằm trên, trượt ra ngoài */
+.team-page.nav-xl .modal-box,.team-page.nav-l .modal-box{transform-origin:50% 0}
 .team-page.nav-r .modal-box{animation:navInR .44s cubic-bezier(.22,.9,.3,1)}
-.team-page.nav-l .modal-box{animation:navInL .44s cubic-bezier(.22,.9,.3,1)}
-.team-page.nav-xl .modal-box{animation:navXL .44s cubic-bezier(.22,.9,.3,1) forwards}
-.team-page.nav-xr .modal-box{animation:navXR .44s cubic-bezier(.22,.9,.3,1) forwards}
+.team-page.nav-l .modal-box{animation:navFromBack .44s cubic-bezier(.22,.9,.3,1)}
+.team-page.nav-xl .modal-box{animation:navToBack .44s cubic-bezier(.22,.9,.3,1) forwards}
+.team-page.nav-xr .modal-box{animation:navOutR .44s cubic-bezier(.4,.1,.3,1) forwards}
 .team-page.nav-out{animation:navFade .22s ease forwards;pointer-events:none}
 .team-page.nav-out .modal-box{animation:navDown .22s cubic-bezier(.4,0,.8,.6) forwards}
 @keyframes navUp{0%{opacity:0;transform:translateY(56px) scale(.95)}60%{opacity:1}100%{opacity:1;transform:none}}
-@keyframes navInR{0%{transform:translateX(105%)}100%{transform:none}}
-@keyframes navInL{0%{transform:translateX(-105%)}100%{transform:none}}
-@keyframes navXL{0%{transform:none}100%{transform:translateX(-28%) scale(.94)}}
-@keyframes navXR{0%{transform:none}100%{transform:translateX(28%) scale(.94)}}
-/* trang cũ tối dần (lớp phủ tối, không làm trong suốt để khỏi lộ màn hình phía sau) */
-.team-page.nav-xl .modal-box::after,.team-page.nav-xr .modal-box::after{content:'';position:absolute;inset:0;background:#14141f;pointer-events:none;animation:navDim .44s ease forwards}
+@keyframes navInR{0%{transform:translateX(105%) rotate(1.5deg)}100%{transform:none}}
+@keyframes navOutR{0%{transform:none}100%{transform:translateX(105%) rotate(1.5deg)}}
+/* thẻ lùi vào chồng: thu nhỏ, mép trên nhô lên đúng chỗ mép thẻ phía sau (−5px, hẹp hơn 10px mỗi bên) */
+@keyframes navToBack{0%{transform:none}100%{transform:translateY(-5px) scale(.945)}}
+@keyframes navFromBack{0%{transform:translateY(-5px) scale(.945)}100%{transform:none}}
+/* thẻ ở phía sau tối dần / sáng dần (lớp phủ tối, không làm trong suốt để khỏi lộ màn hình phía sau) */
+.team-page.nav-xl .modal-box::after,.team-page.nav-l .modal-box::after{content:'';position:absolute;inset:0;background:#14141f;pointer-events:none;opacity:0}
+.team-page.nav-xl .modal-box::after{animation:navDim .44s ease forwards}
+.team-page.nav-l .modal-box::after{animation:navUndim .44s ease forwards}
 @keyframes navDim{0%{opacity:0}100%{opacity:.45}}
+@keyframes navUndim{0%{opacity:.45}100%{opacity:0}}
 @keyframes navFade{to{opacity:0}}
 @keyframes navDown{to{opacity:0;transform:translateY(40px) scale(.96)}}
-/* Nội dung trang hiện lần lượt (so le) khi mở từ thanh dưới */
-.team-page.nav-up .tp-stats>*,.team-page.nav-r .tp-stats>*,.team-page.nav-l .tp-stats>*,
-.team-page.nav-up .tp-round,.team-page.nav-r .tp-round,.team-page.nav-l .tp-round,
-.team-page.nav-up .tp-link,.team-page.nav-r .tp-link,.team-page.nav-l .tp-link{animation:navItem .45s cubic-bezier(.2,.85,.25,1) both}
-.team-page[class*="nav-"] .tp-stats>:nth-child(1){animation-delay:.05s}
-.team-page[class*="nav-"] .tp-stats>:nth-child(2){animation-delay:.09s}
-.team-page[class*="nav-"] .tp-stats>:nth-child(3){animation-delay:.13s}
-.team-page[class*="nav-"] .tp-stats>:nth-child(4){animation-delay:.17s}
-.team-page[class*="nav-"] .tp-stats>:nth-child(5){animation-delay:.21s}
-.team-page[class*="nav-"] .tp-round{animation-delay:.25s}
-.team-page[class*="nav-"] .tp-link{animation-delay:.29s}
+/* Nội dung trang hiện lần lượt (so le) — chỉ trong lúc trang vừa mở (lớp nav-stagger tự gỡ sau 0,8 giây) */
+.team-page.nav-stagger .tp-stats>*,.team-page.nav-stagger .tp-round,.team-page.nav-stagger .tp-link{animation:navItem .45s cubic-bezier(.2,.85,.25,1) both}
+.team-page.nav-stagger .tp-stats>:nth-child(1){animation-delay:.05s}
+.team-page.nav-stagger .tp-stats>:nth-child(2){animation-delay:.09s}
+.team-page.nav-stagger .tp-stats>:nth-child(3){animation-delay:.13s}
+.team-page.nav-stagger .tp-stats>:nth-child(4){animation-delay:.17s}
+.team-page.nav-stagger .tp-stats>:nth-child(5){animation-delay:.21s}
+.team-page.nav-stagger .tp-round{animation-delay:.25s}
+.team-page.nav-stagger .tp-link{animation-delay:.29s}
 @keyframes navItem{0%{opacity:0;transform:translateY(14px) scale(.97)}100%{opacity:1;transform:none}}
 @media (prefers-reduced-motion: reduce){
   .bn-ind{transition:none}
   .bn-ind.jelly::before,.bn-ind.jelly::after,.bn-item.on svg,.bn-item.on span,.bn-item.tap::before{animation:none}
-  .team-page[class*="nav-"],.team-page[class*="nav-"] .modal-box,.team-page[class*="nav-"] .tp-stats>*,.team-page[class*="nav-"] .tp-round,
-  .team-page[class*="nav-"] .tp-link{animation:none!important}
+  .team-page[class*="nav-"],.team-page[class*="nav-"] .modal-box,.team-page[class*="nav-"] .modal-box::after,.team-page[class*="nav-"] .tp-stats>*,
+  .team-page[class*="nav-"] .tp-round,.team-page[class*="nav-"] .tp-link{animation:none!important}
 }
 #teamOverlay,#reviewOverlay,#gradeOverlay,#profilesOverlay{z-index:990;padding-bottom:calc(56px + env(safe-area-inset-bottom))}
 .team-page .modal-box{height:100%}
@@ -654,9 +661,6 @@ body.typing .bottom-nav{transform:translateY(120%)}
 .tp-pill.green{color:#2f6b1f;background:#eef6ea;border-color:#c7e0bb}
 .tp-list-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:2px 2px 8px}
 .tp-list-note{font-size:12px;font-weight:600;color:#525866;line-height:1.4}
-.tp-print{flex:none;border:1.5px solid #7f1d1d;background:#fff;color:#7f1d1d;border-radius:9px;padding:6px 11px;font-family:'Be Vietnam Pro',-apple-system,sans-serif;
-  font-size:12px;font-weight:700;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.tp-print:active{background:#fdf0ee}
 .pd-sub.tp-h{margin:14px 2px 8px}
 /* Ô "Danh sách đã chấp hành 1/2": rộng hết hàng dưới 4 ô số liệu, bấm để mở danh sách ngay bên dưới */
 .tp-stat.blue{background:#eef3fb;border-color:#c6d6ee}.tp-stat.blue .tp-stat-l,.tp-stat.blue .tp-stat-v{color:#1e4b8f}
@@ -667,13 +671,24 @@ body.typing .bottom-nav{transform:translateY(120%)}
 .tp-stat.wide[aria-expanded="true"]{border-color:#9fbbe3;box-shadow:0 3px 12px rgba(30,75,143,.13)}
 .tp-stat.wide[aria-expanded="true"] .tp-stat-chev{transform:rotate(180deg)}
 .tp-stat.wide:not(:disabled):active{transform:scale(.985)}
-.tp-half{margin:-3px 0 12px;padding:10px 10px 4px;border:1.5px solid #c6d6ee;border-radius:12px;background:#f6f9fd}
+/* Danh sách luôn có sẵn, thu gọn bằng chiều cao lưới 0fr -> 1fr: mở/đóng mượt, không dựng lại trang */
+.tp-half-wrap{display:grid;grid-template-rows:0fr;margin:0;opacity:0;
+  transition:grid-template-rows .36s cubic-bezier(.2,.85,.25,1),margin .36s cubic-bezier(.2,.85,.25,1),opacity .25s ease}
+.tp-half-wrap.open{grid-template-rows:1fr;margin:-3px 0 12px;opacity:1}
+.tp-half-in{min-height:0;overflow:hidden}
+.tp-half{padding:10px 10px 4px;border:1.5px solid #c6d6ee;border-radius:12px;background:#f6f9fd;
+  transform:translateY(-8px);transition:transform .36s cubic-bezier(.2,.85,.25,1)}
+.tp-half-wrap.open .tp-half{transform:none}
 .tp-half .tp-list-head{margin:0 2px 8px}
+.tp-half .tp-none{padding:4px 2px 10px}
+.tp-head-btn{flex:none;display:inline-flex;align-items:center;gap:5px;border:1.5px solid #1e4b8f;background:#fff;color:#1e4b8f;border-radius:9px;padding:6px 11px;
+  font-family:'Be Vietnam Pro',-apple-system,sans-serif;font-size:12px;font-weight:700;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.tp-head-btn:active{background:#eef3fb}
 .tp-half.tp-swap>*{animation:tpSwap .32s cubic-bezier(.2,.85,.25,1) both}
 .tp-half.tp-swap>:nth-child(2){animation-delay:.03s}.tp-half.tp-swap>:nth-child(3){animation-delay:.06s}
 .tp-half.tp-swap>:nth-child(4){animation-delay:.09s}.tp-half.tp-swap>:nth-child(n+5){animation-delay:.12s}
 @keyframes tpSwap{0%{opacity:0;transform:translateY(8px)}100%{opacity:1;transform:none}}
-@media (prefers-reduced-motion: reduce){.tp-half.tp-swap>*{animation:none}.tp-stat-chev{transition:none}}
+@media (prefers-reduced-motion: reduce){.tp-half.tp-swap>*{animation:none}.tp-stat-chev,.tp-half-wrap,.tp-half{transition:none}}
 .bk-remind{display:flex;align-items:center;gap:10px;background:#fdf6e6;border:1.5px solid #ecd49a;border-radius:11px;padding:9px 11px;margin-bottom:12px;font-size:12.5px;color:#5e3f06;line-height:1.45}
 .bk-remind span{flex:1}
 .bk-remind button{flex-shrink:0;min-height:36px;border:none;border-radius:8px;background:#7f1d1d;color:#fff;font-family:inherit;font-size:12px;font-weight:700;padding:0 12px;cursor:pointer}
@@ -1558,7 +1573,7 @@ body.typing .bottom-nav{transform:translateY(120%)}
           <p class="annex-desc" style="font-weight:600;color:#7f1d1d;margin-top:8px">3.9. Tổng quan đội, đề nghị xét giảm, xếp loại quý, in phiếu</p>
           <div class="guide-step"><span class="guide-dot"></span><span>Thanh dưới đáy màn hình: <b>Tính án</b> · <b>Tổng quan</b> · <b>Hồ sơ</b> · <b>Xét giảm</b>. Khi đang gõ ô nhập, thanh tự ẩn để không che bàn phím.</span></div>
           <div class="guide-step"><span class="guide-dot"></span><span><b>Tổng quan</b>: số hồ sơ, người sắp hết án hoặc đã đến hạn, số người đủ điều kiện đợt xét gần nhất, người chưa có ngày đến trại. Có nhắc sao lưu khi quá 7 ngày chưa xuất file dữ liệu.</span></div>
-          <div class="guide-step"><span class="guide-dot"></span><span><b>Danh sách đã chấp hành 1/2</b> (ô rộng dưới 4 ô số liệu trong Tổng quan): bấm vào ô để mở/thu gọn danh sách người đã qua mốc 1/2 mức án tính đến hôm nay (mốc đã tính tạm giam và thời gian trốn/tạm đình chỉ, giống mốc 1/2 trong kết quả tính), kèm nút <b>In danh sách</b> khổ A4 ngang.</span></div>
+          <div class="guide-step"><span class="guide-dot"></span><span><b>Danh sách đã chấp hành 1/2</b> (ô rộng dưới 4 ô số liệu trong Tổng quan): bấm vào ô để mở/thu gọn danh sách người đã qua mốc 1/2 mức án (mốc đã tính tạm giam và thời gian trốn/tạm đình chỉ, giống mốc 1/2 trong kết quả tính). Mặc định tính đến hôm nay; bấm nút <b>Ngày xét</b> để chọn ngày khác (không trước hôm nay), ví dụ ngày họp xét — phần mềm ghi nhớ ngày này, khi ngày đã qua thì tự về hôm nay.</span></div>
           <div class="guide-step"><span class="guide-dot"></span><span><b>Xét giảm</b>: chọn đợt (3 đợt sắp tới); phần mềm tự xét từng hồ sơ <b>tính đến ngày xét của đợt đó</b> bằng đúng cách tính của trang Tra cứu giảm án, chọn sẵn người đủ điều kiện. Bỏ chọn nếu cần, rồi <b>Xuất Excel</b> hoặc <b>In danh sách</b> (A4 ngang).</span></div>
           <div class="guide-step"><span class="guide-dot"></span><span><b>Đổi ngày xét của một đợt</b>: ở trang Xét giảm, <b>giữ 1 giây</b> vào đợt cần sửa, nhập ngày xét thực tế rồi bấm <b>Lưu</b>. Ngày mới phải nằm trong các tháng của đợt đó và không trước hôm nay; để trống rồi bấm Lưu thì dùng lại ngày mặc định (15/3, 15/7, 15/12). Ngày xét đã đổi dùng cho danh sách Xét giảm, Tổng quan và các lần tính án mới. <b>Hồ sơ đã lưu và lịch sử tra cứu giữ ngày xét lúc lưu</b> (lưu trước khi đổi thì vẫn là ngày mặc định), mở lại không bị thay đổi.</span></div>
           <div class="guide-step"><span class="guide-dot"></span><span><b>Xếp loại thi đua theo quý</b> (trong Tổng quan): chọn Tốt/Khá/TB/Kém cho cả đội của từng quý, chọn là lưu ngay vào hồ sơ. Quý tự xếp theo Điều 25, 26 có ghi rõ; người chưa có ngày đến trại hoặc chưa đủ thời gian của quý thì không chọn được.</span></div>
@@ -1797,6 +1812,24 @@ body.typing .bottom-nav{transform:translateY(120%)}
     <div style="display:flex;gap:8px;margin-top:12px">
       <button class="modal-btn ghost" style="flex:1" onclick="closeRvDate()">Hủy</button>
       <button class="modal-btn close" style="flex:1" onclick="saveRvDate()">Lưu</button>
+    </div>
+  </div>
+</div>
+<!-- Popup Ngày xét của "Danh sách đã chấp hành 1/2" (cùng cấu trúc popup sửa ngày xét đợt) -->
+<div class="modal-overlay" id="halfDateOverlay" style="z-index:2100" onclick="if(event.target===this)closeHalfDate()">
+  <div class="qpick-box rvdate-box" role="dialog" aria-modal="true" aria-labelledby="halfDateTitle">
+    <div class="qpick-title" id="halfDateTitle">Ngày xét danh sách đã chấp hành 1/2</div>
+    <div class="field" id="halfDateField">
+      <label for="halfDateInput">Ngày xét</label>
+      <div class="input-clearable">
+        <input type="text" id="halfDateInput" class="date-single-input" placeholder="ngày/tháng/năm" inputmode="numeric" maxlength="10" oninput="formatDateInput(this);toggleClearBtn(this)" onfocus="toggleClearBtn(this)" onblur="expandYearOnBlur(this);toggleClearBtn(this)" onkeydown="if(event.key==='Enter'){event.preventDefault();saveHalfDate();}">
+        <button type="button" class="input-clear-btn" onclick="clearInput('halfDateInput');clearFieldErrors(document.getElementById('halfDateField'))" title="Xóa">✕</button>
+      </div>
+    </div>
+    <div class="rvdate-note" id="halfDateNote"></div>
+    <div style="display:flex;gap:8px;margin-top:12px">
+      <button class="modal-btn ghost" style="flex:1" onclick="closeHalfDate()">Hủy</button>
+      <button class="modal-btn close" style="flex:1" onclick="saveHalfDate()">Lưu</button>
     </div>
   </div>
 </div>
@@ -6319,7 +6352,7 @@ function renderTeam(){
   const daysToReview=Math.round((next.date-today)/86400000);
   const tile=(cls,lbl,val,fn)=>'<button type="button" class="tp-stat '+cls+'"'+(fn?(' onclick="'+fn+'"'):' disabled')+'>'
     +'<span class="tp-stat-l">'+lbl+'</span><span class="tp-stat-v">'+val+'</span></button>';
-  const half=teamHalfList(ps,today);
+  const hDate=halfDate(), half=teamHalfList(ps,hDate);
   let html=backupReminderHTML()
     +'<div class="tp-stats">'
     + tile('','Hồ sơ quản lý',ps.length,"goNav('profiles')")
@@ -6328,7 +6361,7 @@ function renderTeam(){
     + tile('amber','Chưa có ngày đến trại',noArr,noArr?"openReview()":'')
     + halfTile(half.length)
     +'</div>'
-    + (tpHalfOpen&&half.length?halfPanel(half,today):'')
+    + halfPanel(half,hDate)
     +'<div class="rm-card tp-round">'
     +  '<div class="tp-round-top"><span class="pd-sub" style="margin:0">Đợt xét gần nhất</span><span class="tp-days">còn '+daysToReview+' ngày</span></div>'
     +  '<div class="tp-round-name">'+escHtml(next.label)+'</div>'
@@ -6351,34 +6384,55 @@ function renderTeam(){
   box.innerHTML=html;
 }
 // ----- Ô "Danh sách đã chấp hành 1/2" (rộng hết hàng, dưới 4 ô số liệu): bấm để mở/thu gọn danh sách ngay bên dưới.
-// Mốc 1/2 (đã tính tạm giam, thời gian trốn/tạm đình chỉ) lấy từ hồ sơ vừa được tính lại theo ngày hôm nay
-// (refreshProfiles); mốc 1/2 <= hôm nay là đạt.
+// Danh sách luôn được dựng sẵn (thu gọn bằng CSS) nên mở/thu gọn KHÔNG dựng lại trang -> không chớp nháy.
+// Mốc 1/2 (đã tính tạm giam, thời gian trốn/tạm đình chỉ) tính lại theo "Ngày xét" (mặc định hôm nay):
+// mốc 1/2 <= ngày xét là đạt. Thời gian còn lại cũng tính đến ngày xét.
 let tpHalfOpen=false;
+const HALF_DATE_KEY='prison_half_date';
+// Ngày xét của danh sách 1/2: lưu trên máy; đã qua (trước hôm nay) thì tự về hôm nay
+function halfDate(){
+  const today=profileToday();
+  let s=null;try{s=localStorage.getItem(HALF_DATE_KEY);}catch(e){}
+  const d=s?parseVnDate(s):null;
+  if(d&&d>=today)return d;
+  if(s){try{localStorage.removeItem(HALF_DATE_KEY);}catch(e){}}
+  return today;
+}
 function halfTile(n){
-  return '<button type="button" class="tp-stat blue wide" id="tpHalfTile"'+(n?' onclick="tpToggleHalf()" aria-controls="tpHalf" aria-expanded="'+(tpHalfOpen?'true':'false')+'"':' disabled')+'>'
+  return '<button type="button" class="tp-stat blue wide" id="tpHalfTile" onclick="tpToggleHalf()" aria-controls="tpHalf" aria-expanded="'+(tpHalfOpen?'true':'false')+'">'
     +'<span class="tp-stat-main"><span class="tp-stat-l">Danh sách đã chấp hành 1/2</span>'
     +'<span class="tp-stat-v">'+n+'<small>'+(n?'phạm nhân đã qua mốc 1/2 mức án':'chưa có phạm nhân nào')+'</small></span></span>'
-    +(n?'<svg class="tp-stat-chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg>':'')
+    +'<svg class="tp-stat-chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg>'
     +'</button>';
 }
-function halfPanel(half,today){
-  return '<div class="tp-half" id="tpHalf" role="region" aria-label="Danh sách đã chấp hành 1/2">'
-    +'<div class="tp-list-head"><span class="tp-list-note">Tính đến ngày '+fmtDate(today)+', xếp theo ngày đạt mốc 1/2</span>'
-    +'<button type="button" class="tp-print" onclick="printHalfList()">In danh sách</button></div>'
-    +half.map(o=>{
-      const d=o.r?Math.round((o.r-today)/86400000):null;
+function halfPanel(half,at){
+  const isToday=+at===+profileToday();
+  return '<div class="tp-half-wrap'+(tpHalfOpen?' open':'')+'" id="tpHalfWrap"><div class="tp-half-in">'
+    +'<div class="tp-half" id="tpHalf" role="region" aria-label="Danh sách đã chấp hành 1/2"'+(tpHalfOpen?'':' inert aria-hidden="true"')+'>'
+    +'<div class="tp-list-head"><span class="tp-list-note" id="tpHalfNote">Tính đến ngày '+fmtDate(at)+'</span>'
+    +'<button type="button" class="tp-head-btn" id="tpHalfDateBtn" onclick="openHalfDate()">'
+    +'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M16 3v4M8 3v4M3 10h18"></path></svg>'
+    +'Ngày xét</button></div>'
+    +(half.length?half.map(o=>{
+      const d=o.r?Math.round((o.r-at)/86400000):null;
       // ≤ 60 ngày: đếm ngày tới ngày hết án như danh sách Sắp hết án; xa hơn: thời hạn còn lại rút gọn
-      const lbl=d===null?'':(d<0?'Đã hết án':(d===0?'Hết án hôm nay':(d<=60?'Còn '+d+' ngày':tpShortLeft(o.p.remaining,d))));
+      const lbl=d===null?'':(d<0?'Đã hết án':(d===0?(isToday?'Hết án hôm nay':'Hết án đúng ngày xét'):(d<=60?'Còn '+d+' ngày':tpShortLeft(o.remaining,d))));
       return '<button type="button" class="tp-item" onclick="openProfDetail('+o.i+')">'
         +'<span class="tp-item-main"><span class="tp-item-name">'+escHtml(o.p.name)+'</span>'
-        +'<span class="tp-item-sub">Đạt 1/2 ngày '+escHtml(o.p.m50)+'</span><span class="tp-item-sub">Hết án '+escHtml(o.p.release)+'</span></span>'
+        +'<span class="tp-item-sub">Đạt 1/2 ngày '+escHtml(o.m50)+'</span><span class="tp-item-sub">Hết án '+escHtml(o.release)+'</span></span>'
         +(lbl?'<span class="tp-pill '+(d<=0?'red':'green')+'">'+lbl+'</span>':'')+'</button>';
-    }).join('')
-    +'</div>';
+    }).join(''):'<div class="tp-none">Chưa có phạm nhân nào đạt mốc 1/2 mức án tính đến ngày '+fmtDate(at)+'.</div>')
+    +'</div></div></div>';
 }
-function teamHalfList(ps,today){
-  return ps.map((p,i)=>({p,i,m:parseVnDate(p.m50),r:parseVnDate(p.release)}))
-    .filter(o=>o.m&&o.m<=today)
+// Danh sách người có mốc 1/2 <= ngày xét `at`. Hồ sơ đã được tính lại theo hôm nay (refreshProfiles);
+// ngày xét khác hôm nay thì tính lại theo ngày xét (thời gian còn lại thay đổi theo ngày xét).
+function teamHalfList(ps,at){
+  const today=profileToday(), same=+at===+today;
+  return ps.map((p,i)=>{
+    const v=same?null:liveProfileValues(p,at);
+    const m50=v?v.m50:p.m50, release=v?v.release:p.release, remaining=v?v.remaining:p.remaining;
+    return {p,i,m50,release,remaining,m:parseVnDate(m50),r:parseVnDate(release)};
+  }).filter(o=>o.m&&o.m<=at)
     .sort((a,b)=>(a.m-b.m)||String(a.p.name).localeCompare(String(b.p.name),'vi'));
 }
 // "2 năm 0 tháng 5 ngày" -> "Còn 2 năm 5 ngày" (tối đa 2 đơn vị khác 0)
@@ -6386,32 +6440,56 @@ function tpShortLeft(txt,d){
   const parts=(String(txt||'').match(/\d+\s*(năm|tháng|ngày)/g)||[]).filter(x=>!/^0\s/.test(x)).slice(0,2);
   return 'Còn '+(parts.length?parts.join(' '):d+' ngày');
 }
+// Mở/thu gọn tại chỗ (đổi lớp CSS), không dựng lại trang
 function tpToggleHalf(){
-  tpHalfOpen=!tpHalfOpen;renderTeam();
-  const el=document.getElementById('tpHalf');
-  if(el){
-    el.classList.add('tp-swap');
-    // đưa danh sách vào tầm nhìn nếu phần mở ra bị khuất dưới đáy
-    const r=el.getBoundingClientRect(), sc=document.getElementById('teamScroll');
-    if(sc){const sr=sc.getBoundingClientRect();if(r.top>sr.bottom-120)sc.scrollTo({top:sc.scrollTop+(r.top-sr.top)-80,behavior:'smooth'});}
-  }
+  const w=document.getElementById('tpHalfWrap'), t=document.getElementById('tpHalfTile'), p=document.getElementById('tpHalf');
+  tpHalfOpen=!tpHalfOpen;
+  if(!w||!t||!p){renderTeam();return;}
+  w.classList.toggle('open',tpHalfOpen);
+  t.setAttribute('aria-expanded',tpHalfOpen?'true':'false');
+  if(tpHalfOpen){p.removeAttribute('inert');p.removeAttribute('aria-hidden');}
+  else{p.setAttribute('inert','');p.setAttribute('aria-hidden','true');}
+  // mở ra mà phần danh sách nằm khuất dưới đáy -> cuộn nhẹ tới
+  if(tpHalfOpen)setTimeout(()=>{
+    const sc=document.getElementById('teamScroll');if(!sc||!w.isConnected)return;
+    const r=w.getBoundingClientRect(), sr=sc.getBoundingClientRect();
+    if(r.top>sr.bottom-140)sc.scrollTo({top:sc.scrollTop+(r.top-sr.top)-90,behavior:'smooth'});
+  },380);
 }
-function printHalfList(){
-  const today=profileToday();
-  const rows=teamHalfList(refreshProfiles(),today);
-  if(!rows.length){showWarn('Chưa có phạm nhân nào chấp hành được từ 1/2 mức án trở lên.');return;}
-  openPrintInfo(()=>{
-    const e=s=>escHtml(s==null?'':String(s));
-    const body='<table class="pr-table"><thead><tr>'+['STT','Họ và tên','Ngày bắt','Mức án','Tạm giam','Đã giảm','Ngày đạt 1/2 mức án','Đã chấp hành','Còn lại','Ngày hết án']
-      .map(h=>'<th'+(h==='Họ và tên'?' style="width:17%"':'')+'>'+h+'</th>').join('')+'</tr></thead><tbody>'
-      +rows.map((o,i)=>{const done=o.r&&o.r<today;
-        return '<tr><td class="c">'+(i+1)+'</td><td>'+e(o.p.name)+'</td><td class="c">'+e(o.p.arrestDate)+'</td><td>'+e(o.p.sentence)
-          +'</td><td>'+e(o.p.preDet||'')+'</td><td>'+e(o.p.remission||'')+'</td><td class="c">'+e(o.p.m50)+'</td><td>'+e(o.p.served||'')
-          +'</td><td>'+(done?'Đã hết án':e(o.p.remaining||''))+'</td><td class="c">'+e(o.p.release)+'</td></tr>';}).join('')
-      +'</tbody></table>';
-    printDoc('DANH SÁCH PHẠM NHÂN ĐÃ CHẤP HÀNH TỪ 1/2 MỨC ÁN PHẠT TÙ TRỞ LÊN',
-      'Tính đến ngày '+fmtDate(today)+' · Tổng số: '+rows.length+' phạm nhân',body,true);
-  });
+// ----- Popup "Ngày xét" của danh sách 1/2 (cùng cấu trúc popup sửa ngày xét đợt giảm án)
+function openHalfDate(){
+  const today=profileToday(), inp=document.getElementById('halfDateInput');
+  inp.value=fmtDate(halfDate());
+  clearFieldErrors(document.getElementById('halfDateField'));
+  dateAdjustNote(inp,'');
+  toggleClearBtn(inp);
+  document.getElementById('halfDateNote').textContent='Danh sách gồm người đạt mốc 1/2 mức án trước hoặc đúng ngày xét. '
+    +'Để trống rồi bấm Lưu để tính đến hôm nay ('+fmtDate(today)+').';
+  document.getElementById('halfDateOverlay').style.display='flex';
+}
+function closeHalfDate(){document.getElementById('halfDateOverlay').style.display='none';}
+function saveHalfDate(){
+  const inp=document.getElementById('halfDateInput');
+  expandYearOnBlur(inp);
+  clearFieldErrors(document.getElementById('halfDateField'));
+  const v=inp.value.trim(), today=profileToday();
+  let d=null;
+  if(v){
+    const m=/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(v);
+    d=m?new Date(+m[3],+m[2]-1,+m[1]):null;
+    if(!d||d.getDate()!==+m[1]||d.getMonth()!==+m[2]-1)
+      return fieldError(['halfDateInput'],'Ngày xét chưa đúng: nhập đủ ngày/tháng/năm và là ngày có thật.');
+    if(d<today)return fieldError(['halfDateInput'],'Ngày xét không được trước hôm nay ('+fmtDate(today)+').');
+  }
+  try{
+    if(d&&+d!==+today)localStorage.setItem(HALF_DATE_KEY,fmtDate(d));
+    else localStorage.removeItem(HALF_DATE_KEY);
+  }catch(e){}
+  closeHalfDate();
+  tpHalfOpen=true;
+  renderTeam();
+  const p=document.getElementById('tpHalf');
+  if(p)p.classList.add('tp-swap');     // các dòng hiện dần để thấy danh sách đã tính lại
 }
 
 // ===== ĐỀ NGHỊ XÉT GIẢM THEO ĐỢT =====
@@ -6708,12 +6786,24 @@ function closeTeamPages(except,animate){
 }
 // ----- Hiệu ứng thanh điều hướng: viên nền trượt theo mục đang chọn (có độ nảy), icon bật lên,
 // trang mở theo hướng: từ "Tính án" thì trồi lên, giữa các trang thì trượt ngang theo thứ tự mục.
-// Chuyển giữa 2 trang: trang mới trượt vào (đục, có bóng) đè lên trang cũ đang lùi lại và tối dần, kiểu "đẩy trang".
-const NAV_ORDER=['calc','team','profiles','grades','review'], NAV_OUT_MS=220, NAV_SWAP_MS=440;
-const NAV_CLASSES=['nav-up','nav-r','nav-l','nav-out','nav-xl','nav-xr','nav-bgoff'];
+// Các trang như một chồng thẻ: sang mục bên phải -> thẻ mới trượt từ phải vào, nằm lên trên; thẻ cũ thu nhỏ,
+// lùi vào chồng phía sau và tối dần. Sang mục bên trái -> thẻ trên cùng trượt ra phải, để lộ thẻ phía sau
+// nhô lên từ chồng. Mép các thẻ phía sau luôn nhô ra trên đầu trang (bóng xếp chồng trong CSS).
+const NAV_ORDER=['calc','team','profiles','grades','review'], NAV_OUT_MS=220, NAV_SWAP_MS=440, NAV_STAGGER_MS=800;
+const NAV_CLASSES=['nav-up','nav-r','nav-l','nav-out','nav-xl','nav-xr','nav-bgoff','nav-stagger'];
 let navIdx=0, navLeaving=null;   // navLeaving: trang vừa bị ẩn bởi closeTeamPages trong cùng lượt bấm
 function navReducedMotion(){try{return window.matchMedia('(prefers-reduced-motion: reduce)').matches;}catch(e){return false;}}
-function navAnimClear(o){if(o._navT){clearTimeout(o._navT);o._navT=null;}o.classList.remove(...NAV_CLASSES);}
+function navAnimClear(o){
+  if(o._navT){clearTimeout(o._navT);o._navT=null;}
+  if(o._navST){clearTimeout(o._navST);o._navST=null;}
+  o.classList.remove(...NAV_CLASSES);
+}
+// Nội dung hiện lần lượt chỉ trong lúc trang vừa mở; gỡ ngay sau đó để lần dựng lại sau (đổi ngày xét, lưu hồ sơ…)
+// không chạy lại hiệu ứng -> không chớp nháy.
+function navStagger(o){
+  o.classList.add('nav-stagger');
+  o._navST=setTimeout(()=>{o._navST=null;o.classList.remove('nav-stagger');},NAV_STAGGER_MS);
+}
 function setNav(k){
   const cur=k||navMainTab();
   document.querySelectorAll('#bottomNav .bn-item').forEach(b=>{
@@ -6736,12 +6826,19 @@ function setNav(k){
       navAnimClear(o);
       if(prev>0&&leaving&&leaving!==o){
         const fwd=i>prev;
-        o.classList.add(fwd?'nav-r':'nav-l','nav-bgoff');
-        navAnimClear(leaving);leaving.style.display='flex';leaving.classList.add(fwd?'nav-xl':'nav-xr');
-        const done=()=>{leaving._navT=null;leaving.classList.remove('nav-xl','nav-xr');leaving.style.display='none';o.classList.remove('nav-bgoff');};
-        leaving._navT=setTimeout(done,NAV_SWAP_MS);
-        o._navT=setTimeout(()=>{o._navT=null;o.classList.remove('nav-bgoff');},NAV_SWAP_MS);
-      }else o.classList.add('nav-up');
+        navAnimClear(leaving);leaving.style.display='flex';
+        if(fwd){
+          // thẻ mới nằm trên (nền trong suốt để thấy thẻ cũ lùi vào chồng), thẻ cũ nằm dưới
+          o.classList.add('nav-r','nav-bgoff');navStagger(o);
+          leaving.classList.add('nav-xl');
+          o._navT=setTimeout(()=>{o._navT=null;o.classList.remove('nav-bgoff');},NAV_SWAP_MS);
+        }else{
+          // thẻ cũ nằm trên trượt ra phải, thẻ mới nhô lên từ chồng phía sau
+          o.classList.add('nav-l');
+          leaving.classList.add('nav-xr','nav-bgoff');
+        }
+        leaving._navT=setTimeout(()=>{leaving._navT=null;leaving.classList.remove('nav-xl','nav-xr','nav-bgoff');leaving.style.display='none';},NAV_SWAP_MS);
+      }else{o.classList.add('nav-up');navStagger(o);}
     }
   }
 }
@@ -7270,6 +7367,8 @@ document.addEventListener('keydown',(e)=>{
   if(e.key==='Escape'){
     const rv=document.getElementById('rvDateOverlay');
     if(rv && rv.style.display==='flex'){closeRvDate();return;}
+    const hd=document.getElementById('halfDateOverlay');
+    if(hd && hd.style.display==='flex'){closeHalfDate();return;}
     const mc=document.getElementById('modeChoiceOverlay');
     if(mc && mc.classList.contains('show')){closeModeChoice();return;}
     const so=document.getElementById('scanOverlay');

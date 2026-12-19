@@ -83,6 +83,24 @@
     </div>
   </div>
 </div>
+<!-- Popup Ngày xét của "Danh sách đã chấp hành 1/2" (cùng cấu trúc popup sửa ngày xét đợt) -->
+<div class="modal-overlay" id="halfDateOverlay" style="z-index:2100" onclick="if(event.target===this)closeHalfDate()">
+  <div class="qpick-box rvdate-box" role="dialog" aria-modal="true" aria-labelledby="halfDateTitle">
+    <div class="qpick-title" id="halfDateTitle">Ngày xét danh sách đã chấp hành 1/2</div>
+    <div class="field" id="halfDateField">
+      <label for="halfDateInput">Ngày xét</label>
+      <div class="input-clearable">
+        <input type="text" id="halfDateInput" class="date-single-input" placeholder="ngày/tháng/năm" inputmode="numeric" maxlength="10" oninput="formatDateInput(this);toggleClearBtn(this)" onfocus="toggleClearBtn(this)" onblur="expandYearOnBlur(this);toggleClearBtn(this)" onkeydown="if(event.key==='Enter'){event.preventDefault();saveHalfDate();}">
+        <button type="button" class="input-clear-btn" onclick="clearInput('halfDateInput');clearFieldErrors(document.getElementById('halfDateField'))" title="Xóa">✕</button>
+      </div>
+    </div>
+    <div class="rvdate-note" id="halfDateNote"></div>
+    <div style="display:flex;gap:8px;margin-top:12px">
+      <button class="modal-btn ghost" style="flex:1" onclick="closeHalfDate()">Hủy</button>
+      <button class="modal-btn close" style="flex:1" onclick="saveHalfDate()">Lưu</button>
+    </div>
+  </div>
+</div>
 
 <!-- TRANG XẾP LOẠI QUÝ CẢ ĐỘI -->
 <div class="modal-overlay team-page" id="gradeOverlay" onclick="if(event.target===this)closeGrades()">
