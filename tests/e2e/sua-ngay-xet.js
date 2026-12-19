@@ -46,11 +46,11 @@ const file='file://'+path.resolve(process.argv[2]);
   });
   ok((await ev(()=>refreshProfiles().length))===1,'Tạo 1 hồ sơ mẫu (mốc 1/3 đạt 18/07/2027)');
 
-  // 1. Trang Đề nghị xét giảm: 3 đợt với ngày xét mặc định, có dòng hướng dẫn giữ 2 giây
+  // 1. Trang Đề nghị xét giảm: 3 đợt với ngày xét mặc định, có dòng hướng dẫn giữ 1 giây
   await ev(()=>goNav('review'));
   let S=await seg();
   ok(S.length===3&&S[0].t.includes('xét 15/03/2027')&&S[1].t.includes('2/9/2027')&&S[1].t.includes('xét 15/07/2027')&&S[2].t.includes('xét 15/12/2027'),'3 đợt sắp tới, ngày xét mặc định: '+S.map(x=>x.t).join(' | '));
-  ok((await ev(()=>document.querySelector('.rv-seg-hint').textContent))==='Giữ 2 giây vào một đợt để sửa ngày xét.','Có dòng hướng dẫn “Giữ 2 giây vào một đợt để sửa ngày xét.”');
+  ok((await ev(()=>document.querySelector('.rv-seg-hint').textContent))==='Giữ 1 giây vào một đợt để sửa ngày xét.','Có dòng hướng dẫn “Giữ 1 giây vào một đợt để sửa ngày xét.”');
 
   // 2. Bấm thường: chỉ chọn đợt, không mở popup
   await pg.locator('.rv-seg-btn').nth(1).click();await pg.waitForTimeout(150);
@@ -59,19 +59,19 @@ const file='file://'+path.resolve(process.argv[2]);
   let T=await tagOf('PN Mau');
   ok(T&&T.tag!=='Đủ điều kiện'&&!T.on,'Ngày xét 15/07/2027: hồ sơ mẫu chưa đủ điều kiện ('+(T&&T.tag)+')');
 
-  // 3. Giữ 1 giây rồi thả: không mở popup
-  await hold(1,1000);
-  ok(!(await popupOpen())&&(await seg())[1].on,'Giữ 1 giây rồi thả: không mở popup');
+  // 3. Giữ nửa giây rồi thả: không mở popup
+  await hold(1,500);
+  ok(!(await popupOpen())&&(await seg())[1].on,'Giữ nửa giây rồi thả: không mở popup');
   // Kéo tay khi đang giữ: hủy thao tác giữ
   {const bx=await pg.locator('.rv-seg-btn').nth(1).boundingBox();
    await pg.mouse.move(bx.x+bx.width/2,bx.y+bx.height/2);await pg.mouse.down();await pg.waitForTimeout(300);
    ok(await ev(()=>document.querySelectorAll('.rv-seg-btn')[1].classList.contains('holding')),'Đang giữ: nút có vệt chạy (class holding)');
-   await pg.mouse.move(bx.x+bx.width/2+30,bx.y+bx.height/2+30);await pg.waitForTimeout(2000);await pg.mouse.up();await pg.waitForTimeout(150);
+   await pg.mouse.move(bx.x+bx.width/2+30,bx.y+bx.height/2+30);await pg.waitForTimeout(1200);await pg.mouse.up();await pg.waitForTimeout(150);
    ok(!(await popupOpen()),'Giữ rồi kéo tay ra: không mở popup');}
 
-  // 4. Giữ 2 giây trên đợt chưa chọn: mở popup, không đổi đợt đang chọn
-  await hold(2,2200);
-  ok(await popupOpen(),'Giữ 2 giây vào đợt Tết 2028: mở popup sửa ngày xét');
+  // 4. Giữ 1 giây trên đợt chưa chọn: mở popup, không đổi đợt đang chọn
+  await hold(2,1200);
+  ok(await popupOpen(),'Giữ 1 giây vào đợt Tết 2028: mở popup sửa ngày xét');
   ok((await ev(()=>document.getElementById('rvDateTitle').textContent))==='Ngày xét đợt Tết Nguyên Đán 2028'&&(await ev(()=>document.getElementById('rvDateInput').value))==='15/12/2027','  Tiêu đề “Ngày xét đợt Tết Nguyên Đán 2028”, ô Ngày xét điền sẵn 15/12/2027');
   ok((await seg())[1].on,'  Đợt đang chọn vẫn là 2/9/2027 (thao tác giữ không tính là bấm chọn)');
   // Ô nhập giống ô ngày bắt
@@ -88,12 +88,12 @@ const file='file://'+path.resolve(process.argv[2]);
   await ev(()=>{document.getElementById('rvDateInput').value='20/12/2027';});
   await pg.click('#rvDateOverlay .modal-btn.ghost');await pg.waitForTimeout(150);
   ok(!(await popupOpen())&&(await seg())[2].t.includes('xét 15/12/2027')&&(await ev(()=>localStorage.getItem('prison_review_dates')))===null,'Hủy: đóng popup, giữ nguyên ngày xét');
-  await hold(2,2200);await pg.keyboard.press('Escape');await pg.waitForTimeout(150);
+  await hold(2,1200);await pg.keyboard.press('Escape');await pg.waitForTimeout(150);
   ok(!(await popupOpen()),'Phím Esc đóng popup');
 
   // 6. Kiểm tra ngày nhập
-  await hold(1,2200);
-  ok((await ev(()=>document.getElementById('rvDateInput').value))==='15/07/2027','Giữ 2 giây vào đợt 2/9/2027: điền sẵn 15/07/2027');
+  await hold(1,1200);
+  ok((await ev(()=>document.getElementById('rvDateInput').value))==='15/07/2027','Giữ 1 giây vào đợt 2/9/2027: điền sẵn 15/07/2027');
   await save('31/04/2027');
   ok((await popupOpen())&&(await err()).includes('ngày có thật'),'Ngày không có thật (31/04/2027): báo lỗi tại ô, không lưu');
   await save('01/11/2027');
@@ -173,7 +173,7 @@ const file='file://'+path.resolve(process.argv[2]);
   ok((await seg())[1].t.includes('xét 20/07/2027'),'Mở lại ứng dụng: đợt 2/9/2027 vẫn xét 20/07/2027');
 
   // 11. Đợt Tết đổi ngày xét sang tháng 1 năm sau
-  await hold(2,2200);
+  await hold(2,1200);
   ok((await ev(()=>document.getElementById('rvDateNote').textContent)).includes('15/12/2027'),'Popup ghi ngày xét mặc định 15/12/2027');
   await save('10/01/2028');
   S=await seg();
@@ -183,11 +183,11 @@ const file='file://'+path.resolve(process.argv[2]);
   ok(tet.a==='Tết Nguyên Đán 10/01/2028'&&tet.b==='30/4 - 1/5 15/03/2028','  Đạt mốc 05/01/2028 → đợt Tết xét 10/01/2028; đạt mốc 11/01/2028 → đợt 30/4-1/5/2028');
 
   // 12. Để trống rồi Lưu: về ngày mặc định
-  await hold(1,2200);
+  await hold(1,1200);
   ok((await ev(()=>document.getElementById('rvDateInput').value))==='20/07/2027','Mở lại popup đợt 2/9/2027: điền sẵn ngày đã đổi 20/07/2027');
   await pg.click('#rvDateOverlay .input-clear-btn');
   await pg.click('#rvDateOverlay .modal-btn.close');await pg.waitForTimeout(150);
-  await hold(2,2200);await save('15/12/2027');
+  await hold(2,1200);await save('15/12/2027');
   S=await seg();
   ok(S[1].t.includes('xét 15/07/2027')&&S[2].t.includes('xét 15/12/2027')&&(await ev(()=>localStorage.getItem('prison_review_dates')))===null,'Để trống + Lưu, hoặc nhập lại đúng ngày mặc định: về 15/07/2027, 15/12/2027, xóa dữ liệu đã lưu');
   await pg.locator('.rv-seg-btn').nth(1).click();await pg.waitForTimeout(150);
@@ -214,7 +214,7 @@ const file='file://'+path.resolve(process.argv[2]);
   const pg2=await open('2027-07-01T09:00:00+07:00');
   await pg2.evaluate(()=>goNav('review'));
   await pg2.waitForTimeout(500);
-  await hold(0,2200,pg2);
+  await hold(0,1200,pg2);
   await pg2.evaluate(()=>{document.getElementById('rvDateInput').value='20/06/2027';});
   await pg2.click('#rvDateOverlay .modal-btn.close');await pg2.waitForTimeout(150);
   const e2=await pg2.evaluate(()=>{const e=document.querySelector('#rvDateField .field-err');return e?e.textContent:'';});

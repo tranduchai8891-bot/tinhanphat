@@ -1,5 +1,26 @@
 # Nhật ký thay đổi
 
+## v101 — 19/12/2026
+
+- **Thanh điều hướng dưới có hiệu ứng chuyển mục**:
+  - viên nền màu đỏ nhạt cùng vạch đỏ phía trên **trượt theo mục được chọn**, có độ nảy và co giãn nhẹ khi di chuyển;
+  - icon của mục vừa chọn bật lên, nhãn hiện dần; chạm vào mục có gợn sóng lan ra;
+  - từ màn hình Tính án, trang mở **trồi lên**, nội dung Tổng quan hiện lần lượt;
+  - chuyển giữa các trang thì **trang mới trượt vào theo hướng của mục** (mục bên phải trượt từ phải sang, bên trái từ trái sang), trang cũ lùi lại và tối dần;
+  - bấm "Tính án" thì trang đang mở trượt xuống, mờ dần rồi mới ẩn;
+  - máy bật chế độ **giảm chuyển động** thì không chạy hiệu ứng. Nút Đóng, khóa PIN vẫn ẩn trang ngay như trước.
+- **Tổng quan đội**: thêm nút lọc **"Sắp hết án"** | **"Đã chấp hành ≥ 1/2 mức án"** (kèm số người).
+  - Bộ lọc 1/2 liệt kê người có **mốc 1/2 mức án ≤ hôm nay**. Mốc lấy từ hồ sơ được tính lại theo ngày hôm nay, đã tính tạm giam và thời gian trốn/tạm đình chỉ, giống mốc 1/2 trong kết quả tính.
+  - Xếp theo ngày đạt mốc 1/2. Mỗi dòng ghi ngày đạt 1/2, ngày hết án, thời gian còn lại (người đã hết án ghi "Đã hết án"); bấm vào để mở chi tiết hồ sơ.
+  - Nút **In danh sách**: mẫu A4 ngang "Danh sách phạm nhân đã chấp hành từ 1/2 mức án phạt tù trở lên" (ngày bắt, mức án, tạm giam, đã giảm, ngày đạt 1/2, đã chấp hành, còn lại, ngày hết án).
+  - Thẻ "Hết án ≤ 30 ngày" chuyển về bộ lọc Sắp hết án.
+- **Sửa lỗi in mẫu** (danh sách đề nghị xét giảm, phiếu thông tin phạm nhân, danh sách mới):
+  - Trước đây mẫu in bị gỡ sau 1,5 giây. Trên **Safari (iPhone, iPad)** và **Firefox Android**, lệnh in không chờ hộp thoại nên bản in được dựng sau thời điểm đó và ra **màn hình ứng dụng thay vì mẫu**. Nay mẫu in được giữ tới khi người dùng chạm lại vào trang.
+  - Trình duyệt không mở được hộp thoại in (trong **Zalo, Facebook, Messenger**…, ứng dụng cài trên màn hình chính iPhone) trước đây **im lặng không làm gì**. Nay phần mềm báo rõ và hướng dẫn mở bằng Chrome/Safari.
+- Giữ vào một đợt ở trang "Đề nghị xét giảm" để sửa ngày xét: **1 giây** (trước đây 2 giây).
+- Kết quả tính án không đổi: 12 dấu vân tay và 400 kịch bản khớp mẫu chuẩn.
+- Thêm nhóm kiểm thử "Lọc ≥ 1/2 mức án, in trên mọi trình duyệt, hiệu ứng thanh dưới".
+
 ## v100 — 19/12/2026
 
 - Trang **"Đề nghị xét giảm"**: **giữ 2 giây** vào một đợt để mở popup **sửa ngày xét** của riêng đợt đó.

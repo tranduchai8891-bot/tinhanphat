@@ -13,7 +13,7 @@ const file='file://'+path.resolve(process.argv[2]);
   const ok=(c,m)=>console.log((c?'PASS ':'FAIL ')+m);
   const vis=id=>ev(i=>{const e=document.getElementById(i);return !!e&&getComputedStyle(e).display!=='none';},id);
   await pg.goto(file);await pg.waitForTimeout(1300);
-  await ev(()=>{window.showWarn=m=>{window.__warn=m;};window.print=()=>{window.__printHTML=document.getElementById('printArea').innerHTML;};});
+  await ev(()=>{window.showWarn=m=>{window.__warn=m;};window.print=()=>{window.dispatchEvent(new Event('beforeprint'));window.__printHTML=document.getElementById('printArea').innerHTML;};});
 
   // 0. liveProfileCompute cho đúng số liệu như liveProfileValues (hồ sơ ngẫu nhiên, có cả trốn/tạm đình chỉ)
   const eq=await ev(()=>{
