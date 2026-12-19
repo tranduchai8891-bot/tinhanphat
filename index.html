@@ -585,8 +585,6 @@ body.typing .bottom-nav{transform:translateY(120%)}
 .bn-item.tap::before{animation:bnRipple .5s ease-out}
 @keyframes bnRipple{0%{transform:scale(.25);opacity:1}100%{transform:scale(1.35);opacity:0}}
 .team-page.nav-up .modal-box{animation:navUp .46s cubic-bezier(.2,.9,.25,1)}
-/* Các trang như một chồng thẻ: mép 2 thẻ phía sau luôn nhô ra trên đầu trang (bóng âm, không ảnh hưởng bố cục) */
-.team-page .modal-box{box-shadow:0 -15px 0 -10px rgba(255,255,255,.58),0 -29px 0 -20px rgba(255,255,255,.3),0 10px 40px rgba(0,0,0,.3)}
 .team-page.nav-r,.team-page.nav-l,.team-page.nav-xl,.team-page.nav-xr{animation:none;overflow:hidden}
 .team-page.nav-bgoff{background:transparent}
 .team-page.nav-xl,.team-page.nav-xr{pointer-events:none}
@@ -602,9 +600,9 @@ body.typing .bottom-nav{transform:translateY(120%)}
 @keyframes navUp{0%{opacity:0;transform:translateY(56px) scale(.95)}60%{opacity:1}100%{opacity:1;transform:none}}
 @keyframes navInR{0%{transform:translateX(105%) rotate(1.5deg)}100%{transform:none}}
 @keyframes navOutR{0%{transform:none}100%{transform:translateX(105%) rotate(1.5deg)}}
-/* thẻ lùi vào chồng: thu nhỏ, mép trên nhô lên đúng chỗ mép thẻ phía sau (−5px, hẹp hơn 10px mỗi bên) */
-@keyframes navToBack{0%{transform:none}100%{transform:translateY(-5px) scale(.945)}}
-@keyframes navFromBack{0%{transform:translateY(-5px) scale(.945)}100%{transform:none}}
+/* thẻ lùi vào chồng: thu nhỏ giữ mép trên, nằm gọn sau thẻ mới (không nhô ra ngoài khi kết thúc) */
+@keyframes navToBack{0%{transform:none}100%{transform:scale(.94)}}
+@keyframes navFromBack{0%{transform:scale(.94)}100%{transform:none}}
 /* thẻ ở phía sau tối dần / sáng dần (lớp phủ tối, không làm trong suốt để khỏi lộ màn hình phía sau) */
 .team-page.nav-xl .modal-box::after,.team-page.nav-l .modal-box::after{content:'';position:absolute;inset:0;background:#14141f;pointer-events:none;opacity:0}
 .team-page.nav-xl .modal-box::after{animation:navDim .44s ease forwards}
@@ -6788,7 +6786,7 @@ function closeTeamPages(except,animate){
 // trang mở theo hướng: từ "Tính án" thì trồi lên, giữa các trang thì trượt ngang theo thứ tự mục.
 // Các trang như một chồng thẻ: sang mục bên phải -> thẻ mới trượt từ phải vào, nằm lên trên; thẻ cũ thu nhỏ,
 // lùi vào chồng phía sau và tối dần. Sang mục bên trái -> thẻ trên cùng trượt ra phải, để lộ thẻ phía sau
-// nhô lên từ chồng. Mép các thẻ phía sau luôn nhô ra trên đầu trang (bóng xếp chồng trong CSS).
+// nhô lên từ chồng.
 const NAV_ORDER=['calc','team','profiles','grades','review'], NAV_OUT_MS=220, NAV_SWAP_MS=440, NAV_STAGGER_MS=800;
 const NAV_CLASSES=['nav-up','nav-r','nav-l','nav-out','nav-xl','nav-xr','nav-bgoff','nav-stagger'];
 let navIdx=0, navLeaving=null;   // navLeaving: trang vừa bị ẩn bởi closeTeamPages trong cùng lượt bấm

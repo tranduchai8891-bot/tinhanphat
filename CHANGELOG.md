@@ -1,5 +1,11 @@
 # Nhật ký thay đổi
 
+## v104 — 19/12/2026
+
+- Bỏ mép 2 thẻ phía sau nhô ra trên đầu các trang.
+- Giữ hiệu ứng chồng thẻ khi chuyển trang ở thanh dưới. Thẻ cũ lùi vào chồng nay thu nhỏ gọn ra sau thẻ mới, không còn nhô mép ra ngoài.
+- Kết quả tính án không đổi.
+
 ## v103 — 19/12/2026
 
 - **Hết chớp nháy khi bấm ô "Danh sách đã chấp hành 1/2"**.
