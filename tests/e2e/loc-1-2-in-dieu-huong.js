@@ -233,8 +233,8 @@ const file='file://'+path.resolve(process.argv[2]);
     on:document.querySelector('#bottomNav .bn-item.on').dataset.k,cur:document.querySelector('#bottomNav [aria-current="page"]').dataset.k,
     tf:getComputedStyle(document.querySelector('.bn-ind')).transitionProperty}));
   ok(await ev(()=>!!document.querySelector('#bottomNav .bn-ind[aria-hidden="true"]')),'Thanh dưới có viên nền chỉ mục đang chọn (ẩn với trình đọc màn hình)');
-  ok(await ev(()=>{const b=getComputedStyle(document.querySelector('#teamOverlay .modal-box')).boxShadow;return (b.match(/rgba\(255, 255, 255/g)||[]).length===2&&b.includes('0px -15px 0px -10px')&&b.includes('0px -29px 0px -20px');}),
-     'Các trang có mép 2 thẻ phía sau nhô ra trên đầu (cảm giác xếp chồng)');
+  ok(await ev(()=>{const b=getComputedStyle(document.querySelector('#teamOverlay .modal-box')).boxShadow;return !/rgba\(255, 255, 255/.test(b)&&!/-15px|-29px/.test(b);}),
+     'Trên đầu trang không còn mép thẻ phía sau nhô ra');
   await pg.click('#bottomNav .bn-item[data-k="team"]');await pg.waitForTimeout(60);
   let I=await ind();
   ok(I.i==='1'&&I.jelly&&I.on==='team'&&I.cur==='team'&&I.tf.includes('transform'),'Bấm Tổng quan: viên nền trượt tới mục 2 (co giãn), mục được chọn đúng');
