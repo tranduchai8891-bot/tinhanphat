@@ -588,21 +588,20 @@ body.typing .bottom-nav{transform:translateY(120%)}
 /* Nội dung trang hiện lần lượt (so le) khi mở từ thanh dưới */
 .team-page.nav-up .tp-stats>*,.team-page.nav-r .tp-stats>*,.team-page.nav-l .tp-stats>*,
 .team-page.nav-up .tp-round,.team-page.nav-r .tp-round,.team-page.nav-l .tp-round,
-.team-page.nav-up .tp-link,.team-page.nav-r .tp-link,.team-page.nav-l .tp-link,
-.team-page.nav-up .tp-filter,.team-page.nav-r .tp-filter,.team-page.nav-l .tp-filter{animation:navItem .45s cubic-bezier(.2,.85,.25,1) both}
+.team-page.nav-up .tp-link,.team-page.nav-r .tp-link,.team-page.nav-l .tp-link{animation:navItem .45s cubic-bezier(.2,.85,.25,1) both}
 .team-page[class*="nav-"] .tp-stats>:nth-child(1){animation-delay:.05s}
 .team-page[class*="nav-"] .tp-stats>:nth-child(2){animation-delay:.09s}
 .team-page[class*="nav-"] .tp-stats>:nth-child(3){animation-delay:.13s}
 .team-page[class*="nav-"] .tp-stats>:nth-child(4){animation-delay:.17s}
-.team-page[class*="nav-"] .tp-round{animation-delay:.21s}
-.team-page[class*="nav-"] .tp-link{animation-delay:.25s}
-.team-page[class*="nav-"] .tp-filter{animation-delay:.29s}
+.team-page[class*="nav-"] .tp-stats>:nth-child(5){animation-delay:.21s}
+.team-page[class*="nav-"] .tp-round{animation-delay:.25s}
+.team-page[class*="nav-"] .tp-link{animation-delay:.29s}
 @keyframes navItem{0%{opacity:0;transform:translateY(14px) scale(.97)}100%{opacity:1;transform:none}}
 @media (prefers-reduced-motion: reduce){
   .bn-ind{transition:none}
   .bn-ind.jelly::before,.bn-ind.jelly::after,.bn-item.on svg,.bn-item.on span,.bn-item.tap::before{animation:none}
   .team-page[class*="nav-"],.team-page[class*="nav-"] .modal-box,.team-page[class*="nav-"] .tp-stats>*,.team-page[class*="nav-"] .tp-round,
-  .team-page[class*="nav-"] .tp-link,.team-page[class*="nav-"] .tp-filter{animation:none!important}
+  .team-page[class*="nav-"] .tp-link{animation:none!important}
 }
 #teamOverlay,#reviewOverlay,#gradeOverlay,#profilesOverlay{z-index:990;padding-bottom:calc(56px + env(safe-area-inset-bottom))}
 .team-page .modal-box{height:100%}
@@ -634,26 +633,28 @@ body.typing .bottom-nav{transform:translateY(120%)}
 .tp-pill.red{color:#8a1c1c;background:#fdf0ee;border-color:#f2c9c2}
 .tp-none{font-size:12.5px;color:#525866;padding:6px 2px}
 .tp-pill.green{color:#2f6b1f;background:#eef6ea;border-color:#c7e0bb}
-.tp-filter{position:relative;display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:5px;background:#f4f5f7;border-radius:11px;padding:4px;margin:14px 0 8px}
-.tp-filter-btn{display:flex;align-items:center;justify-content:center;gap:6px;min-height:42px;border:none;border-radius:8px;background:transparent;padding:4px 8px;
-  font-family:'Be Vietnam Pro',-apple-system,sans-serif;font-size:12px;font-weight:700;color:#525866;line-height:1.25;cursor:pointer;
-  -webkit-tap-highlight-color:transparent;transition:background .25s ease,color .25s ease,box-shadow .25s ease}
-.tp-filter-btn span{text-align:center}
-.tp-filter-n{min-width:22px;height:20px;padding:0 6px;box-sizing:border-box;border-radius:10px;background:#e3e5ea;color:#3b404b;font-size:11px;font-weight:800;
-  display:inline-flex;align-items:center;justify-content:center;transition:background .25s ease,color .25s ease}
-.tp-filter-btn.on{background:#7f1d1d;color:#fff;box-shadow:0 3px 10px rgba(127,29,29,.25)}
-.tp-filter-btn.on .tp-filter-n{background:rgba(255,255,255,.22);color:#fff}
-.tp-filter-btn:active{transform:scale(.97)}
 .tp-list-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:2px 2px 8px}
 .tp-list-note{font-size:12px;font-weight:600;color:#525866;line-height:1.4}
 .tp-print{flex:none;border:1.5px solid #7f1d1d;background:#fff;color:#7f1d1d;border-radius:9px;padding:6px 11px;font-family:'Be Vietnam Pro',-apple-system,sans-serif;
   font-size:12px;font-weight:700;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .tp-print:active{background:#fdf0ee}
-.tp-list.tp-swap>*{animation:tpSwap .32s cubic-bezier(.2,.85,.25,1) both}
-.tp-list.tp-swap>:nth-child(2){animation-delay:.03s}.tp-list.tp-swap>:nth-child(3){animation-delay:.06s}
-.tp-list.tp-swap>:nth-child(4){animation-delay:.09s}.tp-list.tp-swap>:nth-child(n+5){animation-delay:.12s}
+.pd-sub.tp-h{margin:14px 2px 8px}
+/* Ô "Danh sách đã chấp hành 1/2": rộng hết hàng dưới 4 ô số liệu, bấm để mở danh sách ngay bên dưới */
+.tp-stat.blue{background:#eef3fb;border-color:#c6d6ee}.tp-stat.blue .tp-stat-l,.tp-stat.blue .tp-stat-v{color:#1e4b8f}
+.tp-stat.wide{grid-column:1/-1;flex-direction:row;align-items:center;justify-content:space-between;gap:10px;transition:border-color .2s ease,box-shadow .2s ease}
+.tp-stat-main{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-width:0}
+.tp-stat-v small{font-size:12px;font-weight:600;margin-left:8px;opacity:.85;letter-spacing:0}
+.tp-stat-chev{flex:none;color:#1e4b8f;transition:transform .3s cubic-bezier(.34,1.4,.5,1)}
+.tp-stat.wide[aria-expanded="true"]{border-color:#9fbbe3;box-shadow:0 3px 12px rgba(30,75,143,.13)}
+.tp-stat.wide[aria-expanded="true"] .tp-stat-chev{transform:rotate(180deg)}
+.tp-stat.wide:not(:disabled):active{transform:scale(.985)}
+.tp-half{margin:-3px 0 12px;padding:10px 10px 4px;border:1.5px solid #c6d6ee;border-radius:12px;background:#f6f9fd}
+.tp-half .tp-list-head{margin:0 2px 8px}
+.tp-half.tp-swap>*{animation:tpSwap .32s cubic-bezier(.2,.85,.25,1) both}
+.tp-half.tp-swap>:nth-child(2){animation-delay:.03s}.tp-half.tp-swap>:nth-child(3){animation-delay:.06s}
+.tp-half.tp-swap>:nth-child(4){animation-delay:.09s}.tp-half.tp-swap>:nth-child(n+5){animation-delay:.12s}
 @keyframes tpSwap{0%{opacity:0;transform:translateY(8px)}100%{opacity:1;transform:none}}
-@media (prefers-reduced-motion: reduce){.tp-list.tp-swap>*{animation:none}}
+@media (prefers-reduced-motion: reduce){.tp-half.tp-swap>*{animation:none}.tp-stat-chev{transition:none}}
 .bk-remind{display:flex;align-items:center;gap:10px;background:#fdf6e6;border:1.5px solid #ecd49a;border-radius:11px;padding:9px 11px;margin-bottom:12px;font-size:12.5px;color:#5e3f06;line-height:1.45}
 .bk-remind span{flex:1}
 .bk-remind button{flex-shrink:0;min-height:36px;border:none;border-radius:8px;background:#7f1d1d;color:#fff;font-family:inherit;font-size:12px;font-weight:700;padding:0 12px;cursor:pointer}

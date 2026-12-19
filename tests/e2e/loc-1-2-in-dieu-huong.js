@@ -1,4 +1,4 @@
-// Kiểm tra v101: lọc "Đã chấp hành ≥ 1/2 mức án" ở Tổng quan đội, in danh sách,
+// Kiểm tra v101–v102: ô "Danh sách đã chấp hành 1/2" ở Tổng quan đội, in danh sách,
 // in ổn định trên trình duyệt in không đồng bộ / báo lỗi khi trình duyệt không in được,
 // hiệu ứng chuyển mục ở thanh điều hướng dưới.
 const path=require('path');
@@ -42,17 +42,32 @@ const file='file://'+path.resolve(process.argv[2]);
   ok(new Date(kD[2],kD[1]-1,kD[0])>new Date(2026,11,19),
      'Hồ sơ có thời gian trốn: mốc 1/2 bị dời sau hôm nay ('+kM+')');
 
-  // ===== 1. Bộ lọc ở Tổng quan đội =====
+  // ===== 1. Ô "Danh sách đã chấp hành 1/2" ở Tổng quan đội =====
   await pg.click('#bottomNav .bn-item[data-k="team"]');await pg.waitForTimeout(600);
-  const F=await ev(()=>[...document.querySelectorAll('.tp-filter-btn')].map(b=>({f:b.dataset.f,on:b.classList.contains('on'),sel:b.getAttribute('aria-selected'),t:b.textContent})));
-  ok(F.length===2&&F[0].f==='soon'&&F[0].on&&F[1].f==='half'&&!F[1].on&&F[0].sel==='true','Tổng quan: có 2 nút lọc, mặc định “Sắp hết án”');
-  ok(F[0].t==='Sắp hết án2'&&F[1].t==='Đã chấp hành ≥ 1/2 mức án5','  Số người trên nút lọc: sắp hết án 2, ≥ 1/2 mức án 5 — '+F.map(x=>x.t).join(' / '));
-  await pg.click('.tp-filter-btn[data-f="half"]');await pg.waitForTimeout(400);
-  const L=await ev(()=>[...document.querySelectorAll('#tpList .tp-item')].map(x=>({n:x.querySelector('.tp-item-name').textContent,
-    sub:x.querySelector('.tp-item-sub').textContent,pill:(x.querySelector('.tp-pill')||{}).textContent||'',pc:(x.querySelector('.tp-pill')||{}).className||''})));
-  ok(L.map(x=>x.n).join(',')==='Nguyễn Văn A,Vũ Văn H,Đỗ Văn G,Trần Văn B,Phạm Văn D','Bấm lọc ≥ 1/2: đúng 5 người, xếp theo ngày đạt mốc 1/2 — '+L.map(x=>x.n).join(', '));
-  ok(await ev(()=>document.querySelector('.tp-filter-btn[data-f="half"]').classList.contains('on')),'  Nút lọc ≥ 1/2 đang được chọn');
-  ok(L.find(x=>x.n==='Phạm Văn D').sub==='Đạt 1/2 ngày 19/12/2026 · Hết án 19/12/2028','  Đạt mốc 1/2 đúng hôm nay: có trong danh sách');
+  const T=await ev(()=>{const ts=[...document.querySelectorAll('#teamBody .tp-stats>.tp-stat')],h=document.getElementById('tpHalfTile'),g=document.querySelector('#teamBody .tp-stats').getBoundingClientRect(),
+      hr=h.getBoundingClientRect(),cs=getComputedStyle(h),c0=getComputedStyle(ts[0]);
+    return {n:ts.length,last:ts[4]===h,cls:h.className,l:h.querySelector('.tp-stat-l').textContent,v:h.querySelector('.tp-stat-v').firstChild.textContent,
+      sm:h.querySelector('.tp-stat-v small').textContent,exp:h.getAttribute('aria-expanded'),full:Math.abs(hr.width-g.width)<1,
+      same:cs.borderRadius===c0.borderRadius&&cs.minHeight===c0.minHeight&&getComputedStyle(h.querySelector('.tp-stat-l')).fontSize===getComputedStyle(ts[0].querySelector('.tp-stat-l')).fontSize
+        &&getComputedStyle(h.querySelector('.tp-stat-v')).fontSize===getComputedStyle(ts[0].querySelector('.tp-stat-v')).fontSize,
+      panel:!!document.getElementById('tpHalf'),filter:!!document.querySelector('.tp-filter,.tp-filter-btn'),
+      soonH:(document.getElementById('tpSoon')||{}).textContent,soonCls:(document.getElementById('tpSoon')||{}).className};});
+  ok(T.n===5&&T.last&&T.cls.includes('wide')&&T.full&&T.l==='Danh sách đã chấp hành 1/2'&&T.v==='5','Tổng quan: thêm ô thứ 5 “Danh sách đã chấp hành 1/2” rộng hết hàng dưới 4 ô, số 5');
+  ok(T.same&&T.sm==='phạm nhân đã qua mốc 1/2 mức án','  Cùng kiểu với 4 ô số liệu (bo góc, cỡ chữ nhãn và số, chiều cao)');
+  ok(T.exp==='false'&&!T.panel,'  Mặc định thu gọn, chưa hiện danh sách');
+  ok(!T.filter&&T.soonH==='Sắp hết án (60 ngày tới) và đã đến hạn'&&T.soonCls.includes('tp-h'),'  Bỏ nút lọc; phần “Sắp hết án” trở lại như trước');
+  await pg.click('#tpHalfTile');await pg.waitForTimeout(450);
+  const O=await ev(()=>{const h=document.getElementById('tpHalfTile'),p=document.getElementById('tpHalf');
+    return {exp:h.getAttribute('aria-expanded'),ctl:h.getAttribute('aria-controls'),after:!!p&&document.querySelector('#teamBody .tp-stats').nextElementSibling===p,
+      chev:getComputedStyle(h.querySelector('.tp-stat-chev')).transform,swap:!!p&&p.classList.contains('tp-swap'),note:p?p.querySelector('.tp-list-note').textContent:'',
+      soon:[...document.querySelectorAll('#teamBody > .tp-item .tp-item-name')].map(x=>x.textContent).join(',')};});
+  ok(O.exp==='true'&&O.ctl==='tpHalf'&&O.after,'Bấm ô: danh sách hiện ngay bên dưới 4+1 ô số liệu');
+  ok(O.chev!=='none'&&O.swap&&O.note==='Tính đến ngày 19/12/2026, xếp theo ngày đạt mốc 1/2','  Mũi tên lật lên, danh sách hiện dần, ghi ngày tính');
+  ok(O.soon==='Nguyễn Văn A,Vũ Văn H','  Danh sách Sắp hết án bên dưới không đổi');
+  const L=await ev(()=>[...document.querySelectorAll('#tpHalf .tp-item')].map(x=>({n:x.querySelector('.tp-item-name').textContent,
+    sub:[...x.querySelectorAll('.tp-item-sub')].map(y=>y.textContent).join(' | '),pill:(x.querySelector('.tp-pill')||{}).textContent||'',pc:(x.querySelector('.tp-pill')||{}).className||''})));
+  ok(L.map(x=>x.n).join(',')==='Nguyễn Văn A,Vũ Văn H,Đỗ Văn G,Trần Văn B,Phạm Văn D','  Đúng 5 người, xếp theo ngày đạt mốc 1/2 — '+L.map(x=>x.n).join(', '));
+  ok(L.find(x=>x.n==='Phạm Văn D').sub==='Đạt 1/2 ngày 19/12/2026 | Hết án 19/12/2028','  Đạt mốc 1/2 đúng hôm nay: có trong danh sách (2 dòng: ngày đạt 1/2, ngày hết án)');
   ok(!L.some(x=>x.n==='Hoàng Văn E'||x.n==='Lê Văn C'||x.n==='Bùi Văn K'),'  Chưa đạt (mốc 1/2 ngày mai, năm 2028, bị dời do trốn): không có trong danh sách');
   ok(L.find(x=>x.n==='Nguyễn Văn A').pill==='Đã hết án'&&L.find(x=>x.n==='Nguyễn Văn A').pc.includes('red'),'  Người đã hết án: nhãn đỏ “Đã hết án”');
   ok(L.find(x=>x.n==='Đỗ Văn G').pill==='Còn 11 tháng 12 ngày'&&L.find(x=>x.n==='Trần Văn B').pill==='Còn 3 năm 2 tháng'&&L.find(x=>x.n==='Phạm Văn D').pill==='Còn 2 năm'
@@ -62,9 +77,8 @@ const file='file://'+path.resolve(process.argv[2]);
   // Đối chiếu với hàm tính: mốc 1/2 của từng hồ sơ = kết quả tính lại theo hôm nay
   const X=await ev(()=>{const t=profileToday();return refreshProfiles().map(p=>{const r=liveProfileCompute(p,t);return {n:p.name,same:fmtDate(r.m50)===p.m50,reached:r.m50<=t};});});
   ok(X.every(x=>x.same)&&X.filter(x=>x.reached).map(x=>x.n).sort().join()===L.map(x=>x.n).sort().join(),'  Danh sách trùng khớp mốc 1/2 tính lại bằng hàm tính án (8/8 hồ sơ)');
-  ok(await ev(()=>document.getElementById('tpList').classList.contains('tp-swap')),'  Đổi bộ lọc có hiệu ứng (tp-swap)');
   // Bấm vào một người: mở chi tiết hồ sơ
-  await ev(()=>[...document.querySelectorAll('#tpList .tp-item')].find(x=>x.textContent.includes('Trần Văn B')).click());await pg.waitForTimeout(300);
+  await ev(()=>[...document.querySelectorAll('#tpHalf .tp-item')].find(x=>x.textContent.includes('Trần Văn B')).click());await pg.waitForTimeout(300);
   ok(await vis('profDetailOverlay')&&(await ev(()=>document.getElementById('profDetailOverlay').textContent)).includes('Trần Văn B'),'  Bấm vào một người: mở chi tiết hồ sơ');
   await ev(()=>closeProfDetail());
 
@@ -80,18 +94,21 @@ const file='file://'+path.resolve(process.argv[2]);
   ok(PH.rows===5&&PH.t.includes('Ngày đạt 1/2 mức án')&&PH.t.includes('Đỗ Văn G 01/06/2024 4 năm '+PH.pd)&&/6 tháng/.test(PH.pd)&&PH.t.includes('Đã hết án 01/01/2026'),'  Bảng in: 5 dòng + tiêu đề, có tạm giam, ghi “Đã hết án” cho người đã hết án');
   await pg.keyboard.press('Shift');await pg.waitForTimeout(50);
 
-  // Thẻ "Hết án ≤ 30 ngày" chuyển bộ lọc về "Sắp hết án"
-  await ev(()=>document.querySelector('.tp-stat.red').click());await pg.waitForTimeout(300);
-  ok(await ev(()=>document.querySelector('.tp-filter-btn.on').dataset.f==='soon'&&[...document.querySelectorAll('#tpList .tp-item-name')].map(x=>x.textContent).join(',')==='Nguyễn Văn A,Vũ Văn H'),
-     'Bấm thẻ “Hết án ≤ 30 ngày”: về bộ lọc Sắp hết án');
-  await ev(()=>tpSetFilter('half'));
-  await ev(()=>{closeTeam();});await pg.click('#bottomNav .bn-item[data-k="team"]');await pg.waitForTimeout(500);
-  ok(await ev(()=>document.querySelector('.tp-filter-btn.on').dataset.f==='half'),'Đóng rồi mở lại Tổng quan: giữ bộ lọc đang chọn');
-  // Chưa ai đạt 1/2: báo trống, không có nút in
+  // Thẻ "Hết án ≤ 30 ngày" vẫn cuộn tới phần Sắp hết án như trước
+  await ev(()=>document.querySelector('.tp-stat.red').click());await pg.waitForTimeout(700);
+  ok(await ev(()=>{const r=document.getElementById('tpSoon').getBoundingClientRect(),sr=document.getElementById('teamScroll').getBoundingClientRect();return r.top>=sr.top-2&&r.top<sr.bottom-40;}),
+     'Bấm ô “Hết án ≤ 30 ngày”: cuộn tới phần Sắp hết án');
+  await ev(()=>{closeTeam();});await pg.click('#bottomNav .bn-item[data-k="team"]');await pg.waitForTimeout(600);
+  ok(await ev(()=>document.getElementById('tpHalfTile').getAttribute('aria-expanded')==='true'&&!!document.getElementById('tpHalf')),'Đóng rồi mở lại Tổng quan: danh sách 1/2 vẫn đang mở');
+  await pg.click('#tpHalfTile');await pg.waitForTimeout(300);
+  ok(await ev(()=>document.getElementById('tpHalfTile').getAttribute('aria-expanded')==='false'&&!document.getElementById('tpHalf')),'Bấm ô lần nữa: thu gọn danh sách');
+  await pg.click('#tpHalfTile');await pg.waitForTimeout(300);
+  // Chưa ai đạt 1/2: ô số 0, không bấm được, không hiện danh sách
   await ev(()=>{window.__bak=JSON.stringify(loadProfiles());});
   const noHalf=await ev(()=>{const list=loadProfiles().filter(p=>parseVnDate(p.m50)>profileToday());persistProfiles(list);renderTeam();
-    return {t:document.getElementById('tpList').textContent,btn:!!document.querySelector('.tp-print')};});
-  ok(noHalf.t.includes('Chưa có phạm nhân nào chấp hành được từ 1/2 mức án trở lên')&&!noHalf.btn,'Không ai đạt 1/2: báo trống, ẩn nút In danh sách');
+    const h=document.getElementById('tpHalfTile');
+    return {dis:h.disabled,v:h.querySelector('.tp-stat-v').textContent,panel:!!document.getElementById('tpHalf'),chev:!!h.querySelector('.tp-stat-chev'),btn:!!document.querySelector('.tp-print')};});
+  ok(noHalf.dis&&noHalf.v==='0chưa có phạm nhân nào'&&!noHalf.panel&&!noHalf.chev&&!noHalf.btn,'Không ai đạt 1/2: ô ghi 0, không bấm được, không hiện danh sách');
   await ev(()=>{persistProfiles(JSON.parse(window.__bak));renderTeam();});
   ok((await ev(()=>refreshProfiles().length))===8,'  (khôi phục 8 hồ sơ mẫu)');
 

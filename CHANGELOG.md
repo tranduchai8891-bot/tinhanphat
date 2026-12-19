@@ -1,5 +1,14 @@
 # Nhật ký thay đổi
 
+## v102 — 19/12/2026
+
+- **Tổng quan đội**: phần "Đã chấp hành ≥ 1/2 mức án" thành ô số liệu **"Danh sách đã chấp hành 1/2"**.
+  - Ô cùng kiểu với 4 ô phía trên, rộng hết hàng, màu xanh; hiện số người kèm mũi tên.
+  - Bấm vào ô thì danh sách hiện ngay bên dưới, bấm lần nữa thì thu gọn. Danh sách có ngày đạt mốc 1/2, ngày hết án, thời gian còn lại và nút In danh sách.
+  - Chưa ai đạt mốc 1/2 thì ô ghi 0 và không bấm được.
+- Bỏ nút lọc 2 lựa chọn của v101; phần "Sắp hết án (60 ngày tới) và đã đến hạn" trở lại như trước.
+- Kết quả tính án không đổi.
+
 ## v101 — 19/12/2026
 
 - **Thanh điều hướng dưới có hiệu ứng chuyển mục**:
