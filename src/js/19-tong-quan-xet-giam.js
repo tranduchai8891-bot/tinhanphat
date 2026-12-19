@@ -114,13 +114,16 @@ function renderTeam(){
   const daysToReview=Math.round((next.date-today)/86400000);
   const tile=(cls,lbl,val,fn)=>'<button type="button" class="tp-stat '+cls+'"'+(fn?(' onclick="'+fn+'"'):' disabled')+'>'
     +'<span class="tp-stat-l">'+lbl+'</span><span class="tp-stat-v">'+val+'</span></button>';
+  const half=teamHalfList(ps,today);
   let html=backupReminderHTML()
     +'<div class="tp-stats">'
     + tile('','Hồ sơ quản lý',ps.length,"goNav('profiles')")
-    + tile('red','Hết án ≤ 30 ngày',in30,in30?"tpShow('soon')":'')
+    + tile('red','Hết án ≤ 30 ngày',in30,in30?"document.getElementById('tpSoon').scrollIntoView({behavior:'smooth'})":'')
     + tile('green','Đủ ĐK đợt tới',ok,"openReview()")
     + tile('amber','Chưa có ngày đến trại',noArr,noArr?"openReview()":'')
+    + halfTile(half.length)
     +'</div>'
+    + (tpHalfOpen&&half.length?halfPanel(half,today):'')
     +'<div class="rm-card tp-round">'
     +  '<div class="tp-round-top"><span class="pd-sub" style="margin:0">Đợt xét gần nhất</span><span class="tp-days">còn '+daysToReview+' ngày</span></div>'
     +  '<div class="tp-round-name">'+escHtml(next.label)+'</div>'
@@ -130,45 +133,44 @@ function renderTeam(){
     +'</div>'
     +'<button type="button" class="tp-link" onclick="openGrades()"><span><b>Xếp loại thi đua theo quý</b><small>Nhập Tốt/Khá/TB/Kém cho cả đội trên một màn hình</small></span>'
     +'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></button>';
-  // Nút lọc danh sách: Sắp hết án | Đã chấp hành từ 1/2 mức án trở lên
-  const half=teamHalfList(ps,today);
-  const fb=(k,lbl,n)=>'<button type="button" role="tab" class="tp-filter-btn'+(tpFilter===k?' on':'')+'" aria-selected="'+(tpFilter===k)+'" data-f="'+k+'" onclick="tpSetFilter(\''+k+'\')">'
-    +'<span>'+lbl+'</span><b class="tp-filter-n">'+n+'</b></button>';
-  html+='<div class="tp-filter" role="tablist" aria-label="Lọc danh sách phạm nhân" id="tpSoon">'
-    +fb('soon','Sắp hết án',soon.length)+fb('half','Đã chấp hành ≥ 1/2 mức án',half.length)+'</div>'
-    +'<div class="tp-list" id="tpList">';
-  if(tpFilter==='half'){
-    html+='<div class="tp-list-head"><span class="tp-list-note">Đã qua mốc 1/2 mức án tính đến ngày '+fmtDate(today)+'</span>'
-      +(half.length?'<button type="button" class="tp-print" onclick="printHalfList()">In danh sách</button>':'')+'</div>';
-    if(half.length){
-      html+=half.map(o=>{
-        const d=o.r?Math.round((o.r-today)/86400000):null;
-        // ≤ 60 ngày: đếm ngày tới ngày hết án như danh sách Sắp hết án; xa hơn: thời hạn còn lại rút gọn
-        const lbl=d===null?'':(d<0?'Đã hết án':(d===0?'Hết án hôm nay':(d<=60?'Còn '+d+' ngày':tpShortLeft(o.p.remaining,d))));
-        return '<button type="button" class="tp-item" onclick="openProfDetail('+o.i+')">'
-          +'<span class="tp-item-main"><span class="tp-item-name">'+escHtml(o.p.name)+'</span>'
-          +'<span class="tp-item-sub">Đạt 1/2 ngày '+escHtml(o.p.m50)+' · Hết án '+escHtml(o.p.release)+'</span></span>'
-          +(lbl?'<span class="tp-pill '+(d<=0?'red':'green')+'">'+lbl+'</span>':'')+'</button>';
-      }).join('');
-    }else html+='<div class="tp-none">Chưa có phạm nhân nào chấp hành được từ 1/2 mức án trở lên.</div>';
-  }else{
-    html+='<div class="tp-list-head"><span class="tp-list-note">Sắp hết án (60 ngày tới) và đã đến hạn</span></div>';
-    if(soon.length){
-      html+=soon.slice(0,8).map(o=>{
-        const lbl=o.d<0?'Đã qua '+(-o.d)+' ngày':(o.d===0?'Hết án hôm nay':'Còn '+o.d+' ngày');
-        return '<button type="button" class="tp-item" onclick="openProfDetail('+o.i+')">'
-          +'<span class="tp-item-main"><span class="tp-item-name">'+escHtml(o.p.name)+'</span>'
-          +'<span class="tp-item-sub">Hết án '+escHtml(o.p.release)+'</span></span>'
-          +'<span class="tp-pill'+(o.d<=30?' red':'')+'">'+lbl+'</span></button>';
-      }).join('');
-    }else html+='<div class="tp-none">Không có phạm nhân nào hết án trong 60 ngày tới.</div>';
-  }
-  html+='</div>';
+  html+='<div class="pd-sub tp-h" id="tpSoon">Sắp hết án (60 ngày tới) và đã đến hạn</div>';
+  if(soon.length){
+    html+=soon.slice(0,8).map(o=>{
+      const lbl=o.d<0?'Đã qua '+(-o.d)+' ngày':(o.d===0?'Hết án hôm nay':'Còn '+o.d+' ngày');
+      return '<button type="button" class="tp-item" onclick="openProfDetail('+o.i+')">'
+        +'<span class="tp-item-main"><span class="tp-item-name">'+escHtml(o.p.name)+'</span>'
+        +'<span class="tp-item-sub">Hết án '+escHtml(o.p.release)+'</span></span>'
+        +'<span class="tp-pill'+(o.d<=30?' red':'')+'">'+lbl+'</span></button>';
+    }).join('');
+  }else html+='<div class="tp-none">Không có phạm nhân nào hết án trong 60 ngày tới.</div>';
   box.innerHTML=html;
 }
-// ----- Lọc "Đã chấp hành từ 1/2 mức án trở lên": mốc 1/2 (đã tính tạm giam, thời gian trốn/tạm đình chỉ)
-// lấy từ hồ sơ vừa được tính lại theo ngày hôm nay (refreshProfiles); mốc 1/2 <= hôm nay là đạt.
-let tpFilter='soon';
+// ----- Ô "Danh sách đã chấp hành 1/2" (rộng hết hàng, dưới 4 ô số liệu): bấm để mở/thu gọn danh sách ngay bên dưới.
+// Mốc 1/2 (đã tính tạm giam, thời gian trốn/tạm đình chỉ) lấy từ hồ sơ vừa được tính lại theo ngày hôm nay
+// (refreshProfiles); mốc 1/2 <= hôm nay là đạt.
+let tpHalfOpen=false;
+function halfTile(n){
+  return '<button type="button" class="tp-stat blue wide" id="tpHalfTile"'+(n?' onclick="tpToggleHalf()" aria-controls="tpHalf" aria-expanded="'+(tpHalfOpen?'true':'false')+'"':' disabled')+'>'
+    +'<span class="tp-stat-main"><span class="tp-stat-l">Danh sách đã chấp hành 1/2</span>'
+    +'<span class="tp-stat-v">'+n+'<small>'+(n?'phạm nhân đã qua mốc 1/2 mức án':'chưa có phạm nhân nào')+'</small></span></span>'
+    +(n?'<svg class="tp-stat-chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg>':'')
+    +'</button>';
+}
+function halfPanel(half,today){
+  return '<div class="tp-half" id="tpHalf" role="region" aria-label="Danh sách đã chấp hành 1/2">'
+    +'<div class="tp-list-head"><span class="tp-list-note">Tính đến ngày '+fmtDate(today)+', xếp theo ngày đạt mốc 1/2</span>'
+    +'<button type="button" class="tp-print" onclick="printHalfList()">In danh sách</button></div>'
+    +half.map(o=>{
+      const d=o.r?Math.round((o.r-today)/86400000):null;
+      // ≤ 60 ngày: đếm ngày tới ngày hết án như danh sách Sắp hết án; xa hơn: thời hạn còn lại rút gọn
+      const lbl=d===null?'':(d<0?'Đã hết án':(d===0?'Hết án hôm nay':(d<=60?'Còn '+d+' ngày':tpShortLeft(o.p.remaining,d))));
+      return '<button type="button" class="tp-item" onclick="openProfDetail('+o.i+')">'
+        +'<span class="tp-item-main"><span class="tp-item-name">'+escHtml(o.p.name)+'</span>'
+        +'<span class="tp-item-sub">Đạt 1/2 ngày '+escHtml(o.p.m50)+'</span><span class="tp-item-sub">Hết án '+escHtml(o.p.release)+'</span></span>'
+        +(lbl?'<span class="tp-pill '+(d<=0?'red':'green')+'">'+lbl+'</span>':'')+'</button>';
+    }).join('')
+    +'</div>';
+}
 function teamHalfList(ps,today){
   return ps.map((p,i)=>({p,i,m:parseVnDate(p.m50),r:parseVnDate(p.release)}))
     .filter(o=>o.m&&o.m<=today)
@@ -179,17 +181,15 @@ function tpShortLeft(txt,d){
   const parts=(String(txt||'').match(/\d+\s*(năm|tháng|ngày)/g)||[]).filter(x=>!/^0\s/.test(x)).slice(0,2);
   return 'Còn '+(parts.length?parts.join(' '):d+' ngày');
 }
-function tpSetFilter(f){
-  if(f!=='soon'&&f!=='half')return;
-  if(f===tpFilter)return;
-  tpFilter=f;renderTeam();
-  const l=document.getElementById('tpList');
-  if(l){l.classList.remove('tp-swap');void l.offsetWidth;l.classList.add('tp-swap');}
-}
-function tpShow(f){
-  tpSetFilter(f);
-  const el=document.getElementById('tpSoon');
-  if(el)el.scrollIntoView({behavior:'smooth',block:'start'});
+function tpToggleHalf(){
+  tpHalfOpen=!tpHalfOpen;renderTeam();
+  const el=document.getElementById('tpHalf');
+  if(el){
+    el.classList.add('tp-swap');
+    // đưa danh sách vào tầm nhìn nếu phần mở ra bị khuất dưới đáy
+    const r=el.getBoundingClientRect(), sc=document.getElementById('teamScroll');
+    if(sc){const sr=sc.getBoundingClientRect();if(r.top>sr.bottom-120)sc.scrollTo({top:sc.scrollTop+(r.top-sr.top)-80,behavior:'smooth'});}
+  }
 }
 function printHalfList(){
   const today=profileToday();

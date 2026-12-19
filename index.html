@@ -607,21 +607,20 @@ body.typing .bottom-nav{transform:translateY(120%)}
 /* Nội dung trang hiện lần lượt (so le) khi mở từ thanh dưới */
 .team-page.nav-up .tp-stats>*,.team-page.nav-r .tp-stats>*,.team-page.nav-l .tp-stats>*,
 .team-page.nav-up .tp-round,.team-page.nav-r .tp-round,.team-page.nav-l .tp-round,
-.team-page.nav-up .tp-link,.team-page.nav-r .tp-link,.team-page.nav-l .tp-link,
-.team-page.nav-up .tp-filter,.team-page.nav-r .tp-filter,.team-page.nav-l .tp-filter{animation:navItem .45s cubic-bezier(.2,.85,.25,1) both}
+.team-page.nav-up .tp-link,.team-page.nav-r .tp-link,.team-page.nav-l .tp-link{animation:navItem .45s cubic-bezier(.2,.85,.25,1) both}
 .team-page[class*="nav-"] .tp-stats>:nth-child(1){animation-delay:.05s}
 .team-page[class*="nav-"] .tp-stats>:nth-child(2){animation-delay:.09s}
 .team-page[class*="nav-"] .tp-stats>:nth-child(3){animation-delay:.13s}
 .team-page[class*="nav-"] .tp-stats>:nth-child(4){animation-delay:.17s}
-.team-page[class*="nav-"] .tp-round{animation-delay:.21s}
-.team-page[class*="nav-"] .tp-link{animation-delay:.25s}
-.team-page[class*="nav-"] .tp-filter{animation-delay:.29s}
+.team-page[class*="nav-"] .tp-stats>:nth-child(5){animation-delay:.21s}
+.team-page[class*="nav-"] .tp-round{animation-delay:.25s}
+.team-page[class*="nav-"] .tp-link{animation-delay:.29s}
 @keyframes navItem{0%{opacity:0;transform:translateY(14px) scale(.97)}100%{opacity:1;transform:none}}
 @media (prefers-reduced-motion: reduce){
   .bn-ind{transition:none}
   .bn-ind.jelly::before,.bn-ind.jelly::after,.bn-item.on svg,.bn-item.on span,.bn-item.tap::before{animation:none}
   .team-page[class*="nav-"],.team-page[class*="nav-"] .modal-box,.team-page[class*="nav-"] .tp-stats>*,.team-page[class*="nav-"] .tp-round,
-  .team-page[class*="nav-"] .tp-link,.team-page[class*="nav-"] .tp-filter{animation:none!important}
+  .team-page[class*="nav-"] .tp-link{animation:none!important}
 }
 #teamOverlay,#reviewOverlay,#gradeOverlay,#profilesOverlay{z-index:990;padding-bottom:calc(56px + env(safe-area-inset-bottom))}
 .team-page .modal-box{height:100%}
@@ -653,26 +652,28 @@ body.typing .bottom-nav{transform:translateY(120%)}
 .tp-pill.red{color:#8a1c1c;background:#fdf0ee;border-color:#f2c9c2}
 .tp-none{font-size:12.5px;color:#525866;padding:6px 2px}
 .tp-pill.green{color:#2f6b1f;background:#eef6ea;border-color:#c7e0bb}
-.tp-filter{position:relative;display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:5px;background:#f4f5f7;border-radius:11px;padding:4px;margin:14px 0 8px}
-.tp-filter-btn{display:flex;align-items:center;justify-content:center;gap:6px;min-height:42px;border:none;border-radius:8px;background:transparent;padding:4px 8px;
-  font-family:'Be Vietnam Pro',-apple-system,sans-serif;font-size:12px;font-weight:700;color:#525866;line-height:1.25;cursor:pointer;
-  -webkit-tap-highlight-color:transparent;transition:background .25s ease,color .25s ease,box-shadow .25s ease}
-.tp-filter-btn span{text-align:center}
-.tp-filter-n{min-width:22px;height:20px;padding:0 6px;box-sizing:border-box;border-radius:10px;background:#e3e5ea;color:#3b404b;font-size:11px;font-weight:800;
-  display:inline-flex;align-items:center;justify-content:center;transition:background .25s ease,color .25s ease}
-.tp-filter-btn.on{background:#7f1d1d;color:#fff;box-shadow:0 3px 10px rgba(127,29,29,.25)}
-.tp-filter-btn.on .tp-filter-n{background:rgba(255,255,255,.22);color:#fff}
-.tp-filter-btn:active{transform:scale(.97)}
 .tp-list-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:2px 2px 8px}
 .tp-list-note{font-size:12px;font-weight:600;color:#525866;line-height:1.4}
 .tp-print{flex:none;border:1.5px solid #7f1d1d;background:#fff;color:#7f1d1d;border-radius:9px;padding:6px 11px;font-family:'Be Vietnam Pro',-apple-system,sans-serif;
   font-size:12px;font-weight:700;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .tp-print:active{background:#fdf0ee}
-.tp-list.tp-swap>*{animation:tpSwap .32s cubic-bezier(.2,.85,.25,1) both}
-.tp-list.tp-swap>:nth-child(2){animation-delay:.03s}.tp-list.tp-swap>:nth-child(3){animation-delay:.06s}
-.tp-list.tp-swap>:nth-child(4){animation-delay:.09s}.tp-list.tp-swap>:nth-child(n+5){animation-delay:.12s}
+.pd-sub.tp-h{margin:14px 2px 8px}
+/* Ô "Danh sách đã chấp hành 1/2": rộng hết hàng dưới 4 ô số liệu, bấm để mở danh sách ngay bên dưới */
+.tp-stat.blue{background:#eef3fb;border-color:#c6d6ee}.tp-stat.blue .tp-stat-l,.tp-stat.blue .tp-stat-v{color:#1e4b8f}
+.tp-stat.wide{grid-column:1/-1;flex-direction:row;align-items:center;justify-content:space-between;gap:10px;transition:border-color .2s ease,box-shadow .2s ease}
+.tp-stat-main{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-width:0}
+.tp-stat-v small{font-size:12px;font-weight:600;margin-left:8px;opacity:.85;letter-spacing:0}
+.tp-stat-chev{flex:none;color:#1e4b8f;transition:transform .3s cubic-bezier(.34,1.4,.5,1)}
+.tp-stat.wide[aria-expanded="true"]{border-color:#9fbbe3;box-shadow:0 3px 12px rgba(30,75,143,.13)}
+.tp-stat.wide[aria-expanded="true"] .tp-stat-chev{transform:rotate(180deg)}
+.tp-stat.wide:not(:disabled):active{transform:scale(.985)}
+.tp-half{margin:-3px 0 12px;padding:10px 10px 4px;border:1.5px solid #c6d6ee;border-radius:12px;background:#f6f9fd}
+.tp-half .tp-list-head{margin:0 2px 8px}
+.tp-half.tp-swap>*{animation:tpSwap .32s cubic-bezier(.2,.85,.25,1) both}
+.tp-half.tp-swap>:nth-child(2){animation-delay:.03s}.tp-half.tp-swap>:nth-child(3){animation-delay:.06s}
+.tp-half.tp-swap>:nth-child(4){animation-delay:.09s}.tp-half.tp-swap>:nth-child(n+5){animation-delay:.12s}
 @keyframes tpSwap{0%{opacity:0;transform:translateY(8px)}100%{opacity:1;transform:none}}
-@media (prefers-reduced-motion: reduce){.tp-list.tp-swap>*{animation:none}}
+@media (prefers-reduced-motion: reduce){.tp-half.tp-swap>*{animation:none}.tp-stat-chev{transition:none}}
 .bk-remind{display:flex;align-items:center;gap:10px;background:#fdf6e6;border:1.5px solid #ecd49a;border-radius:11px;padding:9px 11px;margin-bottom:12px;font-size:12.5px;color:#5e3f06;line-height:1.45}
 .bk-remind span{flex:1}
 .bk-remind button{flex-shrink:0;min-height:36px;border:none;border-radius:8px;background:#7f1d1d;color:#fff;font-family:inherit;font-size:12px;font-weight:700;padding:0 12px;cursor:pointer}
@@ -1557,7 +1558,7 @@ body.typing .bottom-nav{transform:translateY(120%)}
           <p class="annex-desc" style="font-weight:600;color:#7f1d1d;margin-top:8px">3.9. Tổng quan đội, đề nghị xét giảm, xếp loại quý, in phiếu</p>
           <div class="guide-step"><span class="guide-dot"></span><span>Thanh dưới đáy màn hình: <b>Tính án</b> · <b>Tổng quan</b> · <b>Hồ sơ</b> · <b>Xét giảm</b>. Khi đang gõ ô nhập, thanh tự ẩn để không che bàn phím.</span></div>
           <div class="guide-step"><span class="guide-dot"></span><span><b>Tổng quan</b>: số hồ sơ, người sắp hết án hoặc đã đến hạn, số người đủ điều kiện đợt xét gần nhất, người chưa có ngày đến trại. Có nhắc sao lưu khi quá 7 ngày chưa xuất file dữ liệu.</span></div>
-          <div class="guide-step"><span class="guide-dot"></span><span><b>Lọc danh sách</b> (trong Tổng quan): nút <b>Sắp hết án</b> hoặc <b>Đã chấp hành ≥ 1/2 mức án</b>. Bộ lọc 1/2 liệt kê người đã qua mốc 1/2 mức án tính đến hôm nay (mốc đã tính tạm giam và thời gian trốn/tạm đình chỉ, giống mốc 1/2 trong kết quả tính), kèm nút <b>In danh sách</b> khổ A4 ngang.</span></div>
+          <div class="guide-step"><span class="guide-dot"></span><span><b>Danh sách đã chấp hành 1/2</b> (ô rộng dưới 4 ô số liệu trong Tổng quan): bấm vào ô để mở/thu gọn danh sách người đã qua mốc 1/2 mức án tính đến hôm nay (mốc đã tính tạm giam và thời gian trốn/tạm đình chỉ, giống mốc 1/2 trong kết quả tính), kèm nút <b>In danh sách</b> khổ A4 ngang.</span></div>
           <div class="guide-step"><span class="guide-dot"></span><span><b>Xét giảm</b>: chọn đợt (3 đợt sắp tới); phần mềm tự xét từng hồ sơ <b>tính đến ngày xét của đợt đó</b> bằng đúng cách tính của trang Tra cứu giảm án, chọn sẵn người đủ điều kiện. Bỏ chọn nếu cần, rồi <b>Xuất Excel</b> hoặc <b>In danh sách</b> (A4 ngang).</span></div>
           <div class="guide-step"><span class="guide-dot"></span><span><b>Đổi ngày xét của một đợt</b>: ở trang Xét giảm, <b>giữ 1 giây</b> vào đợt cần sửa, nhập ngày xét thực tế rồi bấm <b>Lưu</b>. Ngày mới phải nằm trong các tháng của đợt đó và không trước hôm nay; để trống rồi bấm Lưu thì dùng lại ngày mặc định (15/3, 15/7, 15/12). Ngày xét đã đổi dùng cho danh sách Xét giảm, Tổng quan và các lần tính án mới. <b>Hồ sơ đã lưu và lịch sử tra cứu giữ ngày xét lúc lưu</b> (lưu trước khi đổi thì vẫn là ngày mặc định), mở lại không bị thay đổi.</span></div>
           <div class="guide-step"><span class="guide-dot"></span><span><b>Xếp loại thi đua theo quý</b> (trong Tổng quan): chọn Tốt/Khá/TB/Kém cho cả đội của từng quý, chọn là lưu ngay vào hồ sơ. Quý tự xếp theo Điều 25, 26 có ghi rõ; người chưa có ngày đến trại hoặc chưa đủ thời gian của quý thì không chọn được.</span></div>
@@ -6318,13 +6319,16 @@ function renderTeam(){
   const daysToReview=Math.round((next.date-today)/86400000);
   const tile=(cls,lbl,val,fn)=>'<button type="button" class="tp-stat '+cls+'"'+(fn?(' onclick="'+fn+'"'):' disabled')+'>'
     +'<span class="tp-stat-l">'+lbl+'</span><span class="tp-stat-v">'+val+'</span></button>';
+  const half=teamHalfList(ps,today);
   let html=backupReminderHTML()
     +'<div class="tp-stats">'
     + tile('','Hồ sơ quản lý',ps.length,"goNav('profiles')")
-    + tile('red','Hết án ≤ 30 ngày',in30,in30?"tpShow('soon')":'')
+    + tile('red','Hết án ≤ 30 ngày',in30,in30?"document.getElementById('tpSoon').scrollIntoView({behavior:'smooth'})":'')
     + tile('green','Đủ ĐK đợt tới',ok,"openReview()")
     + tile('amber','Chưa có ngày đến trại',noArr,noArr?"openReview()":'')
+    + halfTile(half.length)
     +'</div>'
+    + (tpHalfOpen&&half.length?halfPanel(half,today):'')
     +'<div class="rm-card tp-round">'
     +  '<div class="tp-round-top"><span class="pd-sub" style="margin:0">Đợt xét gần nhất</span><span class="tp-days">còn '+daysToReview+' ngày</span></div>'
     +  '<div class="tp-round-name">'+escHtml(next.label)+'</div>'
@@ -6334,45 +6338,44 @@ function renderTeam(){
     +'</div>'
     +'<button type="button" class="tp-link" onclick="openGrades()"><span><b>Xếp loại thi đua theo quý</b><small>Nhập Tốt/Khá/TB/Kém cho cả đội trên một màn hình</small></span>'
     +'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></button>';
-  // Nút lọc danh sách: Sắp hết án | Đã chấp hành từ 1/2 mức án trở lên
-  const half=teamHalfList(ps,today);
-  const fb=(k,lbl,n)=>'<button type="button" role="tab" class="tp-filter-btn'+(tpFilter===k?' on':'')+'" aria-selected="'+(tpFilter===k)+'" data-f="'+k+'" onclick="tpSetFilter(\''+k+'\')">'
-    +'<span>'+lbl+'</span><b class="tp-filter-n">'+n+'</b></button>';
-  html+='<div class="tp-filter" role="tablist" aria-label="Lọc danh sách phạm nhân" id="tpSoon">'
-    +fb('soon','Sắp hết án',soon.length)+fb('half','Đã chấp hành ≥ 1/2 mức án',half.length)+'</div>'
-    +'<div class="tp-list" id="tpList">';
-  if(tpFilter==='half'){
-    html+='<div class="tp-list-head"><span class="tp-list-note">Đã qua mốc 1/2 mức án tính đến ngày '+fmtDate(today)+'</span>'
-      +(half.length?'<button type="button" class="tp-print" onclick="printHalfList()">In danh sách</button>':'')+'</div>';
-    if(half.length){
-      html+=half.map(o=>{
-        const d=o.r?Math.round((o.r-today)/86400000):null;
-        // ≤ 60 ngày: đếm ngày tới ngày hết án như danh sách Sắp hết án; xa hơn: thời hạn còn lại rút gọn
-        const lbl=d===null?'':(d<0?'Đã hết án':(d===0?'Hết án hôm nay':(d<=60?'Còn '+d+' ngày':tpShortLeft(o.p.remaining,d))));
-        return '<button type="button" class="tp-item" onclick="openProfDetail('+o.i+')">'
-          +'<span class="tp-item-main"><span class="tp-item-name">'+escHtml(o.p.name)+'</span>'
-          +'<span class="tp-item-sub">Đạt 1/2 ngày '+escHtml(o.p.m50)+' · Hết án '+escHtml(o.p.release)+'</span></span>'
-          +(lbl?'<span class="tp-pill '+(d<=0?'red':'green')+'">'+lbl+'</span>':'')+'</button>';
-      }).join('');
-    }else html+='<div class="tp-none">Chưa có phạm nhân nào chấp hành được từ 1/2 mức án trở lên.</div>';
-  }else{
-    html+='<div class="tp-list-head"><span class="tp-list-note">Sắp hết án (60 ngày tới) và đã đến hạn</span></div>';
-    if(soon.length){
-      html+=soon.slice(0,8).map(o=>{
-        const lbl=o.d<0?'Đã qua '+(-o.d)+' ngày':(o.d===0?'Hết án hôm nay':'Còn '+o.d+' ngày');
-        return '<button type="button" class="tp-item" onclick="openProfDetail('+o.i+')">'
-          +'<span class="tp-item-main"><span class="tp-item-name">'+escHtml(o.p.name)+'</span>'
-          +'<span class="tp-item-sub">Hết án '+escHtml(o.p.release)+'</span></span>'
-          +'<span class="tp-pill'+(o.d<=30?' red':'')+'">'+lbl+'</span></button>';
-      }).join('');
-    }else html+='<div class="tp-none">Không có phạm nhân nào hết án trong 60 ngày tới.</div>';
-  }
-  html+='</div>';
+  html+='<div class="pd-sub tp-h" id="tpSoon">Sắp hết án (60 ngày tới) và đã đến hạn</div>';
+  if(soon.length){
+    html+=soon.slice(0,8).map(o=>{
+      const lbl=o.d<0?'Đã qua '+(-o.d)+' ngày':(o.d===0?'Hết án hôm nay':'Còn '+o.d+' ngày');
+      return '<button type="button" class="tp-item" onclick="openProfDetail('+o.i+')">'
+        +'<span class="tp-item-main"><span class="tp-item-name">'+escHtml(o.p.name)+'</span>'
+        +'<span class="tp-item-sub">Hết án '+escHtml(o.p.release)+'</span></span>'
+        +'<span class="tp-pill'+(o.d<=30?' red':'')+'">'+lbl+'</span></button>';
+    }).join('');
+  }else html+='<div class="tp-none">Không có phạm nhân nào hết án trong 60 ngày tới.</div>';
   box.innerHTML=html;
 }
-// ----- Lọc "Đã chấp hành từ 1/2 mức án trở lên": mốc 1/2 (đã tính tạm giam, thời gian trốn/tạm đình chỉ)
-// lấy từ hồ sơ vừa được tính lại theo ngày hôm nay (refreshProfiles); mốc 1/2 <= hôm nay là đạt.
-let tpFilter='soon';
+// ----- Ô "Danh sách đã chấp hành 1/2" (rộng hết hàng, dưới 4 ô số liệu): bấm để mở/thu gọn danh sách ngay bên dưới.
+// Mốc 1/2 (đã tính tạm giam, thời gian trốn/tạm đình chỉ) lấy từ hồ sơ vừa được tính lại theo ngày hôm nay
+// (refreshProfiles); mốc 1/2 <= hôm nay là đạt.
+let tpHalfOpen=false;
+function halfTile(n){
+  return '<button type="button" class="tp-stat blue wide" id="tpHalfTile"'+(n?' onclick="tpToggleHalf()" aria-controls="tpHalf" aria-expanded="'+(tpHalfOpen?'true':'false')+'"':' disabled')+'>'
+    +'<span class="tp-stat-main"><span class="tp-stat-l">Danh sách đã chấp hành 1/2</span>'
+    +'<span class="tp-stat-v">'+n+'<small>'+(n?'phạm nhân đã qua mốc 1/2 mức án':'chưa có phạm nhân nào')+'</small></span></span>'
+    +(n?'<svg class="tp-stat-chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg>':'')
+    +'</button>';
+}
+function halfPanel(half,today){
+  return '<div class="tp-half" id="tpHalf" role="region" aria-label="Danh sách đã chấp hành 1/2">'
+    +'<div class="tp-list-head"><span class="tp-list-note">Tính đến ngày '+fmtDate(today)+', xếp theo ngày đạt mốc 1/2</span>'
+    +'<button type="button" class="tp-print" onclick="printHalfList()">In danh sách</button></div>'
+    +half.map(o=>{
+      const d=o.r?Math.round((o.r-today)/86400000):null;
+      // ≤ 60 ngày: đếm ngày tới ngày hết án như danh sách Sắp hết án; xa hơn: thời hạn còn lại rút gọn
+      const lbl=d===null?'':(d<0?'Đã hết án':(d===0?'Hết án hôm nay':(d<=60?'Còn '+d+' ngày':tpShortLeft(o.p.remaining,d))));
+      return '<button type="button" class="tp-item" onclick="openProfDetail('+o.i+')">'
+        +'<span class="tp-item-main"><span class="tp-item-name">'+escHtml(o.p.name)+'</span>'
+        +'<span class="tp-item-sub">Đạt 1/2 ngày '+escHtml(o.p.m50)+'</span><span class="tp-item-sub">Hết án '+escHtml(o.p.release)+'</span></span>'
+        +(lbl?'<span class="tp-pill '+(d<=0?'red':'green')+'">'+lbl+'</span>':'')+'</button>';
+    }).join('')
+    +'</div>';
+}
 function teamHalfList(ps,today){
   return ps.map((p,i)=>({p,i,m:parseVnDate(p.m50),r:parseVnDate(p.release)}))
     .filter(o=>o.m&&o.m<=today)
@@ -6383,17 +6386,15 @@ function tpShortLeft(txt,d){
   const parts=(String(txt||'').match(/\d+\s*(năm|tháng|ngày)/g)||[]).filter(x=>!/^0\s/.test(x)).slice(0,2);
   return 'Còn '+(parts.length?parts.join(' '):d+' ngày');
 }
-function tpSetFilter(f){
-  if(f!=='soon'&&f!=='half')return;
-  if(f===tpFilter)return;
-  tpFilter=f;renderTeam();
-  const l=document.getElementById('tpList');
-  if(l){l.classList.remove('tp-swap');void l.offsetWidth;l.classList.add('tp-swap');}
-}
-function tpShow(f){
-  tpSetFilter(f);
-  const el=document.getElementById('tpSoon');
-  if(el)el.scrollIntoView({behavior:'smooth',block:'start'});
+function tpToggleHalf(){
+  tpHalfOpen=!tpHalfOpen;renderTeam();
+  const el=document.getElementById('tpHalf');
+  if(el){
+    el.classList.add('tp-swap');
+    // đưa danh sách vào tầm nhìn nếu phần mở ra bị khuất dưới đáy
+    const r=el.getBoundingClientRect(), sc=document.getElementById('teamScroll');
+    if(sc){const sr=sc.getBoundingClientRect();if(r.top>sr.bottom-120)sc.scrollTo({top:sc.scrollTop+(r.top-sr.top)-80,behavior:'smooth'});}
+  }
 }
 function printHalfList(){
   const today=profileToday();
