@@ -20,7 +20,7 @@ const SUITES=[
   ['Định dạng gọn, Khoản 7 cùng đợt năm sau','e2e/dinh-dang-gon-khoan-7.js'],
   ['Bảo mật nội dung (CSP), phông chữ nhúng sẵn','e2e/bao-mat-noi-dung.js'],
   ['Sửa ngày xét của đợt (giữ 1 giây)','e2e/sua-ngay-xet.js'],
-  ['Danh sách đã chấp hành 1/2, in trên mọi trình duyệt, hiệu ứng thanh dưới','e2e/loc-1-2-in-dieu-huong.js']
+  ['Danh sách đã chấp hành 1/2, ngày xét, in trên mọi trình duyệt, chuyển trang xếp chồng','e2e/loc-1-2-in-dieu-huong.js']
 ];
 if(!quick)SUITES.push(['400 kịch bản + hàm tính so với mẫu chuẩn','regression/so-sanh.js']);
 const logDir=path.join(__dirname,'..','test-output');fs.mkdirSync(logDir,{recursive:true});
