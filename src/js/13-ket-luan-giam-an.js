@@ -95,10 +95,10 @@ function evaluateRemission(e,x){
   // (chỉ tính các quý đã kết thúc trước ngày xét)
   const reviewWithQuarters=(need,minDate)=>{
     if(!arrival||!need)return null;
-    let y=milestone.getFullYear(), found=null;
-    for(let k=0;k<40&&!found;k++){
+    let y=milestone.getFullYear()-1, found=null;     // từ năm trước: đợt Tết có thể đổi ngày xét sang tháng 1-2
+    for(let k=0;k<41&&!found;k++){
       for(const r of REVIEW_DATES){
-        const rd=new Date(y,r.reviewMonth-1,r.reviewDay);
+        const rd=reviewDate(y,r);
         if(rd<milestone)continue;
         if(rd<e.today)continue;                   // bỏ qua các đợt ĐÃ DIỄN RA
         if(minDate&&rd<minDate)continue;          // đủ khoảng cách với lần giảm trước
@@ -130,10 +130,10 @@ function evaluateRemission(e,x){
         +'Chưa đạt mốc thời gian '+fracTxt+' mức án (dự kiến đạt ngày <b>'+fmtDate(milestone)+'</b>).');
     }
     if(k8Have>=k8Need&&qAdj>=k8Need){
-      let rv=null,yy=k8Date.getFullYear();
-      for(let n=0;n<40&&!rv;n++){
+      let rv=null,yy=k8Date.getFullYear()-1;            // từ năm trước: đợt Tết có thể đổi ngày xét sang tháng 1-2
+      for(let n=0;n<41&&!rv;n++){
         for(const r of REVIEW_DATES){
-          const rd=new Date(yy,r.reviewMonth-1,r.reviewDay);
+          const rd=reviewDate(yy,r);
           if(rd<milestone)continue;
           if(rd<e.today)continue;
           if(k8List.filter(q=>q.end<=rd).length>=k8Need){rv={name:r.name,date:rd};break;}
@@ -209,10 +209,10 @@ function evaluateRemission(e,x){
       const st=gradeStats(qList.filter(q=>q.end>lastRed),gradeFn);
       qSinceTotal=st.total; qSinceAdj=st.adj;
       if(e.today<k7MinNext){
-        let rvN=null,yN=k7MinNext.getFullYear();
-        for(let n=0;n<6&&!rvN;n++){
+        let rvN=null,yN=k7MinNext.getFullYear()-1;
+        for(let n=0;n<7&&!rvN;n++){
           for(const r of REVIEW_DATES){
-            const rd=new Date(yN,r.reviewMonth-1,r.reviewDay);
+            const rd=reviewDate(yN,r);
             if(rd>=k7MinNext){rvN={name:r.name,date:rd};break;}
           }
           yN++;

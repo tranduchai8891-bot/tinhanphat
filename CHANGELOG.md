@@ -1,5 +1,29 @@
 # Nhật ký thay đổi
 
+## v100 — 19/12/2026
+
+- Trang **"Đề nghị xét giảm"**: **giữ 2 giây** vào một đợt để mở popup **sửa ngày xét** của riêng đợt đó.
+  - Popup có ô **"Ngày xét"** (cùng kiểu ô ngày bắt: định dạng ngày/tháng/năm, nhập năm tắt, nút ✕, báo lỗi đỏ tại ô) và hai nút **Hủy**, **Lưu**.
+  - Bấm thường vào đợt vẫn chỉ chọn đợt như cũ. Trong lúc giữ có vệt chạy dưới nút; kéo tay ra thì hủy.
+  - Dưới các đợt có dòng hướng dẫn "Giữ 2 giây vào một đợt để sửa ngày xét."
+- Kiểm tra ngày xét mới:
+  - phải là ngày có thật;
+  - phải nằm trong các tháng của đợt đó: 30/4-1/5 từ tháng 3 đến tháng 5; 2/9 từ tháng 6 đến tháng 10; Tết từ tháng 11 đến hết tháng 2 năm sau;
+  - không được trước hôm nay.
+
+  Để trống rồi bấm Lưu thì dùng lại ngày mặc định (15/3, 15/7, 15/12).
+- Ngày xét đã đổi được dùng ở **mọi chỗ tính đợt xét**:
+  - danh sách đề nghị: xét từng hồ sơ tính đến ngày xét mới;
+  - Tổng quan;
+  - trang Tra cứu giảm án;
+  - Khoản 7 (cùng đợt năm sau);
+  - danh sách chọn kỳ giảm.
+
+  Đổi ngày xét thì danh sách chọn sẵn của đợt đó được lập lại theo kết quả mới. Ngày đã đổi lưu trên máy, không phải dữ liệu phạm nhân.
+- Tự kiểm tra `#kiemthu` luôn chạy với ngày xét mặc định, nên vẫn ĐẠT dù máy đã đổi ngày xét.
+- **Chưa đổi đợt nào thì mọi kết quả giữ nguyên.** 400 kịch bản và 12 dấu vân tay đều khớp bản v99.
+- Thêm nhóm kiểm thử "Sửa ngày xét của đợt (giữ 2 giây)" (39 mục).
+
 ## v99 — 18/12/2026
 
 - Thẻ **"Tổng được giảm"** trong popup "Kết quả tính toán" chỉ còn tính **tổng các kỳ giảm án**, không cộng thời gian tạm giam. Thời gian tạm giam xem ở thẻ riêng **"Trừ tạm giam"**. Ví dụ: tạm giam 2 tháng 15 ngày, giảm án 1 năm. Trước đây thẻ ghi "1 năm 2 tháng 15 ngày", nay ghi "1 năm". Không có kỳ giảm án thì ghi "0 ngày".

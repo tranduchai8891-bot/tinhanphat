@@ -50,7 +50,7 @@ function buildK7Reviews(){
   let html='',count=0,prevLabel='';
   for(let n=0;n<200;n++){
     const r=REVIEW_DATES[idx];
-    const d=new Date(y,r.reviewMonth-1,r.reviewDay);
+    const d=reviewDate(y,r);
     if(d>limit)break;
     const val=String(d.getTime());
     const label=r.name+' (ngày xét '+fmtDate(d)+')';
@@ -121,10 +121,10 @@ function detectReductionSeries(e,x,nPeriods){
   const streakUpTo=(rd,from)=>gradeStats(qs.filter(q=>q.end<=rd&&(!from||q.end>from)),gradeFn).adj;
   // Đợt xét đầu tiên (>= notBefore, đã diễn ra) thỏa số quý yêu cầu
   const findNext=(notBefore,need,from)=>{
-    let y=notBefore.getFullYear();
-    for(let k=0;k<40;k++){
+    let y=notBefore.getFullYear()-1;        // từ năm trước: đợt Tết có thể đổi ngày xét sang tháng 1-2
+    for(let k=0;k<41;k++){
       for(const r of REVIEW_DATES){
-        const rd=new Date(y,r.reviewMonth-1,r.reviewDay);
+        const rd=reviewDate(y,r);
         if(rd<notBefore)continue;
         if(rd>e.today)return null;          // chưa tới -> chưa được giảm
         if(streakUpTo(rd,from)>=need)return {name:r.name,date:rd};
