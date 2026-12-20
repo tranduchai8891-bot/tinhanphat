@@ -1,5 +1,5 @@
-<!-- Popup "Chia sẻ ứng dụng": hiện sau màn hình intro. 3 trang trượt ngang; nội dung từng trang được chép
-     từ phần Hướng dẫn (các mục có data-share) khi mở lần đầu, để chỉ có một bản nội dung và ảnh. -->
+<!-- Popup "Chia sẻ ứng dụng": hiện sau màn hình intro. 3 trang trượt ngang: Giới thiệu | 1. Cài đặt trên iPhone |
+     2. Cài đặt trên Android (nội dung này chỉ có ở đây, phần Hướng dẫn sử dụng không lặp lại). -->
 <div class="modal-overlay" id="appShareOverlay" onclick="if(event.target===this)closeAppShare()">
   <div class="as-box" role="dialog" aria-modal="true" aria-labelledby="appShareTitle" tabindex="-1">
     <div class="as-head">
@@ -15,9 +15,47 @@
       </div>
     </div>
     <div class="as-track" id="appShareTrack">
-      <section class="as-page" id="appSharePage0" role="tabpanel" aria-labelledby="appShareTab0" data-src="intro"></section>
-      <section class="as-page" id="appSharePage1" role="tabpanel" aria-labelledby="appShareTab1" data-src="ios"></section>
-      <section class="as-page" id="appSharePage2" role="tabpanel" aria-labelledby="appShareTab2" data-src="android"></section>
+      <section class="as-page" id="appSharePage0" role="tabpanel" aria-labelledby="appShareTab0" data-src="intro">
+        <div class="annex-section as-sec">
+        <div class="annex-title">Giới thiệu</div>
+        <p class="annex-desc">Phần mềm chạy trực tiếp trên trình duyệt, <b>không cần tải từ CH Play hay App Store</b>. Sau khi cài vào màn hình chính, phần mềm mở toàn màn hình như một ứng dụng thật và <b>dùng được cả khi không có mạng</b>. Khi phần mềm được cập nhật, máy tự nhận bản mới ở lần mở kế tiếp có mạng — không phải cài lại.</p>
+        <div class="guide-qr">
+        <img src="{{asset:ma-qr-ung-dung.png}}" alt="Mã QR truy cập phần mềm" class="guide-qr-img">
+        <div class="guide-qr-cap">Quét mã QR để truy cập phần mềm</div>
+        </div>
+        <div class="annex-row"><span class="annex-lbl">Địa chỉ truy cập</span><span class="annex-val" style="font-size:11px">tranduchai8891-bot.github.io/tinhanphat</span></div>
+        </div>
+      </section>
+      <section class="as-page" id="appSharePage1" role="tabpanel" aria-labelledby="appShareTab1" data-src="ios">
+        <div class="annex-section as-sec">
+        <div class="annex-title">1. Cài đặt trên iPhone (iOS) <span class="annex-tag req">Dùng Safari</span></div>
+        <p class="annex-desc">Trên iPhone bắt buộc dùng trình duyệt <b>Safari</b> để cài đặt đầy đủ.</p>
+        <div class="guide-step"><span class="guide-num">1</span><span>Mở <b>Safari</b>, nhập địa chỉ phần mềm rồi truy cập.</span></div>
+        <div class="guide-shot"><img src="{{asset:hd-ios-1.png}}" alt="Bước 1 — Mở phần mềm trong Safari" class="guide-shot-img" loading="lazy"><div class="guide-shot-cap">Bước 1 — Mở phần mềm trong Safari</div></div>
+        <div class="guide-step"><span class="guide-num">2</span><span>Nhấn biểu tượng <b>Chia sẻ</b> (hình vuông có mũi tên hướng lên) ở thanh dưới màn hình. Trên <b>iOS 26</b>: nhấn nút <b>⋯</b> (ba chấm) ở thanh dưới trước, rồi chọn <b>Chia sẻ</b>.</span></div>
+        <div class="guide-shot"><img src="{{asset:hd-ios-2.png}}" alt="Bước 2 — Nhấn nút Chia sẻ ở thanh dưới" class="guide-shot-img" loading="lazy"><div class="guide-shot-cap">Bước 2 — Nhấn nút Chia sẻ ở thanh dưới</div></div>
+        <div class="guide-step"><span class="guide-num">3</span><span>Cuộn xuống, chọn <b>“Thêm vào MH chính”</b> (Add to Home Screen).</span></div>
+        <div class="guide-shot"><img src="{{asset:hd-ios-3.png}}" alt="Bước 3 — Chọn “Thêm vào MH chính”" class="guide-shot-img" loading="lazy"><div class="guide-shot-cap">Bước 3 — Chọn “Thêm vào MH chính”</div></div>
+        <div class="guide-step"><span class="guide-num">4</span><span>Nhấn <b>“Thêm”</b> ở góc trên bên phải (trên iOS 26 để nguyên công tắc mở dạng ứng dụng web đang bật). Biểu tượng sẽ xuất hiện trên màn hình chính.</span></div>
+        <div class="guide-shot"><img src="{{asset:hd-ios-4.png}}" alt="Bước 4 — Nhấn “Thêm” để hoàn tất" class="guide-shot-img" loading="lazy"><div class="guide-shot-cap">Bước 4 — Nhấn “Thêm” để hoàn tất</div></div>
+        </div>
+      </section>
+      <section class="as-page" id="appSharePage2" role="tabpanel" aria-labelledby="appShareTab2" data-src="android">
+        <div class="annex-section as-sec">
+        <div class="annex-title">2. Cài đặt trên Android <span class="annex-tag req">Dùng Chrome</span></div>
+        <p class="annex-desc">Trên Android nên dùng trình duyệt <b>Chrome</b> để cài đặt đầy đủ. Phần mềm được cài trực tiếp từ trình duyệt, <b>không cần tải qua CH Play</b>.</p>
+        <div class="guide-step"><span class="guide-num">1</span><span>Mở <b>Chrome</b>, nhập địa chỉ phần mềm rồi truy cập.</span></div>
+        <div class="guide-shot"><img src="{{asset:hd-android-1.png}}" alt="Bước 1 — Mở phần mềm trong Chrome" class="guide-shot-img" loading="lazy"><div class="guide-shot-cap">Bước 1 — Mở phần mềm trong Chrome</div></div>
+        <div class="guide-step"><span class="guide-num">2</span><span>Nhấn biểu tượng <b>menu (ba chấm dọc ⋮)</b> ở góc trên bên phải.</span></div>
+        <div class="guide-shot"><img src="{{asset:hd-android-2.png}}" alt="Bước 2 — Nhấn menu ba chấm dọc" class="guide-shot-img" loading="lazy"><div class="guide-shot-cap">Bước 2 — Nhấn menu ba chấm dọc</div></div>
+        <div class="guide-step"><span class="guide-num">3</span><span>Chọn <b>“Cài đặt ứng dụng”</b> (một số máy ghi “Thêm vào Màn hình chính”). Chrome cũng thường tự hiện thanh gợi ý <b>“Cài đặt ứng dụng”</b> ở cuối màn hình — nhấn vào đó cũng được.</span></div>
+        <div class="guide-shot"><img src="{{asset:hd-android-3.png}}" alt="Bước 3 — Chọn “Thêm vào Màn hình chính”" class="guide-shot-img" loading="lazy"><div class="guide-shot-cap">Bước 3 — Chọn “Thêm vào Màn hình chính”</div></div>
+        <div class="guide-step"><span class="guide-num">4</span><span>Nhấn <b>“Cài đặt”</b> để xác nhận. Biểu tượng xuất hiện trên màn hình chính và trong danh sách ứng dụng, mở ra chạy toàn màn hình như một ứng dụng thật.</span></div>
+        <div class="guide-shot"><img src="{{asset:hd-android-4.png}}" alt="Bước 4 — Nhấn “Thêm” để xác nhận" class="guide-shot-img" loading="lazy"><div class="guide-shot-cap">Bước 4 — Nhấn “Thêm” để xác nhận</div></div>
+
+        <p class="annex-desc" style="margin-top:10px"><b>Nếu máy không hiện nút cài đặt hoặc bị đơ:</b> máy đó có thể còn lưu dữ liệu của bản cũ. Vào Chrome → nhấn biểu tượng <b>ổ khóa</b> cạnh thanh địa chỉ → <b>Cài đặt trang</b> → <b>Xóa dữ liệu</b>, sau đó tải lại trang rồi cài lại.</p>
+        </div>
+      </section>
     </div>
     <div class="as-foot">
       <div class="as-dots" aria-hidden="true"><i class="on"></i><i></i><i></i></div>

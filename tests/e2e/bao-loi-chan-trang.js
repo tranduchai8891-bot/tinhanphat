@@ -37,7 +37,28 @@ const file='file://'+path.resolve(process.argv[2]);
   await ev(()=>closeModal());
   // 4. Chân trang: nút "Chia sẻ dữ liệu" thay cho nút "Chữ lớn"
   const foot=await ev(()=>[...document.querySelectorAll('.footer .footer-guide-btn')].map(b=>b.textContent.trim()));
-  ok(foot.join(' | ')==='📖 Hướng dẫn sử dụng | 📲 Chia sẻ ứng dụng | Bảo mật | 🔄 Chia sẻ dữ liệu','Chân trang: '+foot.join(' | ')+' (không còn nút Chữ lớn)');
+  ok(foot.join(' | ')==='Hướng dẫn sử dụng | Chia sẻ ứng dụng | Bảo mật | Chia sẻ dữ liệu','Chân trang: '+foot.join(' | ')+' (không còn nút Chữ lớn)');
+  // Chân trang phương án F (chờ thanh điều hướng trượt về chỗ sau khi rời ô nhập)
+  await ev(()=>window.scrollTo(0,document.body.scrollHeight));await pg.waitForTimeout(200);
+  await pg.click('.footer-version');await pg.waitForTimeout(450);   // chạm ra ngoài ô nhập: hết chế độ đang gõ, thanh điều hướng hiện lại
+  const FT=await ev(()=>{window.scrollTo(0,document.body.scrollHeight);
+    const f=document.querySelector('.footer'),r=f.getBoundingClientRect(),nav=document.getElementById('bottomNav').getBoundingClientRect(),app=document.querySelector('.app').getBoundingClientRect(),
+      c=document.querySelector('.footer-copy').getBoundingClientRect();
+    return {heads:[...f.querySelectorAll('.ff-h')].map(x=>x.textContent).join('|'),ver:f.querySelector('.footer-version').textContent,
+      law:[...f.querySelectorAll('.ff-law-list li')].map(x=>x.textContent),lawLeft:[...f.querySelectorAll('.ff-law-list li')].every(x=>getComputedStyle(x).textAlign==='left'),
+      lawX:[...new Set([...f.querySelectorAll('.ff-law-list li')].map(x=>Math.round(x.getBoundingClientRect().left)))].length,
+      note:f.querySelector('.footer-note').textContent,noteC:getComputedStyle(f.querySelector('.footer-note')).textAlign,
+      hot:f.querySelector('.footer-hotline').getAttribute('href'),logo:(f.querySelector('.ff-logo').src||'').startsWith('data:image/png'),
+      full:Math.round(r.left)===Math.round(app.left)&&Math.round(r.right)===Math.round(app.right),toBottom:Math.abs(r.bottom-innerHeight)<=1&&Math.round(scrollY+innerHeight)===document.documentElement.scrollHeight,
+      gap:Math.round(nav.top-c.bottom),dark:getComputedStyle(f).backgroundImage.includes('gradient')};});
+  ok(FT.heads==='Tiện ích|Dữ liệu'&&FT.dark&&FT.full&&FT.logo,'Chân trang kiểu dải tối liền mạch: tràn hết bề ngang, có logo, 2 cột Tiện ích / Dữ liệu');
+  ok(FT.ver==='Phiên bản 2.8.6. Cập nhật 20/12/2026.','  Phiên bản: '+FT.ver);
+  ok(FT.law.join('|')==='Điều 134 Bộ luật Tố tụng hình sự 2015|Nghị quyết 03/2024/NQ-HĐTP|Điều 123 Luật Tư pháp người chưa thành niên|Nghị định 170/2026/NĐ-CP (hiệu lực 01/7/2026)',
+     '  Căn cứ áp dụng: Điều 134 BLTTHS 2015 đứng đầu, đủ 4 căn cứ');
+  ok(FT.lawLeft&&FT.lawX===1,'  Mỗi căn cứ một dòng, thẳng hàng theo lề trái');
+  ok(FT.note==='Chỉ mang tính tham khảo. Cần đối chiếu quyết định của cơ quan có thẩm quyền.'&&FT.noteC==='center','  Dòng lưu ý căn giữa');
+  ok(FT.hot==='tel:0818178999','  Hotline bấm là gọi');
+  ok(FT.toBottom&&FT.gap>=8&&FT.gap<=24,'  Dải tối chạy sát đáy trang, nội dung kết thúc ngay trên thanh điều hướng (cách '+FT.gap+'px, không thừa khoảng trống)');
   ok(!(await ev(()=>!!document.querySelector('#profilesOverlay [onclick="openShareOpt()"]'))),'Popup Hồ sơ đội phạm nhân không có nút Chia sẻ dữ liệu (đã ở chân trang)');
   await ev(()=>goNav('profiles'));
   ok(await ev(()=>getComputedStyle(document.getElementById('profileEmpty')).display!=='none'&&getComputedStyle(document.getElementById('profileBtns')).display==='none'&&!loadProfiles().length),
