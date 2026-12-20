@@ -1,7 +1,7 @@
 // ===== Popup "Chia sẻ ứng dụng" =====
 // Hiện ngay sau màn hình intro (gọi từ 11-man-hinh-khoi-dong.js), trừ khi người dùng chọn "Không hiện lại".
-// 3 trang trượt ngang: Giới thiệu | 1. Cài đặt trên iPhone | 2. Cài đặt trên Android.
-// Nội dung chép từ phần Hướng dẫn (các mục data-share) khi mở lần đầu: một nguồn nội dung, ảnh không bị nhân đôi.
+// 3 trang trượt ngang: Giới thiệu | 1. Cài đặt trên iPhone | 2. Cài đặt trên Android (nội dung nằm sẵn trong
+// 11b-chia-se-ung-dung.html; lần mở đầu chỉ thêm các nút: sao chép/gửi đường dẫn, Tiếp, Cài đặt ngay).
 const APP_SHARE_HIDE_KEY='prison_share_hide';
 const APP_SHARE_URL='https://tranduchai8891-bot.github.io/tinhanphat/';
 let appShareBuilt=false, appShareIdx=-1, appShareInstallEvt=null;
@@ -32,14 +32,6 @@ function buildAppShare(){
   appShareBuilt=true;
   const titles=['Giới thiệu','1. Cài đặt trên iPhone','2. Cài đặt trên Android'];
   document.querySelectorAll('#appShareTrack .as-page').forEach((pg,i)=>{
-    const src=document.querySelector('#guideOverlay [data-share="'+pg.dataset.src+'"]');
-    if(src){
-      const c=src.cloneNode(true);
-      c.removeAttribute('data-share');
-      c.querySelectorAll('[id]').forEach(x=>x.removeAttribute('id'));
-      c.classList.add('as-sec');
-      pg.appendChild(c);
-    }
     if(i===0){
       if(appShareStandalone())pg.insertAdjacentHTML('afterbegin','<div class="as-note ok">✓ Bạn đang dùng ứng dụng đã cài trên màn hình chính.</div>');
       pg.insertAdjacentHTML('beforeend','<div class="as-actions">'
@@ -138,3 +130,9 @@ document.addEventListener('keydown',e=>{
   if(e.key==='ArrowRight'){e.preventDefault();appShareGo(appShareIdx+1);}
   else if(e.key==='ArrowLeft'){e.preventDefault();appShareGo(appShareIdx-1);}
 });
+
+// Logo ở chân trang dùng lại ảnh logo đầu trang (không nhúng ảnh thêm lần nữa)
+(function(){
+  const f=document.querySelector('.ff-logo'), h=document.querySelector('.logo-img');
+  if(f&&h&&h.src)f.src=h.src;
+})();

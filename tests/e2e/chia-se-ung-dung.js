@@ -38,16 +38,17 @@ const file='file://'+path.resolve(process.argv[2]);
   ok(H.pages[0]==='Giới thiệu'&&H.pages[1].startsWith('1. Cài đặt trên iPhone')&&H.pages[2].startsWith('2. Cài đặt trên Android'),'  3 trang: '+H.pages.map(x=>x.replace(/\s+/g,' ')).join(' / '));
   ok(H.skip==='Bỏ qua'&&H.lastIsSkip&&H.inView,'  Nút “Bỏ qua” ở dưới cùng popup, nằm trong màn hình');
   ok(H.z==='1500'&&H.cover&&H.lock,'  Popup phủ cả thanh điều hướng, khóa cuộn trang phía sau');
-  // nội dung chép đúng từ phần Hướng dẫn: ảnh QR, 4 bước + 4 ảnh mỗi hệ điều hành
-  const C=await ev(()=>{const pg=[...document.querySelectorAll('#appShareTrack .as-page')],g=s=>document.querySelector('#guideOverlay [data-share="'+s+'"]');
-    return {qr:!!pg[0].querySelector('.guide-qr-img')&&pg[0].querySelector('.guide-qr-img').src===g('intro').querySelector('.guide-qr-img').src,
+  // nội dung nằm sẵn trong popup (phần Hướng dẫn sử dụng không còn lặp lại): ảnh QR, 4 bước + 4 ảnh mỗi hệ điều hành
+  const C=await ev(()=>{const pg=[...document.querySelectorAll('#appShareTrack .as-page')],gd=document.getElementById('guideOverlay');
+    return {qr:!!pg[0].querySelector('.guide-qr-img')&&pg[0].querySelector('.guide-qr-img').src.startsWith('data:image/png;base64,'),
       addr:pg[0].textContent.includes('tranduchai8891-bot.github.io/tinhanphat'),
       ios:[pg[1].querySelectorAll('.guide-step').length,pg[1].querySelectorAll('.guide-shot-img').length],and:[pg[2].querySelectorAll('.guide-step').length,pg[2].querySelectorAll('.guide-shot-img').length],
-      same:pg[1].querySelector('.as-sec').innerHTML===g('ios').innerHTML&&pg[2].querySelector('.as-sec').innerHTML===g('android').innerHTML,
+      same:!gd.querySelector('[data-share],.guide-qr-img,.guide-shot-img')&&!/Cài đặt trên (iPhone|Android)|Giới thiệu/.test([...gd.querySelectorAll('.annex-title')].map(x=>x.textContent).join('|')),
       ios26:pg[1].textContent.includes('iOS 26'),ids:pg.some(p=>p.querySelector('.as-sec [id]')),
       next:[...document.querySelectorAll('#appShareTrack .as-next')].map(x=>x.textContent)};});
-  ok(C.qr&&C.addr,'Trang Giới thiệu: mã QR và địa chỉ truy cập như phần Hướng dẫn');
-  ok(C.ios.join()==='4,4'&&C.and.join()==='4,4'&&C.same&&!C.ids,'  Trang iPhone, Android: đủ 4 bước + 4 ảnh, giống hệt phần Hướng dẫn (một nguồn nội dung)');
+  ok(C.qr&&C.addr,'Trang Giới thiệu: mã QR và địa chỉ truy cập');
+  ok(C.ios.join()==='4,4'&&C.and.join()==='4,4'&&!C.ids,'  Trang iPhone, Android: đủ 4 bước + 4 ảnh');
+  ok(C.same,'  Phần Hướng dẫn sử dụng không còn lặp lại mục Giới thiệu, Cài đặt trên iPhone, Cài đặt trên Android');
   ok(C.ios26,'  Hướng dẫn iPhone có thao tác cho iOS 26 (nút ⋯ → Chia sẻ)');
   ok(C.next.join('|')==='Tiếp: Cài đặt trên iPhone|Tiếp: Cài đặt trên Android'.replace('Tiếp: C','Tiếp: 1. C').replace('|Tiếp: C','|Tiếp: 2. C'),'  Cuối trang có nút “Tiếp: …” sang trang sau — '+C.next.join(' / '));
 
@@ -111,7 +112,7 @@ const file='file://'+path.resolve(process.argv[2]);
   ok(!(await open()),'  Mở lại ứng dụng: không hiện popup nữa');
   // mở lại từ chân trang
   const FB=await ev(()=>[...document.querySelectorAll('.footer .footer-guide-btn')].map(b=>b.textContent.trim()));
-  ok(FB[1]==='📲 Chia sẻ ứng dụng','Chân trang có nút “📲 Chia sẻ ứng dụng” ngay sau Hướng dẫn sử dụng');
+  ok(FB[1]==='Chia sẻ ứng dụng','Chân trang có nút “Chia sẻ ứng dụng” ngay sau Hướng dẫn sử dụng');
   await ev(()=>document.getElementById('appShareFooterBtn').click());await pg.waitForTimeout(400);
   ok(await open()&&await ev(()=>document.getElementById('appShareHide').checked)&&(await st()).i===0,'  Bấm nút: mở popup ở trang đầu, ô “Không hiện lại” đang được chọn');
   await pg.click('.as-hide');
@@ -121,6 +122,13 @@ const file='file://'+path.resolve(process.argv[2]);
   await ev(()=>openAppShare());await pg.waitForTimeout(300);
   await pg.mouse.click(195,8);await pg.waitForTimeout(150);
   ok(!(await open()),'Bấm ra ngoài popup: đóng');
+  // Hướng dẫn sử dụng có lối sang popup (cách cài đặt)
+  await ev(()=>{closeAppShare();openGuide();});await pg.waitForTimeout(300);
+  const GL=await ev(()=>{const l=document.querySelector('#guideOverlay .guide-share-link');return {t:l?l.textContent.trim():'',head:document.querySelector('#guideOverlay .result-header').textContent.trim()};});
+  ok(GL.head==='📖 Hướng dẫn sử dụng'&&GL.t.startsWith('Cách cài đặt ứng dụng trên iPhone, Android: xem Chia sẻ ứng dụng'),'Hướng dẫn sử dụng: có dòng chỉ sang “Chia sẻ ứng dụng” để xem cách cài đặt');
+  await ev(()=>document.querySelector('#guideOverlay .guide-share-link').click());await pg.waitForTimeout(400);
+  ok(await open()&&!(await ev(()=>getComputedStyle(document.getElementById('guideOverlay')).display!=='none')),'  Bấm vào: đóng Hướng dẫn, mở popup Chia sẻ ứng dụng');
+  await ev(()=>closeAppShare());
   // trang tự kiểm tra (#kiemthu): không hiện popup
   await pg.goto(file+'#kiemthu');await pg.waitForTimeout(2600);
   ok(!(await open()),'Trang tự kiểm tra (#kiemthu): không hiện popup');

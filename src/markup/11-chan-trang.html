@@ -1,16 +1,31 @@
-  <div class="footer">
-    <div class="footer-note">* Chỉ mang tính tham khảo. Cần đối chiếu quyết định của cơ quan có thẩm quyền.</div>
-    <button class="footer-guide-btn" onclick="openGuide()">📖 Hướng dẫn sử dụng</button>
-    <button class="footer-guide-btn" id="appShareFooterBtn" onclick="openAppShare()">📲 Chia sẻ ứng dụng</button>
-    <button class="footer-guide-btn" onclick="openSecurity()">Bảo mật</button>
-    <button class="footer-guide-btn" id="shareFooterBtn" onclick="openShareOpt()">🔄 Chia sẻ dữ liệu</button>
-    <a href="tel:0818178999" class="footer-hotline">
-      <span class="footer-hotline-icon">📞</span>
-      <span class="footer-hotline-text">Hotline hỗ trợ<b>0818.178.999</b></span>
-    </a>
-    <div class="footer-divider"></div>
-    <div class="footer-version">Phiên bản 2.6.9 · Cập nhật 22/8/2026<br>Căn cứ áp dụng: Nghị quyết 03/2024/NQ-HĐTP · Điều 123 Luật Tư pháp người chưa thành niên · Nghị định 170/2026/NĐ-CP (hiệu lực 01/7/2026)</div>
-    <div class="footer-copy">© 2026 Tran Duc Hai. All Rights Reserved.</div>
-  </div>
-
+  <footer class="footer" aria-label="Thông tin ứng dụng">
+    <div class="ff-id">
+      <img class="ff-logo" alt="" width="36" height="36">
+      <div><b class="ff-name">Tính thời hạn chấp hành án phạt tù</b><span class="footer-version">Phiên bản 2.8.6. Cập nhật 20/12/2026.</span></div>
+    </div>
+    <div class="ff-cols">
+      <div class="ff-col">
+        <div class="ff-h">Tiện ích</div>
+        <button type="button" class="footer-guide-btn ff-l" onclick="openGuide()"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4.5h6a4 4 0 0 1 4 4V21a3 3 0 0 0-3-3H2z"/><path d="M22 4.5h-6a4 4 0 0 0-4 4V21a3 3 0 0 1 3-3h7z"/></svg><span>Hướng dẫn sử dụng</span></button>
+        <button type="button" class="footer-guide-btn ff-l" id="appShareFooterBtn" onclick="openAppShare()"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg><span>Chia sẻ ứng dụng</span></button>
+      </div>
+      <div class="ff-col">
+        <div class="ff-h">Dữ liệu</div>
+        <button type="button" class="footer-guide-btn ff-l" onclick="openSecurity()"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5l8 3v6.2c0 5-3.4 8.4-8 9.8-4.6-1.4-8-4.8-8-9.8V5.5z"/><rect x="9" y="11" width="6" height="4.8" rx="1"/><path d="M10.2 11V9.6a1.8 1.8 0 0 1 3.6 0V11"/></svg><span>Bảo mật</span></button>
+        <button type="button" class="footer-guide-btn ff-l" id="shareFooterBtn" onclick="openShareOpt()"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8.5h14l-3.5-3.5"/><path d="M20 15.5H6l3.5 3.5"/></svg><span>Chia sẻ dữ liệu</span></button>
+      </div>
+    </div>
+    <a href="tel:0818178999" class="footer-hotline"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3.5h3.2l1.8 4.6-2.3 1.5a11.5 11.5 0 0 0 6.7 6.7l1.5-2.3 4.6 1.8V19a2 2 0 0 1-2 2A16.5 16.5 0 0 1 3 5.5a2 2 0 0 1 2-2z"/></svg><span class="ff-hot-t"><small>Hotline hỗ trợ</small><b>0818.178.999</b></span><span class="ff-call"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3.5h3.2l1.8 4.6-2.3 1.5a11.5 11.5 0 0 0 6.7 6.7l1.5-2.3 4.6 1.8V19a2 2 0 0 1-2 2A16.5 16.5 0 0 1 3 5.5a2 2 0 0 1 2-2z"/></svg>Gọi</span></a>
+    <div class="ff-law">
+      <div class="ff-law-h">Căn cứ áp dụng</div>
+      <ul class="ff-law-list">
+        <li>Điều 134 Bộ luật Tố tụng hình sự 2015</li>
+        <li>Nghị quyết 03/2024/NQ-HĐTP</li>
+        <li>Điều 123 Luật Tư pháp người chưa thành niên</li>
+        <li>Nghị định 170/2026/NĐ-CP (hiệu lực 01/7/2026)</li>
+      </ul>
+    </div>
+    <div class="footer-note">Chỉ mang tính tham khảo. Cần đối chiếu quyết định của cơ quan có thẩm quyền.</div>
+    <div class="footer-copy"><span>© 2026 Tran Duc Hai</span><span>All Rights Reserved</span></div>
+  </footer>
 </div>

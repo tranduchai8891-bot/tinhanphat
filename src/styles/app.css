@@ -866,19 +866,44 @@ body.typing .bottom-nav{transform:translateY(120%)}
 #profileList::-webkit-scrollbar{width:5px}
 #profileList::-webkit-scrollbar-thumb{background:#d6c39a;border-radius:3px}
 #profileList::-webkit-scrollbar-track{background:transparent}
-.footer{text-align:center;margin:14px 12px 0;padding:13px 14px;background:linear-gradient(155deg,#8a1c1c 0%,#5c0d0d 100%);border-radius:13px;position:relative;overflow:hidden;box-shadow:0 4px 12px rgba(124,29,29,0.2)}
-.footer::before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(45deg,rgba(255,255,255,0.022) 0px,rgba(255,255,255,0.022) 1px,transparent 1px,transparent 9px);pointer-events:none}
-.footer-note{font-size:9px;color:rgba(255,255,255,0.62);line-height:1.5;position:relative;z-index:1;max-width:290px;margin:0 auto 8px}
-.footer-hotline{display:inline-flex;align-items:center;gap:7px;background:rgba(255,255,255,0.1);border:1.5px solid rgba(232,200,122,0.4);border-radius:9px;padding:6px 12px;text-decoration:none;position:relative;z-index:1;transition:background .15s}
-.footer-hotline:active{background:rgba(255,255,255,0.18)}
-.footer-guide-btn{display:flex;width:fit-content;align-items:center;gap:6px;margin:0 auto 9px;background:rgba(255,255,255,0.1);border:1.5px solid rgba(232,200,122,0.4);border-radius:9px;padding:7px 14px;font-size:11.5px;font-weight:600;font-family:'Be Vietnam Pro',sans-serif;color:#fff;cursor:pointer;position:relative;z-index:1;transition:background .15s;letter-spacing:0.2px}
-.footer-guide-btn:active{background:rgba(255,255,255,0.18)}
-.footer-hotline-icon{font-size:12px}
-.footer-hotline-text{display:flex;flex-direction:column;align-items:flex-start;line-height:1.25;font-size:8px;color:rgba(255,255,255,0.7);letter-spacing:0.4px;text-transform:uppercase}
-.footer-hotline-text b{font-size:13px;font-weight:700;color:#fff;letter-spacing:0.4px;font-family:'Be Vietnam Pro',sans-serif}
-.footer-divider{width:38px;height:1.5px;background:linear-gradient(90deg,transparent,rgba(232,200,122,0.55),transparent);margin:9px auto 7px;position:relative;z-index:1}
-.footer-version{font-size:9.5px;color:rgba(255,255,255,0.65);letter-spacing:0.3px;position:relative;z-index:1;font-weight:500;line-height:1.6;margin-bottom:6px}
-.footer-copy{font-size:9px;color:rgba(255,255,255,0.5);letter-spacing:0.3px;position:relative;z-index:1;font-weight:500}
+.footer{position:relative;overflow:hidden;margin:18px 0 calc(-70px - 2 * env(safe-area-inset-bottom));
+  padding:18px 18px calc(64px + env(safe-area-inset-bottom));border-radius:26px 26px 0 0;color:#f3ead8;
+  background:radial-gradient(90% 55% at 88% 0%,rgba(216,173,85,.2),rgba(216,173,85,0) 60%),linear-gradient(180deg,#5c0d0d 0%,#3a0808 55%,#2a0606 100%)}
+/* Chân trang (phương án F): dải tối tràn hết bề ngang, bo cong phía trên, kéo xuống tận đáy trang (nằm dưới thanh
+   điều hướng, bù phần chừa của .app và body); nội dung kết thúc ngay trên thanh điều hướng. */
+.footer::before{content:'';position:absolute;left:50%;top:0;width:56px;height:3px;margin-left:-28px;border-radius:0 0 3px 3px;background:#d8ad55}
+.ff-id{display:flex;align-items:center;gap:11px}
+.ff-logo{width:36px;height:36px;object-fit:contain;flex:none}
+.ff-logo:not([src]){visibility:hidden}
+.ff-name{display:block;font-family:'Playfair Display',serif;font-size:15.5px;line-height:1.25;color:#fff;font-weight:700}
+.footer-version{display:block;font-size:10.5px;color:rgba(243,234,216,.62);margin-top:2px}
+.ff-cols{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+.ff-h{font-size:9.5px;font-weight:700;letter-spacing:1.8px;color:#d8ad55;text-transform:uppercase;margin-bottom:2px}
+.footer-guide-btn.ff-l{display:flex;align-items:center;gap:8px;width:100%;padding:8px 0;border:none;border-bottom:1px solid rgba(243,234,216,.09);border-radius:0;background:none;
+  text-align:left;font-family:'Be Vietnam Pro',sans-serif;font-size:12.5px;font-weight:500;color:#f3ead8;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.ff-l svg{color:#d8ad55;flex:none}
+.ff-l:active{background:rgba(255,255,255,.05)}
+.ff-l:focus-visible{outline:2px solid #d8ad55;outline-offset:2px;border-radius:6px}
+.footer-hotline{display:flex;align-items:center;gap:11px;margin-top:14px;padding:9px 9px 9px 13px;border-radius:15px;border:1px solid rgba(216,173,85,.45);
+  background:rgba(255,255,255,.04);text-decoration:none;color:#f3ead8;-webkit-tap-highlight-color:transparent}
+.footer-hotline>svg{color:#d8ad55;flex:none}
+.footer-hotline:active{background:rgba(255,255,255,.08)}
+.ff-hot-t{flex:1;display:flex;flex-direction:column;line-height:1.25}
+.ff-hot-t small{font-size:10px;color:rgba(243,234,216,.6)}
+.ff-hot-t b{font-size:16.5px;letter-spacing:.6px;color:#fff;font-weight:700}
+.ff-call{display:flex;align-items:center;gap:5px;font-size:12px;font-weight:700;color:#3a0808;background:linear-gradient(145deg,#f3dc9f,#d6ad55);border-radius:20px;padding:7px 14px}
+.ff-law{margin-top:14px;padding-top:11px;border-top:1px solid rgba(243,234,216,.1);text-align:left}
+.ff-law-h{font-size:10px;font-weight:700;color:rgba(243,234,216,.85);margin-bottom:3px}
+.ff-law-list{list-style:none;margin:0;padding:0}
+.ff-law-list li{position:relative;padding-left:12px;font-size:10px;line-height:1.6;color:rgba(243,234,216,.62);text-align:left}
+.ff-law-list li::before{content:'';position:absolute;left:2px;top:.66em;width:4px;height:4px;border-radius:50%;background:#d8ad55;opacity:.85}
+.footer-note{margin-top:9px;text-align:center;font-size:10px;line-height:1.55;color:rgba(243,234,216,.55)}
+.footer-copy{display:flex;justify-content:space-between;gap:8px;margin-top:7px;font-size:9.5px;color:rgba(243,234,216,.4);letter-spacing:.3px}
+/* Hướng dẫn sử dụng: lối sang popup Chia sẻ ứng dụng (cách cài đặt) */
+.guide-share-link{display:flex;align-items:center;gap:9px;width:100%;margin:0 0 12px;padding:10px 12px;border-radius:12px;border:1px solid #ecd9d5;background:#fdf6f5;
+  color:#5c0d0d;font-family:'Be Vietnam Pro',sans-serif;font-size:12.5px;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.guide-share-link span{flex:1;line-height:1.4}
+.guide-share-link svg{flex:none;color:#7f1d1d}
 /* ===== BỐ CỤC KHI XOAY NGANG ĐIỆN THOẠI (LANDSCAPE) ===== */
 @media (orientation: landscape) and (max-height: 600px){
   /* Khung vừa phải. KHÔNG đặt padding ở đây để header/footer giữ nguyên

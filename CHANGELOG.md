@@ -1,5 +1,19 @@
 # Nhật ký thay đổi
 
+## v106 — 20/12/2026
+
+- **Chân trang mới (phương án F): dải tối liền mạch**.
+  - Tràn hết bề ngang, bo cong phía trên, đỏ rượu chuyển gần đen, điểm nhấn vàng.
+  - Logo và tên ứng dụng, dòng "Phiên bản 2.8.6. Cập nhật 20/12/2026."
+  - Chức năng chia 2 cột "Tiện ích" (Hướng dẫn sử dụng, Chia sẻ ứng dụng) và "Dữ liệu" (Bảo mật, Chia sẻ dữ liệu), biểu tượng nét mảnh thay emoji.
+  - Hotline có nút "Gọi".
+- **Căn cứ áp dụng**: thêm "Điều 134 Bộ luật Tố tụng hình sự 2015" lên đầu. Mỗi căn cứ một dòng, thẳng hàng theo lề trái. Dòng "Chỉ mang tính tham khảo…" căn giữa.
+- **Thu gọn chiều cao chân trang**: dải tối chạy xuống dưới thanh điều hướng, nội dung kết thúc ngay trên thanh (cách 17px), không còn khoảng trống thừa.
+- **Hướng dẫn sử dụng** bỏ các mục "Giới thiệu", "1. Cài đặt trên iPhone", "2. Cài đặt trên Android" vì đã có trong popup Chia sẻ ứng dụng.
+  - Nội dung các mục này chuyển hẳn sang popup, ảnh không bị nhúng hai lần.
+  - Các mục còn lại đánh số lại 1–11. Đầu trang Hướng dẫn có dòng chỉ sang "Chia sẻ ứng dụng" để xem cách cài đặt.
+- Kết quả tính án không đổi.
+
 ## v105 — 20/12/2026
 
 - **Popup "Chia sẻ ứng dụng"**: hiện ngay khi màn hình intro kết thúc, trước khi vào màn hình chính.
