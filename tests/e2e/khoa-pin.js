@@ -6,6 +6,7 @@ const SP=require('os').tmpdir()+'/';
   const b=await chromium.launch();
   const ctx=await b.newContext({viewport:{width:400,height:860},timezoneId:'Asia/Ho_Chi_Minh',locale:'vi-VN',acceptDownloads:true});
   const pg=await ctx.newPage();
+  await pg.addInitScript(()=>{document.addEventListener('DOMContentLoaded',()=>{try{localStorage.setItem('prison_share_hide','1')}catch(e){}},{once:true});});   // không hiện popup Chia sẻ ứng dụng khi kiểm thử (ghi lúc DOMContentLoaded: ghi sớm hơn dễ đè dữ liệu trang trước vừa lưu khi tải lại)
   await pg.route(/^https?:\/\//,r=>r.abort());
   const errs=[];pg.on('pageerror',e=>errs.push(e.message));pg.on('dialog',d=>{errs.push('dialog '+d.message());d.dismiss();});
   const ok=(c,m)=>console.log((c?'PASS ':'FAIL ')+m);
@@ -141,6 +142,7 @@ const SP=require('os').tmpdir()+'/';
   ok(j.type==='profiles-enc'&&!raw.includes('Tr'+'ần')&&!raw.includes('Nguy'),'File xuất đã mã hóa, không đọc được họ tên');
   // 9. Nhập file trên máy khác
   const ctx2=await b.newContext({timezoneId:'Asia/Ho_Chi_Minh',locale:'vi-VN'});const pg2=await ctx2.newPage();await pg2.route(/^https?:\/\//,r=>r.abort());
+  await pg2.addInitScript(()=>{document.addEventListener('DOMContentLoaded',()=>{try{localStorage.setItem('prison_share_hide','1')}catch(e){}},{once:true});});   // không hiện popup Chia sẻ ứng dụng khi kiểm thử (ghi lúc DOMContentLoaded: ghi sớm hơn dễ đè dữ liệu trang trước vừa lưu khi tải lại)
   await pg2.goto(file);await pg2.waitForTimeout(1300);
   await pg2.setInputFiles('#profImportInput',out);await pg2.waitForTimeout(300);
   ok(await pg2.evaluate(()=>getComputedStyle(document.getElementById('pwOverlay')).display!=='none'),'Máy khác nhập file: hỏi mật khẩu');

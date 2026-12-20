@@ -4,6 +4,7 @@ const {chromium}=require('playwright');
 (async()=>{
   const b=await chromium.launch();
   const pg=await (await b.newContext({viewport:{width:400,height:860},timezoneId:'Asia/Ho_Chi_Minh',locale:'vi-VN'})).newPage();
+  await pg.addInitScript(()=>{document.addEventListener('DOMContentLoaded',()=>{try{localStorage.setItem('prison_share_hide','1')}catch(e){}},{once:true});});   // không hiện popup Chia sẻ ứng dụng khi kiểm thử (ghi lúc DOMContentLoaded: ghi sớm hơn dễ đè dữ liệu trang trước vừa lưu khi tải lại)
   await pg.route(/^https?:\/\//,r=>r.abort());
   const errs=[];pg.on('pageerror',e=>errs.push(e.message));
   await pg.goto('file://'+path.resolve(process.argv[2])+'#kiemthu');

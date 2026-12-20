@@ -9,6 +9,7 @@ const file='file://'+path.resolve(process.argv[2]);
   const open=async(now)=>{
     const ctx=await b.newContext({viewport:{width:390,height:844},timezoneId:'Asia/Ho_Chi_Minh',locale:'vi-VN'});
     const pg=await ctx.newPage();await pg.clock.setFixedTime(new Date(now));await pg.route(/^https?:\/\//,r=>r.abort());
+    await pg.addInitScript(()=>{document.addEventListener('DOMContentLoaded',()=>{try{localStorage.setItem('prison_share_hide','1')}catch(e){}},{once:true});});   // không hiện popup Chia sẻ ứng dụng khi kiểm thử (ghi lúc DOMContentLoaded: ghi sớm hơn dễ đè dữ liệu trang trước vừa lưu khi tải lại)
     pg.on('pageerror',e=>errs.push(e.message));pg.on('dialog',d=>{errs.push('dialog '+d.message());d.dismiss();});
     await pg.goto(file);await pg.waitForTimeout(1300);await pg.evaluate(()=>{window.showWarn=()=>{};});return pg;};
   const ok=(c,m)=>console.log((c?'PASS ':'FAIL ')+m);

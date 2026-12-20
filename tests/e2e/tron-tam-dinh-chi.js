@@ -7,6 +7,7 @@ const file='file://'+path.resolve(process.argv[2]);
   const b=await chromium.launch();
   const ctx=await b.newContext({viewport:{width:390,height:844},timezoneId:'Asia/Ho_Chi_Minh',locale:'vi-VN',acceptDownloads:true});
   const pg=await ctx.newPage();
+  await pg.addInitScript(()=>{document.addEventListener('DOMContentLoaded',()=>{try{localStorage.setItem('prison_share_hide','1')}catch(e){}},{once:true});});   // không hiện popup Chia sẻ ứng dụng khi kiểm thử (ghi lúc DOMContentLoaded: ghi sớm hơn dễ đè dữ liệu trang trước vừa lưu khi tải lại)
   await pg.clock.setFixedTime(new Date('2026-10-30T09:00:00+07:00'));
   await pg.route(/^https?:\/\//,r=>r.abort());
   const errs=[];pg.on('pageerror',e=>errs.push(e.message));pg.on('dialog',d=>{errs.push('dialog '+d.message());d.dismiss();});
@@ -160,6 +161,7 @@ const file='file://'+path.resolve(process.argv[2]);
   const [d3]=await Promise.all([pg.waitForEvent('download'),ev(()=>{document.getElementById('pwA').value='matkhau-2026';document.getElementById('pwB').value='matkhau-2026';return confirmPassword();})]);
   const j=SP+'esc-pack.json';await d3.saveAs(j);
   const ctx2=await b.newContext({timezoneId:'Asia/Ho_Chi_Minh',locale:'vi-VN'});const pg2=await ctx2.newPage();await pg2.clock.setFixedTime(new Date('2026-10-30T09:00:00+07:00'));
+  await pg2.addInitScript(()=>{document.addEventListener('DOMContentLoaded',()=>{try{localStorage.setItem('prison_share_hide','1')}catch(e){}},{once:true});});   // không hiện popup Chia sẻ ứng dụng khi kiểm thử (ghi lúc DOMContentLoaded: ghi sớm hơn dễ đè dữ liệu trang trước vừa lưu khi tải lại)
   await pg2.route(/^https?:\/\//,r=>r.abort());await pg2.goto(file);await pg2.waitForTimeout(1300);
   await pg2.setInputFiles('#profImportInput',j);await pg2.waitForTimeout(300);
   await pg2.evaluate(()=>{document.getElementById('pwA').value='matkhau-2026';return confirmPassword();});

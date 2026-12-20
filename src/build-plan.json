@@ -55,6 +55,10 @@
    "joinNewline": true
   },
   {
+   "file": "src/markup/11b-chia-se-ung-dung.html",
+   "joinNewline": true
+  },
+  {
    "file": "src/markup/12-tong-quan-xet-giam.html",
    "joinNewline": false
   },
@@ -157,6 +161,10 @@
   },
   {
    "file": "src/js/23-tu-kiem-tra.js",
+   "joinNewline": false
+  },
+  {
+   "file": "src/js/24-chia-se-ung-dung.js",
    "joinNewline": false
   },
   {

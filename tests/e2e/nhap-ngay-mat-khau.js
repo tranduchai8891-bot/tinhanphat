@@ -7,6 +7,7 @@ const file='file://'+path.resolve(process.argv[2]);
   const b=await chromium.launch();
   const ctx=await b.newContext({viewport:{width:360,height:780},timezoneId:'Asia/Ho_Chi_Minh',locale:'vi-VN',acceptDownloads:true});
   const pg=await ctx.newPage();
+  await pg.addInitScript(()=>{document.addEventListener('DOMContentLoaded',()=>{try{localStorage.setItem('prison_share_hide','1')}catch(e){}},{once:true});});   // không hiện popup Chia sẻ ứng dụng khi kiểm thử (ghi lúc DOMContentLoaded: ghi sớm hơn dễ đè dữ liệu trang trước vừa lưu khi tải lại)
   await pg.clock.setFixedTime(new Date('2026-10-30T09:00:00+07:00'));
   await pg.route(/^https?:\/\//,r=>r.abort());
   const errs=[];pg.on('pageerror',e=>errs.push(e.message));pg.on('dialog',d=>{errs.push('dialog '+d.message());d.dismiss();});
@@ -134,6 +135,7 @@ const file='file://'+path.resolve(process.argv[2]);
   const oldFile=SP+'file-cu-6-ky-tu.json';
   fs.writeFileSync(oldFile,await ev(async()=>JSON.stringify(await encryptPack('abc123',{app:'tinhanphat',type:'profiles',version:1,count:1,profiles:loadProfiles().slice(0,1)}))));
   const ctx2=await b.newContext({timezoneId:'Asia/Ho_Chi_Minh',locale:'vi-VN'});const pg2=await ctx2.newPage();
+  await pg2.addInitScript(()=>{document.addEventListener('DOMContentLoaded',()=>{try{localStorage.setItem('prison_share_hide','1')}catch(e){}},{once:true});});   // không hiện popup Chia sẻ ứng dụng khi kiểm thử (ghi lúc DOMContentLoaded: ghi sớm hơn dễ đè dữ liệu trang trước vừa lưu khi tải lại)
   await pg2.clock.setFixedTime(new Date('2026-10-30T09:00:00+07:00'));await pg2.route(/^https?:\/\//,r=>r.abort());
   pg2.on('pageerror',e=>errs.push('máy 2: '+e.message));
   await pg2.goto(file);await pg2.waitForTimeout(1300);

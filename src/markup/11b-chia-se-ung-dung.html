@@ -1,0 +1,28 @@
+<!-- Popup "Chia sẻ ứng dụng": hiện sau màn hình intro. 3 trang trượt ngang; nội dung từng trang được chép
+     từ phần Hướng dẫn (các mục có data-share) khi mở lần đầu, để chỉ có một bản nội dung và ảnh. -->
+<div class="modal-overlay" id="appShareOverlay" onclick="if(event.target===this)closeAppShare()">
+  <div class="as-box" role="dialog" aria-modal="true" aria-labelledby="appShareTitle" tabindex="-1">
+    <div class="as-head">
+      <div class="as-title" id="appShareTitle">
+        <span class="as-title-ic" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg></span>
+        Chia sẻ ứng dụng
+      </div>
+      <div class="as-tabs" role="tablist" aria-label="Các trang">
+        <button type="button" role="tab" class="as-tab on" id="appShareTab0" data-i="0" aria-selected="true" aria-controls="appSharePage0" onclick="appShareGo(0)">Giới thiệu</button>
+        <button type="button" role="tab" class="as-tab" id="appShareTab1" data-i="1" aria-selected="false" aria-controls="appSharePage1" onclick="appShareGo(1)">iPhone</button>
+        <button type="button" role="tab" class="as-tab" id="appShareTab2" data-i="2" aria-selected="false" aria-controls="appSharePage2" onclick="appShareGo(2)">Android</button>
+        <span class="as-tab-ind" id="appShareInd" aria-hidden="true"></span>
+      </div>
+    </div>
+    <div class="as-track" id="appShareTrack">
+      <section class="as-page" id="appSharePage0" role="tabpanel" aria-labelledby="appShareTab0" data-src="intro"></section>
+      <section class="as-page" id="appSharePage1" role="tabpanel" aria-labelledby="appShareTab1" data-src="ios"></section>
+      <section class="as-page" id="appSharePage2" role="tabpanel" aria-labelledby="appShareTab2" data-src="android"></section>
+    </div>
+    <div class="as-foot">
+      <div class="as-dots" aria-hidden="true"><i class="on"></i><i></i><i></i></div>
+      <label class="as-hide"><input type="checkbox" id="appShareHide" onchange="appShareSetHide(this.checked)"> Không hiện lại khi mở ứng dụng</label>
+      <button type="button" class="modal-btn close as-skip" id="appShareSkip" onclick="closeAppShare()">Bỏ qua</button>
+    </div>
+  </div>
+</div>

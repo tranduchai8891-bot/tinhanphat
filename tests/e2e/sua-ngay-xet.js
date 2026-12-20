@@ -10,6 +10,7 @@ const file='file://'+path.resolve(process.argv[2]);
   const open=async(time)=>{
     const ctx=await b.newContext({viewport:{width:390,height:844},timezoneId:'Asia/Ho_Chi_Minh',locale:'vi-VN'});
     const pg=await ctx.newPage();
+    await pg.addInitScript(()=>{document.addEventListener('DOMContentLoaded',()=>{try{localStorage.setItem('prison_share_hide','1')}catch(e){}},{once:true});});   // không hiện popup Chia sẻ ứng dụng khi kiểm thử (ghi lúc DOMContentLoaded: ghi sớm hơn dễ đè dữ liệu trang trước vừa lưu khi tải lại)
     await pg.clock.setFixedTime(new Date(time));
     await pg.route(/^https?:\/\//,r=>r.abort());
     pg.on('pageerror',e=>errs.push(e.message));pg.on('dialog',d=>{errs.push('dialog '+d.message());d.dismiss();});
