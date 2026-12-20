@@ -24,6 +24,8 @@
     if(done)return;done=true;
     splash.classList.add('hide');
     setTimeout(()=>{if(splash&&splash.parentNode)splash.parentNode.removeChild(splash);},600);
+    // Popup "Chia sẻ ứng dụng" hiện lên khi intro đang mờ dần (24-chia-se-ung-dung.js)
+    setTimeout(()=>{try{if(typeof maybeShowAppShare==='function')maybeShowAppShare();}catch(e){}},450);
   }
   function ready(){
     const wait=Math.max(0,MIN_SHOW-(Date.now()-t0));

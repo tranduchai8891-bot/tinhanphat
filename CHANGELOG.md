@@ -1,5 +1,17 @@
 # Nhật ký thay đổi
 
+## v105 — 20/12/2026
+
+- **Popup "Chia sẻ ứng dụng"**: hiện ngay khi màn hình intro kết thúc, trước khi vào màn hình chính.
+  - 3 trang **trượt ngang**: "Giới thiệu", "1. Cài đặt trên iPhone", "2. Cài đặt trên Android".
+  - Chuyển trang bằng cách vuốt, bấm tab, bấm nút "Tiếp: …" cuối trang hoặc phím ← →. Viên chỉ dưới tab và chấm trang chạy theo khi vuốt.
+  - Nội dung lấy đúng từ phần Hướng dẫn (mã QR, địa chỉ, 4 bước kèm ảnh cho mỗi loại máy), nên chỉ có một bản nội dung.
+  - Trang Giới thiệu có nút **Sao chép đường dẫn**, và **Gửi cho đồng nghiệp** trên máy có chức năng chia sẻ.
+  - Trang Android hiện nút **Cài đặt ngay** khi trình duyệt cho cài trực tiếp (Chrome, Edge).
+  - Dưới cùng có nút **Bỏ qua** và ô "Không hiện lại khi mở ứng dụng". Có thể mở lại popup bằng nút "📲 Chia sẻ ứng dụng" ở chân trang.
+- Hướng dẫn cài trên iPhone bổ sung thao tác cho **iOS 26**: bấm nút ⋯ rồi chọn Chia sẻ; để nguyên công tắc mở dạng ứng dụng web.
+- Kết quả tính án không đổi.
+
 ## v104 — 19/12/2026
 
 - Bỏ mép 2 thẻ phía sau nhô ra trên đầu các trang.

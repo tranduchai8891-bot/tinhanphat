@@ -6,6 +6,7 @@ const file='file://'+path.resolve(process.argv[2]);
   const b=await chromium.launch();
   const ctx=await b.newContext({viewport:{width:360,height:780},deviceScaleFactor:2,isMobile:true,hasTouch:true,timezoneId:'Asia/Ho_Chi_Minh',locale:'vi-VN'});
   const pg=await ctx.newPage();
+  await pg.addInitScript(()=>{document.addEventListener('DOMContentLoaded',()=>{try{localStorage.setItem('prison_share_hide','1')}catch(e){}},{once:true});});   // không hiện popup Chia sẻ ứng dụng khi kiểm thử (ghi lúc DOMContentLoaded: ghi sớm hơn dễ đè dữ liệu trang trước vừa lưu khi tải lại)
   await pg.clock.setFixedTime(new Date('2026-10-30T09:00:00+07:00'));
   await pg.route(/^https?:\/\//,r=>r.abort());
   const errs=[];pg.on('pageerror',e=>errs.push(e.message));pg.on('dialog',d=>{errs.push('dialog '+d.message());d.dismiss();});
@@ -36,7 +37,7 @@ const file='file://'+path.resolve(process.argv[2]);
   await ev(()=>closeModal());
   // 4. Chân trang: nút "Chia sẻ dữ liệu" thay cho nút "Chữ lớn"
   const foot=await ev(()=>[...document.querySelectorAll('.footer .footer-guide-btn')].map(b=>b.textContent.trim()));
-  ok(foot.join(' | ')==='📖 Hướng dẫn sử dụng | Bảo mật | 🔄 Chia sẻ dữ liệu','Chân trang: '+foot.join(' | ')+' (không còn nút Chữ lớn)');
+  ok(foot.join(' | ')==='📖 Hướng dẫn sử dụng | 📲 Chia sẻ ứng dụng | Bảo mật | 🔄 Chia sẻ dữ liệu','Chân trang: '+foot.join(' | ')+' (không còn nút Chữ lớn)');
   ok(!(await ev(()=>!!document.querySelector('#profilesOverlay [onclick="openShareOpt()"]'))),'Popup Hồ sơ đội phạm nhân không có nút Chia sẻ dữ liệu (đã ở chân trang)');
   await ev(()=>goNav('profiles'));
   ok(await ev(()=>getComputedStyle(document.getElementById('profileEmpty')).display!=='none'&&getComputedStyle(document.getElementById('profileBtns')).display==='none'&&!loadProfiles().length),
