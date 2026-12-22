@@ -171,6 +171,55 @@ const SP=require('os').tmpdir()+'/';
   await ev(()=>openPin('unlock'));
   await ev(()=>pin('12345678'));
   ok(await ev(()=>!!LOCK.key),'PIN 8 số đặt từ bản v77 vẫn mở khóa được');
+  // 13. Mở khóa ngay khi nhập đúng, không bấm "Đồng ý" (gõ phím thật)
+  const go=async(s,d)=>{await pg.focus('#pinA');await pg.keyboard.type(s,{delay:d===undefined?60:d});};
+  const S=()=>ev(()=>({open:!!LOCK.key,pop:getComputedStyle(document.getElementById('pinOverlay')).display!=='none',msg:document.getElementById('pinMsg').textContent,v:document.getElementById('pinA').value,
+    fails:LOCK.fails,saved:JSON.parse(localStorage.getItem(PIN_FAIL_KEY)||'{"n":0}').n,len:(JSON.parse(localStorage.getItem(LOCK_KEY)||'{}')).len}));
+  const relock=async()=>{await ev(async()=>{closePin();await lockNow();openPin('unlock');});await pg.waitForTimeout(200);};
+  const oldLock=async p=>{await ev(async p=>{closePin();resetFails();await enablePin(p);delete LOCK.meta.len;localStorage.setItem(LOCK_KEY,JSON.stringify(LOCK.meta));},p);
+    await pg.reload();await pg.waitForTimeout(1300);await helpers();await ev(()=>openPin('unlock'));await pg.waitForTimeout(200);};
+  const opened=()=>pg.waitForFunction(()=>!!LOCK.key&&getComputedStyle(document.getElementById('pinOverlay')).display==='none',null,{timeout:8000}).then(()=>true,()=>false);
+  await ev(()=>enablePin('24680'));
+  await relock();let q=await S();
+  ok(q.len===5&&!q.open&&q.pop,'Đặt PIN 5 số: máy ghi số chữ số, không ghi mã ('+(await ev(()=>localStorage.getItem(LOCK_KEY).includes('24680')?'CÓ mã':'không có mã'))+')');
+  await go('2468');await pg.waitForTimeout(500);q=await S();
+  ok(!q.open&&q.pop&&q.fails===0&&q.msg==='','Mới nhập 4/5 số: chưa kiểm tra, chưa tính là sai');
+  await go('0');
+  ok(await opened(),'Nhập đủ 5 số đúng: tự mở khóa, popup tự đóng, không bấm "Đồng ý"');
+  await relock();await ev(()=>{window._after=0;pinAfter=()=>{window._after++;};});await go('24680',0);await pg.keyboard.press('Enter');await opened();await pg.waitForTimeout(300);
+  ok((await ev(()=>window._after))===1,'Gõ thật nhanh rồi bấm Enter: chỉ mở một lần, việc đang chờ chạy đúng một lần');
+  await relock();await go('24681');await pg.waitForTimeout(900);q=await S();
+  ok(!q.open&&q.pop&&q.fails===1&&q.v===''&&q.msg==='Mã PIN không đúng.\nĐã nhập sai 1 lần, còn 4 lần thử.','Nhập đủ số nhưng sai: báo ngay, xóa ô nhập');
+  await go('24681',0);await pg.keyboard.press('Enter');await pg.waitForTimeout(900);q=await S();
+  ok(q.fails===2,'Sai rồi bấm thêm Enter: chỉ tính một lần sai ('+q.fails+')');
+  ok((await ev(()=>document.activeElement.id))==='pinA','  Con trỏ vẫn ở ô nhập để gõ lại ngay');
+  for(let k=0;k<3;k++){await go('11111');await pg.waitForTimeout(700);}
+  q=await S();ok(q.fails===5&&/Vui lòng chờ/.test(q.msg)&&await ev(()=>document.getElementById('pinA').disabled),'Tự kiểm tra sai 5 lần: vẫn phải chờ 30 giây');
+  await ev(()=>{resetFails();showPinFails();});await go('24680');ok(await opened(),'Hết chờ: nhập đúng là mở ngay');
+  // Đổi, tắt khóa vẫn phải bấm nút
+  await ev(()=>openPin('disable'));await pg.waitForTimeout(200);await go('24680');await pg.waitForTimeout(700);
+  ok((await S()).pop&&await ev(()=>lockEnabled()),'Tắt khóa PIN: vẫn phải bấm "Đồng ý"');
+  await ev(()=>closePin());
+  await ev(()=>openPin('change'));await ev(()=>pin('135791','135791'));ok((await S()).len===6,'Đổi sang PIN 6 số: số chữ số được ghi lại');
+  await relock();await go('135791');ok(await opened(),'  Mã mới tự mở khi đủ 6 số');
+  // Khóa đặt từ bản trước: chưa ghi số chữ số
+  for(const p of ['1357','123456','12345678']){
+    await oldLock(p);const l0=(await S()).len;await go(p);const o=await opened();q=await S();
+    ok(l0===undefined&&o&&q.len===p.length&&q.fails===0&&q.saved===0,'Khóa bản trước, PIN '+p.length+' số: lần đầu cũng tự mở, ghi lại số chữ số, không tính sai');
+  }
+  await oldLock('123456');await go('123499');await pg.waitForTimeout(900);q=await S();
+  ok(!q.open&&q.fails===0&&q.saved===1,'Khóa bản trước, nhập sai: chưa báo khi đang gõ, nhưng đã ghi trước một lần sai');
+  await pg.keyboard.press('Backspace');await pg.waitForTimeout(100);q=await S();
+  ok(q.fails===1&&q.v==='12349'&&q.msg.includes('sai 1 lần'),'  Xóa bớt để thử mã khác: tính một lần sai');
+  await pg.keyboard.press('Backspace');await go('56');ok(await opened()&&(await S()).saved===0,'  Sửa lại cho đúng: mở ngay, bộ đếm về 0');
+  await oldLock('123456');await go('9999');await pg.waitForTimeout(400);await pg.reload();await pg.waitForTimeout(1300);await helpers();await ev(()=>openPin('unlock'));
+  ok((await S()).fails===1,'Tải lại trang sau khi thử ngầm: vẫn bị tính một lần sai');
+  await pg.waitForTimeout(200);await go('8888');await pg.waitForTimeout(400);await ev(()=>{closePin();openPin('unlock');});
+  ok((await S()).fails===2,'Đóng popup sau khi thử ngầm: vẫn bị tính một lần sai');
+  await pg.waitForTimeout(200);await go('7777');await pg.waitForTimeout(400);await pg.click('#pinOk');await pg.waitForTimeout(700);q=await S();
+  ok(q.fails===3&&q.saved===3&&q.v==='','Bấm "Đồng ý" với mã sai: tính đúng một lần');
+  for(const s of ['4444','5555']){await go(s);await pg.waitForTimeout(300);for(let k=0;k<4;k++)await pg.keyboard.press('Backspace');await pg.waitForTimeout(200);}
+  q=await S();ok(q.fails===5&&/Vui lòng chờ/.test(q.msg)&&q.v==='','Thử ngầm nhiều mã liên tiếp: đủ 5 lần sai thì khóa ô nhập, đếm ngược');
   console.log('Lỗi JS:',errs.length?errs:'không');
   await b.close();
 })();

@@ -4,6 +4,7 @@
 //   bằng khóa sinh từ mã PIN (PBKDF2-SHA256); trong máy chỉ còn bản mã, không còn bản rõ.
 // - Mỗi lần mở app (hoặc để app chạy nền quá 5 phút) phải nhập PIN mới xem/lưu được hồ sơ, lịch sử.
 //   Tính án vẫn dùng bình thường; các lần tính khi đang khóa được giữ tạm và gộp vào lịch sử khi mở khóa.
+// - Mở khóa: nhập đủ và đúng mã PIN là mở ngay, không cần bấm "Đồng ý" (xem pinTyped).
 // - Quên PIN thì KHÔNG khôi phục được dữ liệu đã khóa (chỉ khôi phục từ file sao lưu .json).
 // =====================================================================================
 const LOCK_KEY='prison_lock_v1', VAULT_KEY='prison_vault_v1', LOCK_PROMPTED_KEY='prison_lock_prompted', PIN_FAIL_KEY='prison_pin_fails';
@@ -16,11 +17,18 @@ const LOCK={meta:null, key:null, data:null, pending:[], saving:Promise.resolve()
   try{const f=JSON.parse(localStorage.getItem(PIN_FAIL_KEY)||'null');
       if(f&&LOCK.meta){LOCK.fails=Math.max(0,f.n|0);LOCK.waitUntil=Math.min(+f.until||0,Date.now()+PIN_WAIT_MS);}}catch(e){}
 })();
-function saveFails(){
+// more=1: ghi trước một lần sai cho mã đang thử ngầm (tải lại trang giữa chừng vẫn bị tính)
+function saveFails(more){
+  const n=LOCK.fails+(more||0), until=more&&n%PIN_MAX_FAILS===0?Date.now()+PIN_WAIT_MS:LOCK.waitUntil;
   try{
-    if(LOCK.fails>0)localStorage.setItem(PIN_FAIL_KEY,JSON.stringify({n:LOCK.fails,until:LOCK.waitUntil}));
+    if(n>0)localStorage.setItem(PIN_FAIL_KEY,JSON.stringify({n,until}));
     else localStorage.removeItem(PIN_FAIL_KEY);
   }catch(e){}
+}
+function addFail(){
+  LOCK.fails++;
+  if(LOCK.fails%PIN_MAX_FAILS===0)LOCK.waitUntil=Date.now()+PIN_WAIT_MS;
+  saveFails();
 }
 function resetFails(){LOCK.fails=0;LOCK.waitUntil=0;saveFails();}
 function lockEnabled(){return !!LOCK.meta;}
@@ -80,7 +88,7 @@ async function enablePin(pin){
   const key=await deriveKey(pin,salt,PIN_ITER);
   const data={history:readPlain('history'), profiles:readPlain('profiles')};
   const vault=await encJSON(key,data);
-  const meta={v:1, kdf:'PBKDF2-SHA256', iter:PIN_ITER, salt:b64e(salt), check:await encJSON(key,{ok:'tinhanphat'})};
+  const meta={v:1, kdf:'PBKDF2-SHA256', iter:PIN_ITER, salt:b64e(salt), len:pin.length, check:await encJSON(key,{ok:'tinhanphat'})};
   // Thử giải mã lại trước khi xóa bản rõ
   const back=await decJSON(key,vault);
   if(JSON.stringify(back)!==JSON.stringify(data))throw new Error('Kiểm tra mã hóa không khớp');
@@ -95,13 +103,17 @@ async function keyFromPin(pin){
   const m=LOCK.meta, key=await deriveKey(pin,b64d(m.salt),m.iter||PIN_ITER);
   try{const c=await decJSON(key,m.check);return c&&c.ok==='tinhanphat'?key:null;}catch(e){return null;}
 }
-async function unlockWithPin(pin){
-  const key=await keyFromPin(pin);
+async function unlockWithPin(pin,known){
+  const key=known||await keyFromPin(pin);
   if(!key)return false;
   const raw=localStorage.getItem(VAULT_KEY);
   const data=raw?await decJSON(key,JSON.parse(raw)):{history:[],profiles:[]};
   data.history=data.history||[]; data.profiles=data.profiles||[];
   LOCK.key=key; LOCK.data=data;
+  if(LOCK.meta.len!==pin.length){  // khóa đặt từ bản trước chưa ghi số chữ số: ghi lại để lần sau mở ngay khi nhập đủ
+    LOCK.meta.len=pin.length;
+    try{localStorage.setItem(LOCK_KEY,JSON.stringify(LOCK.meta));}catch(e){}
+  }
   if(LOCK.pending.length){        // gộp các lần tính khi đang khóa (mới nhất ở đầu)
     data.history=LOCK.pending.concat(data.history).slice(0,HISTORY_MAX);
     LOCK.pending=[];
@@ -128,7 +140,7 @@ async function changePin(newPin){
   const salt=crypto.getRandomValues(new Uint8Array(16));
   const key=await deriveKey(newPin,salt,PIN_ITER);
   const vault=await encJSON(key,LOCK.data);
-  const meta={v:1, kdf:'PBKDF2-SHA256', iter:PIN_ITER, salt:b64e(salt), check:await encJSON(key,{ok:'tinhanphat'})};
+  const meta={v:1, kdf:'PBKDF2-SHA256', iter:PIN_ITER, salt:b64e(salt), len:newPin.length, check:await encJSON(key,{ok:'tinhanphat'})};
   localStorage.setItem(VAULT_KEY,JSON.stringify(vault));
   localStorage.setItem(LOCK_KEY,JSON.stringify(meta));
   Object.assign(LOCK,{meta,key});
@@ -151,7 +163,7 @@ function forgetPinWipe(){
 }
 
 // ----- Giao diện -----
-let pinMode=null, pinAfter=null, pinTimer=null;     // pinMode: 'unlock' | 'set' | 'change' | 'disable'
+let pinMode=null, pinAfter=null, pinTimer=null, pinBusy=false;     // pinMode: 'unlock' | 'set' | 'change' | 'disable'
 const PIN_TEXT={
   unlock:['Nhập mã PIN','Mở khóa hồ sơ và lịch sử tra cứu.'],
   set:['Đặt mã PIN','Dùng 4-6 chữ số. Quên mã PIN sẽ không khôi phục được.'],
@@ -166,7 +178,8 @@ function openPin(mode,after){
   document.getElementById('pinNote').textContent=PIN_TEXT[mode][1];
   const a=document.getElementById('pinA'), b=document.getElementById('pinB');
   a.value=''; b.value='';
-  a.maxLength=pinIsNew()?6:8;        // mã PIN mới: 4-6 số; vẫn mở được mã 7-8 số đặt từ bản trước
+  a.maxLength=pinIsNew()?6:(mode==='unlock'&&LOCK.meta&&LOCK.meta.len)||8;   // mã PIN mới: 4-6 số; vẫn mở được mã 7-8 số đặt từ bản trước
+  pinTried=new Set(); pinProbe='';
   b.parentNode.style.display=pinIsNew()?'':'none';
   hidePinEyes();
   document.getElementById('pinForgot').style.display=(mode==='unlock')?'':'none';
@@ -185,6 +198,8 @@ function setPinEye(el,show){
 function togglePinEye(id){const el=document.getElementById(id);setPinEye(el,el.type==='password');}
 function hidePinEyes(){['pinA','pinB'].forEach(id=>setPinEye(document.getElementById(id),false));}
 function closePin(){
+  if(pinProbe){pinProbe='';if(!LOCK.key)addFail();}   // đóng popup khi mã vừa thử ngầm còn sai: vẫn tính một lần sai
+  document.getElementById('pinA').blur();document.getElementById('pinB').blur();
   document.getElementById('pinOverlay').style.display='none';pinMode=null;pinAfter=null;
   hidePinEyes();
   if(pinTimer){clearInterval(pinTimer);pinTimer=null;}
@@ -208,23 +223,42 @@ function showPinFails(prefix){
   if(Date.now()<LOCK.waitUntil)pinTimer=setInterval(tick,1000);
 }
 function pinValid(p){return pinIsNew()?/^\d{4,6}$/.test(p):/^\d{4,8}$/.test(p);}
-async function confirmPin(){
-  const a=document.getElementById('pinA').value.trim(), b=document.getElementById('pinB').value.trim();
+// Đang gõ ở ô mã PIN. Chỉ popup mở khóa mới tự mở; Đặt, Đổi, Tắt khóa vẫn bấm "Đồng ý".
+// - Máy đã ghi số chữ số của mã PIN: gõ đủ là kiểm tra ngay, sai thì tính một lần sai như khi bấm "Đồng ý".
+// - Khóa đặt từ bản trước (chưa ghi): từ chữ số thứ 4 thử ngầm từng độ dài, đúng thì mở và ghi lại số chữ số.
+//   Gõ tiếp thì chưa tính là sai; xóa bớt để thử mã khác, đóng popup hay tải lại trang thì tính một lần sai,
+//   nên giới hạn 5 lần vẫn giữ nguyên.
+let pinTried=new Set(), pinProbe='';
+function pinTyped(){
+  const a=document.getElementById('pinA'), v=a.value=a.value.replace(/\D/g,'');
+  if(pinMode!=='unlock'||a.disabled||pinBusy)return;
+  if(LOCK.meta.len){if(v.length===LOCK.meta.len)confirmPin();return;}
+  if(pinProbe&&!v.startsWith(pinProbe)){
+    pinProbe='';addFail();
+    if(Date.now()<LOCK.waitUntil)a.value='';
+    showPinFails();
+    if(a.disabled)return;
+  }
+  if(v.length<4||pinTried.has(v))return;
+  pinTried.add(v); pinProbe=v; saveFails(1);
+  keyFromPin(v).then(key=>{if(key&&pinMode==='unlock'&&!pinBusy)confirmPin({pin:v,key});});
+}
+async function confirmPin(found){      // found: mã đã thử ngầm và đúng
+  if(pinBusy)return;
+  const a=found?found.pin:document.getElementById('pinA').value.trim(), b=document.getElementById('pinB').value.trim();
   const msg=document.getElementById('pinMsg'), btn=document.getElementById('pinOk');
   const say=t=>{msg.textContent=t;};
   if(!pinIsNew()&&Date.now()<LOCK.waitUntil){showPinFails();return;}
   if(!pinValid(a)){say('Mã PIN gồm 4-6 chữ số.');return;}
   if(pinIsNew()&&a!==b){say('Hai lần nhập mã PIN chưa khớp.');return;}
-  btn.disabled=true; say('Đang xử lý…');
+  btn.disabled=true; pinBusy=true; pinProbe=''; say('Đang xử lý…');
   let wrong=false;
   try{
     if(pinMode==='unlock'||pinMode==='disable'){
-      const ok=(pinMode==='unlock')?await unlockWithPin(a):!!(await keyFromPin(a));
+      const ok=(pinMode==='unlock')?await unlockWithPin(a,found&&found.key):!!(await keyFromPin(a));
       if(!ok){
         wrong=true;
-        LOCK.fails++;
-        if(LOCK.fails%PIN_MAX_FAILS===0)LOCK.waitUntil=Date.now()+PIN_WAIT_MS;
-        saveFails();
+        addFail();
         document.getElementById('pinA').value='';
         showPinFails('Mã PIN không đúng.');
         return;
@@ -245,6 +279,7 @@ async function confirmPin(){
   }catch(e){
     say('Có lỗi khi mã hóa: '+e.message);
   }finally{
+    pinBusy=false;
     if(!wrong)btn.disabled=false;
   }
 }

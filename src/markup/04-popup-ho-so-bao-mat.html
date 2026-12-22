@@ -62,7 +62,7 @@
       <p class="sec-note" id="pinNote"></p>
       <div class="pin-wrap">
         <input type="password" id="pinA" class="pin-input" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="Mã PIN"
-               oninput="this.value=this.value.replace(/\D/g,'')" onkeydown="if(event.key==='Enter')confirmPin()">
+               oninput="pinTyped()" onkeydown="if(event.key==='Enter')confirmPin()">
         <button type="button" class="pin-eye" onmousedown="event.preventDefault()" onclick="togglePinEye('pinA',this)" title="Hiện mã PIN" aria-label="Hiện mã PIN"><svg class="ic-eye" aria-hidden="true"><use href="#ic-eye"/></svg></button>
       </div>
       <div class="pin-wrap">

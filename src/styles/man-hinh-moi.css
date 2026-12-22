@@ -2,38 +2,39 @@
    GIAO DIỆN v108: màn hình Kết quả, thanh công cụ, Lịch mốc, dòng thời gian của đội, Xếp loại 8 quý,
    Giả định giảm án và Bàn làm việc trên máy tính (lớp "desk" ở thẻ html, bật bằng 20e-may-tinh.js)
    ===================================================================================== */
-:root{--nav-h:64px;--wine:linear-gradient(170deg,#5c0d0d 0%,#3a0808 100%);--gold:#d8ad55;--gold-l:#f3dc9f;
+/* --nav-safe: phần chừa cho vạch gạt Home của máy tai thỏ, cũng lấy 3/4 để cả thanh thấp đúng theo tỉ lệ */
+:root{--nav-h:48px;--nav-safe:calc(env(safe-area-inset-bottom) * .75);--wine:linear-gradient(170deg,#5c0d0d 0%,#3a0808 100%);--gold:#d8ad55;--gold-l:#f3dc9f;
   --ink:#1f2430;--mute:#596070;--line:#e6e2df;--bg:#f5f3f2;--grn:#22602b;--grn-b:#e6f3e8;--amb:#744700;--amb-b:#fcf0d6;
   --blu:#1e4b8f;--blu-b:#e8effb;--red:#9b1c1c;--red-b:#fdeaea;--ff:'Be Vietnam Pro',-apple-system,sans-serif}
 .ic{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none;display:block}
 [hidden]{display:none!important}
 
 /* ===== Thanh công cụ dưới đáy: 5 mục, nút "Tính án" nổi ở giữa ===== */
-body{padding-bottom:calc(var(--nav-h) + env(safe-area-inset-bottom))}
-.bottom-nav{padding:6px 6px calc(7px + env(safe-area-inset-bottom));gap:0;border-top-color:var(--line)}
-.bottom-nav .bn-item{height:50px;gap:3px;font-size:11px;color:var(--mute);border-radius:12px}
-.bottom-nav .bn-item svg{width:21px;height:21px}
+body{padding-bottom:calc(var(--nav-h) + var(--nav-safe))}
+.bottom-nav{padding:1px 6px calc(2px + var(--nav-safe));gap:0;border-top-color:var(--line)}
+.bottom-nav .bn-item{height:44px;gap:1px;font-size:11px;line-height:14px;color:var(--mute);border-radius:12px}
+.bottom-nav .bn-item svg{width:20px;height:20px}
 .bottom-nav .bn-item.on{color:#7f1d1d;font-weight:700}
-.bottom-nav .bn-ind{top:6px;left:6px;width:calc((100% - 12px) / 5);height:50px}
+.bottom-nav .bn-ind{top:3px;left:6px;width:calc((100% - 12px) / 5);height:40px}
 .bottom-nav .bn-ind::before{left:3px;right:3px;background:#f8e9e7;box-shadow:none}
 .bottom-nav .bn-ind::after{display:none}
 .bottom-nav.mid .bn-ind::before{opacity:0}
 .bn-ind::before{transition:opacity .2s ease}
-.bottom-nav .bn-mid{height:72px;margin-top:-22px;justify-content:flex-start;gap:3px;color:#7f1d1d}
-.bn-mid .bn-fab{width:52px;height:52px;border-radius:18px;background:var(--wine);color:var(--gold-l);display:flex;align-items:center;justify-content:center;
+.bottom-nav .bn-mid{height:62px;margin-top:-18px;justify-content:flex-start;gap:2px;color:#7f1d1d}
+.bn-mid .bn-fab{width:46px;height:43px;border-radius:15px;background:var(--wine);color:var(--gold-l);display:flex;align-items:center;justify-content:center;
   box-shadow:0 8px 18px rgba(58,8,8,.32);transition:transform .25s cubic-bezier(.34,1.5,.5,1),box-shadow .25s ease}
-.bottom-nav .bn-mid svg{width:24px;height:24px}
+.bottom-nav .bn-mid svg{width:22px;height:22px}
 .bn-mid.on .bn-fab{box-shadow:0 0 0 2.5px #fff,0 0 0 4.5px var(--gold),0 8px 18px rgba(58,8,8,.32)}
 .bn-mid:active .bn-fab{transform:scale(.93)}
 /* Đang ở màn hình Tính án: nút hạ thấp để không che ô nhập phía trên */
-/* lề trên và chiều cao đổi cùng nhịp (tổng luôn 50px) nên thanh không bị giật */
+/* lề trên và chiều cao đổi cùng nhịp (tổng luôn 44px) nên thanh không bị giật */
 .bottom-nav .bn-mid{transition:margin-top .28s cubic-bezier(.4,0,.2,1),height .28s cubic-bezier(.4,0,.2,1)}
 .bottom-nav .bn-fab{transition:transform .25s cubic-bezier(.34,1.5,.5,1),box-shadow .25s ease,width .28s cubic-bezier(.4,0,.2,1),height .28s cubic-bezier(.4,0,.2,1)}
-.bottom-nav.mid .bn-mid{margin-top:-10px;height:60px}
-.bottom-nav.mid .bn-fab{width:44px;height:40px;border-radius:14px}
-.bn-mid::before{top:26px}
-#teamOverlay,#reviewOverlay,#gradeOverlay,#profilesOverlay,#calOverlay{z-index:990;padding-bottom:calc(var(--nav-h) + 9px + env(safe-area-inset-bottom))}
-.footer{margin-bottom:calc(-20px - var(--nav-h) - 2 * env(safe-area-inset-bottom));padding-bottom:calc(var(--nav-h) + 17px + env(safe-area-inset-bottom))}
+.bottom-nav.mid .bn-mid{margin-top:-7px;height:51px;gap:5px}
+.bottom-nav.mid .bn-fab{width:42px;height:29px;border-radius:11px}
+.bn-mid::before{top:22px}
+#teamOverlay,#reviewOverlay,#gradeOverlay,#profilesOverlay,#calOverlay{z-index:990;padding-bottom:calc(var(--nav-h) + 9px + var(--nav-safe))}
+.footer{margin-bottom:calc(-20px - var(--nav-h) - var(--nav-safe) - env(safe-area-inset-bottom));padding-bottom:calc(var(--nav-h) + 17px + var(--nav-safe))}
 
 /* ===== Trang toàn màn hình (Kết quả, Giả định) ===== */
 .pg-head{flex:none;display:flex;align-items:center;background:#fff;border-bottom:1px solid var(--line);padding:calc(6px + env(safe-area-inset-top)) calc(14px + env(safe-area-inset-right)) 6px calc(6px + env(safe-area-inset-left))}
@@ -227,11 +228,12 @@ body{padding-bottom:calc(var(--nav-h) + env(safe-area-inset-bottom))}
 
 /* ===== Điện thoại nằm ngang ===== */
 @media (orientation: landscape) and (max-height: 600px){
-  :root{--nav-h:52px}
-  .bottom-nav{padding-top:3px;padding-bottom:calc(4px + env(safe-area-inset-bottom))}
-  .bottom-nav .bn-item{height:44px}.bottom-nav .bn-ind{height:44px;top:3px}
-  .bottom-nav .bn-mid{height:56px;margin-top:-12px;gap:1px}.bn-mid .bn-fab{width:42px;height:38px;border-radius:13px}
-  .bottom-nav.mid .bn-mid{margin-top:-6px;height:50px}.bottom-nav.mid .bn-fab{width:40px;height:32px;border-radius:11px}
+  :root{--nav-h:39px}
+  .bottom-nav{padding-top:0;padding-bottom:calc(1px + var(--nav-safe))}
+  .bottom-nav .bn-item{height:37px;gap:0}.bottom-nav .bn-ind{height:35px;top:1px}
+  .bottom-nav .bn-item svg{width:18px;height:18px}.bn-mid::before{top:15px}
+  .bottom-nav .bn-mid{height:48px;margin-top:-11px;gap:1px}.bn-mid .bn-fab{width:40px;height:31px;border-radius:11px}
+  .bottom-nav.mid .bn-mid{margin-top:-6px;height:43px;gap:4px}.bottom-nav.mid .bn-fab{width:40px;height:23px;border-radius:9px}
   #teamBody>.tp-stats4{grid-template-columns:repeat(4,minmax(0,1fr))}
   .cal-cols{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:16px;align-items:start}
   .cal-d{height:38px}.cal-top{margin-bottom:2px}

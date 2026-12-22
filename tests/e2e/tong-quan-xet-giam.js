@@ -100,7 +100,7 @@ const N=+(process.argv[3]||30);
     return {items:[...document.querySelectorAll('#bottomNav .bn-item')].map(b=>b.textContent.trim()),h:n.height,up:n.top-f.top,mid:Math.abs((f.left+f.right)/2-innerWidth/2),
     fit:[...document.querySelectorAll('#bottomNav .bn-item span')].every(s=>s.scrollWidth<=s.parentElement.getBoundingClientRect().width+0.5),tap:h.every(b=>b.height>=44&&b.width>=44)};});
   ok(NB.items.join(' · ')==='Tổng quan · Hồ sơ · Tính án · Lịch · Xét giảm','Thanh dưới có 5 mục: '+NB.items.join(' · '));
-  ok(NB.up>=12&&NB.mid<1&&NB.fit&&NB.tap&&NB.h<=70,'  Nút Tính án nổi lên '+Math.round(NB.up)+'px, ở chính giữa; mọi mục đủ lớn để chạm, chữ vừa ô');
+  ok(NB.up>=12&&NB.mid<1&&NB.fit&&NB.tap&&NB.h===48,'  Thanh cao '+NB.h+'px; nút Tính án nổi lên '+Math.round(NB.up)+'px, ở chính giữa; mọi mục đủ lớn để chạm, chữ vừa ô');
   await pg.click('#tpGrades');await pg.waitForTimeout(600);   // chờ hiệu ứng chuyển trang (trang cũ lùi lại 0,44 giây) xong
   ok((await vis('gradeOverlay'))&&!(await vis('teamOverlay'))&&(await ev(()=>document.querySelector('#bottomNav .bn-item.on').dataset.k))==='team',
     'Bấm "Xếp loại thi đua theo quý" ở Tổng quan: mở trang Xếp loại, đóng Tổng quan');
