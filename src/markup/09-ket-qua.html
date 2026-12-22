@@ -1,65 +1,73 @@
-  <div class="modal-overlay" id="modalOverlay" onclick="if(event.target===this)closeModal()">
-    <div class="modal-box">
-      <div class="modal-scroll" id="resultScroll">
-        <div class="result-header res-head"><span class="res-head-t">Kết quả tính toán<span class="result-refdate" id="resultRefDate"></span></span><button type="button" class="res-print" onclick="printResultPhieu()">In phiếu</button></div>
-
-        <div class="calc-mode">
-          <div class="calc-mode-btns">
-            <button type="button" class="calc-mode-btn active" id="btnModeQlpn" onclick="setCalcMode('qlpn',true)">Áp dụng theo phần mềm QLPN cũ</button>
-            <button type="button" class="calc-mode-btn" id="btnModeThuc" onclick="askRealDayMode()">Áp dụng theo phần mềm QLPN mới</button>
-          </div>
-          <div class="calc-mode-note" id="calcModeNote">Quy ước <b>30 ngày = 01 tháng</b> khi cộng ngày lẻ (giống phần mềm QLPN cũ).</div>
+  <!-- MÀN HÌNH KẾT QUẢ TÍNH TOÁN (toàn màn hình trên điện thoại, hộp giữa trang trên máy tính) -->
+  <div class="modal-overlay res-ov" id="modalOverlay" onclick="if(event.target===this)closeModal()">
+    <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="resTitle">
+      <header class="pg-head">
+        <button type="button" class="pg-back" onclick="closeModal()" aria-label="Quay lại"><svg class="ic" width="22" height="22" aria-hidden="true"><use href="#ic-back"/></svg></button>
+        <div class="pg-ttl">
+          <h1 id="resTitle">Kết quả tính toán</h1>
+          <div class="pg-sub"><span id="resultRefDate"></span><span id="resModeSub"></span></div>
         </div>
-
-
-        <div id="resultName" class="result-name" style="display:none"></div>
-
+      </header>
+      <div class="modal-scroll res-scroll" id="resultScroll">
         <div id="alertBanner" class="alert-banner">
           <span class="icon" id="alertIcon">⏰</span>
           <span id="alertText"></span>
         </div>
-
-        <div class="result-grid">
-          <div class="metric pink"><div class="lbl">Ngày bắt</div><div class="val" id="r-arrest"></div></div>
-          <div class="metric"><div class="lbl lbl-tag"><span class="lbl-txt">Mức án</span><span class="metric-sub" id="r-class" title="Phân loại theo Điều 9 BLHS – suy từ mức án đã tuyên, chỉ mang tính tham khảo"></span></div><div class="val" id="r-original"></div></div>
-          <div class="metric green"><div class="lbl">Tổng được giảm</div><div class="val" id="r-reduced"></div></div>
-          <div class="metric teal"><div class="lbl">Trừ tạm giam</div><div class="val" id="r-predet"></div></div>
-          <div class="metric esc"><div class="lbl lbl-tag"><span class="lbl-txt">Trốn/TĐC</span><span class="metric-sub" id="r-esc-n"></span></div><div class="val" id="r-esc"></div></div>
-          <div class="metric release"><div class="lbl">Ngày hết án dự kiến</div><div class="val" id="r-release"></div></div>
-          <div class="metric blue"><div class="lbl">Thời gian đã chấp hành</div><div class="val" id="r-served"></div></div>
-          <div class="metric lime"><div class="lbl">Thời hạn còn lại</div><div class="val" id="r-remaining"></div></div>
-        </div>
-
-        <div class="progress-section">
-          <div class="progress-label"><span id="progressPct"></span><span id="progressDaysLeft"></span></div>
-          <div class="progress-outer">
-            <div class="progress-wrap">
-              <div class="progress-bar" id="progressBar" style="width:0%"></div>
-              <div class="progress-marker" id="marker25" style="left:25%"></div>
-              <div class="progress-marker" id="marker33" style="left:33.33%"></div>
-              <div class="progress-marker" id="marker50" style="left:50%"></div>
+        <div class="res-cols">
+        <div class="res-col">
+          <section class="hero" aria-label="Ngày hết án dự kiến">
+            <div class="hero-l">Ngày hết án dự kiến</div>
+            <div class="hero-d" id="r-release"></div>
+            <div class="hero-s" id="progressDaysLeft"></div>
+            <div class="hero-bar" aria-hidden="true">
+              <div class="hero-track"><i class="hb-served" id="progressBar" style="width:0%"></i><i class="hb-red" id="progressRed" style="width:0%"></i></div>
+              <span class="hero-tick" id="marker25" style="left:25%"></span><span class="hero-tick" id="marker33" style="left:33.33%"></span><span class="hero-tick" id="marker50" style="left:50%"></span>
+              <span class="hero-tl" style="left:25%">1/4</span><span class="hero-tl" style="left:33.33%">1/3</span><span class="hero-tl" style="left:50%">1/2</span>
             </div>
-            <div class="progress-marker-label" style="left:25%">1/4</div>
-            <div class="progress-marker-label" style="left:33.33%">1/3</div>
-            <div class="progress-marker-label" style="left:50%">1/2</div>
+            <div class="hero-lg"><span class="sw served"></span><span id="progressPct"></span><b id="r-served"></b></div>
+            <div class="hero-lg"><span class="sw red"></span><span>Tổng được giảm</span><b id="r-reduced"></b></div>
+            <div class="hero-lg"><span class="sw left"></span><span>Thời hạn còn lại</span><b id="r-remaining"></b></div>
+          </section>
+          <div class="ms-row" role="group" aria-label="Ngày đạt các mốc chấp hành, so với mức án ban đầu">
+            <div class="ms" id="ms25"><span class="ms-l"><svg class="ic" width="14" height="14" aria-hidden="true"><use href="#ic-tick"/></svg>Mốc 1/4</span><b id="m-25"></b></div>
+            <div class="ms" id="ms33"><span class="ms-l"><svg class="ic" width="14" height="14" aria-hidden="true"><use href="#ic-tick"/></svg>Mốc 1/3</span><b id="m-33"></b></div>
+            <div class="ms" id="ms50"><span class="ms-l"><svg class="ic" width="14" height="14" aria-hidden="true"><use href="#ic-tick"/></svg>Mốc 1/2</span><b id="m-50"></b></div>
           </div>
         </div>
-
-        <div class="milestone-box">
-          <div class="tl-title" style="margin-bottom:8px">Ngày đạt các mốc chấp hành (so với mức án ban đầu)</div>
-          <div class="milestone-row"><span class="milestone-tag">1/4 mức án</span><span class="milestone-date" id="m-25"></span></div>
-          <div class="milestone-row"><span class="milestone-tag">1/3 mức án</span><span class="milestone-date" id="m-33"></span></div>
-          <div class="milestone-row"><span class="milestone-tag">1/2 mức án</span><span class="milestone-date" id="m-50"></span></div>
+        <div class="res-col">
+          <div class="kv">
+            <div class="metric"><span class="lbl"><span class="lbl-txt">Ngày bắt</span></span><span class="val" id="r-arrest"></span></div>
+            <div class="metric"><span class="lbl"><span class="lbl-txt">Mức án</span><span class="metric-sub" id="r-class" title="Phân loại theo Điều 9 BLHS – suy từ mức án đã tuyên, chỉ mang tính tham khảo"></span></span><span class="val" id="r-original"></span></div>
+            <div class="metric"><span class="lbl"><span class="lbl-txt">Trừ tạm giam</span></span><span class="val" id="r-predet"></span></div>
+            <div class="metric"><span class="lbl"><span class="lbl-txt">Trốn/tạm đình chỉ</span><span class="metric-sub" id="r-esc-n"></span></span><span class="val" id="r-esc"></span></div>
+            <div class="kv-mode">
+              <span class="lbl" id="resModeLbl">Tính theo phần mềm</span>
+              <div class="calc-mode-btns" role="group" aria-labelledby="resModeLbl">
+                <button type="button" class="calc-mode-btn active" id="btnModeQlpn" onclick="setCalcMode('qlpn',true)" aria-label="Áp dụng theo phần mềm QLPN cũ">QLPN cũ</button>
+                <button type="button" class="calc-mode-btn" id="btnModeThuc" onclick="askRealDayMode()" aria-label="Áp dụng theo phần mềm QLPN mới">QLPN mới</button>
+              </div>
+              <div class="calc-mode-note" id="calcModeNote"></div>
+            </div>
+          </div>
+          <button type="button" class="act-row" id="btnRemission" onclick="openRemissionPage()">
+            <span class="act-ic amb"><svg class="ic" width="20" height="20" aria-hidden="true"><use href="#ic-search"/></svg></span>
+            <span class="act-t"><b>Tra cứu giảm án</b><span id="eligibleText"></span></span>
+            <svg class="ic act-go" width="18" height="18" aria-hidden="true"><use href="#ic-chev"/></svg>
+          </button>
+          <button type="button" class="act-row" id="btnSimRes" onclick="openSimFromResult()">
+            <span class="act-ic grn"><svg class="ic" width="20" height="20" aria-hidden="true"><use href="#ic-swap"/></svg></span>
+            <span class="act-t"><b>Giả định giảm án</b><span>Xem trước ngày hết án nếu được giảm thêm</span></span>
+            <svg class="ic act-go" width="18" height="18" aria-hidden="true"><use href="#ic-chev"/></svg>
+          </button>
+          <div class="act-box">
+            <button type="button" class="act-row" id="btnTimeline" onclick="toggleResTimeline()" aria-expanded="false" aria-controls="resTimeline">
+              <span class="act-ic blu"><svg class="ic" width="20" height="20" aria-hidden="true"><use href="#ic-clock"/></svg></span>
+              <span class="act-t"><b>Dòng thời gian</b><span>Từ ngày bắt đến ngày hết án</span></span>
+              <svg class="ic act-go" width="18" height="18" aria-hidden="true"><use href="#ic-down"/></svg>
+            </button>
+            <div class="act-more" id="resTimeline" hidden><div id="timeline"></div></div>
+          </div>
         </div>
-
-        <div class="eligible-box" id="eligibleBox">
-          <div class="eligible-text" id="eligibleText"></div>
-          <button class="eligible-btn" onclick="openRemissionPage()">🔎 Tra cứu giảm án</button>
-        </div>
-
-        <div class="timeline">
-          <div class="tl-title">Dòng thời gian</div>
-          <div id="timeline"></div>
         </div>
       </div>
 
@@ -71,14 +79,10 @@
         <div class="slide-page-body" id="remissionPageBody"></div>
       </div>
 
-      <div class="modal-actions">
-        <button class="modal-btn flip-btn" id="actionFlipBtn" onclick="onFlipAction(event)">
-          <span class="flip-inner" id="flipInner">
-            <span class="flip-face flip-front">Sao chép</span>
-            <span class="flip-face flip-back">Lưu hồ sơ</span>
-          </span>
-        </button>
-        <button class="modal-btn close" onclick="closeModal()">Đóng</button>
+      <div class="modal-actions res-foot">
+        <button type="button" class="res-save" id="resSaveBtn" onclick="saveResultProfile()"><svg class="ic" width="20" height="20" aria-hidden="true"><use href="#ic-save"/></svg><span>Lưu hồ sơ</span></button>
+        <button type="button" class="res-sm res-print" onclick="printResultPhieu()"><svg class="ic" width="20" height="20" aria-hidden="true"><use href="#ic-print"/></svg><span>In phiếu</span></button>
+        <button type="button" class="res-sm" id="resCopyBtn" onclick="copyResultText(event)"><svg class="ic" width="20" height="20" aria-hidden="true"><use href="#ic-copy"/></svg><span>Sao chép</span></button>
       </div>
     </div>
   </div>

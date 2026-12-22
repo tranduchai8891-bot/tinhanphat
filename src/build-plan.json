@@ -8,6 +8,9 @@
    "file": "src/styles/app.css"
   },
   {
+   "file": "src/styles/man-hinh-moi.css"
+  },
+  {
    "text": "</style>\n</head>\n"
   },
   {
@@ -61,6 +64,10 @@
   {
    "file": "src/markup/12-tong-quan-xet-giam.html",
    "joinNewline": false
+  },
+  {
+   "file": "src/markup/13-lich-gia-dinh-may-tinh.html",
+   "joinNewline": true
   },
   {
    "text": "<script>"
@@ -150,6 +157,18 @@
   {
    "file": "src/js/20-xep-loai-quy-in-phieu.js",
    "joinNewline": true
+  },
+  {
+   "file": "src/js/20b-dong-thoi-gian-doi.js"
+  },
+  {
+   "file": "src/js/20c-lich-moc.js"
+  },
+  {
+   "file": "src/js/20d-gia-dinh-giam-an.js"
+  },
+  {
+   "file": "src/js/20e-may-tinh.js"
   },
   {
    "file": "src/js/21-nhap-excel.js",

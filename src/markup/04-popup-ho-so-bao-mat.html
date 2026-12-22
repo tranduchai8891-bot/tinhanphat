@@ -2,6 +2,7 @@
   <div class="modal-overlay" id="profDetailOverlay" onclick="if(event.target===this)closeProfDetail()">
     <div class="modal-box">
       <div class="modal-scroll" id="profDetailBody"></div>
+      <div class="pd-sim" id="profDetailSim"><button type="button" onclick="openSimFromDetail()"><svg class="ic" width="18" height="18" aria-hidden="true"><use href="#ic-swap"/></svg>Giả định giảm án</button></div>
       <div class="modal-actions">
         <button class="modal-btn ghost" onclick="closeProfDetail()">Đóng</button>
         <button class="modal-btn ghost" onclick="printProfilePhieu()">In phiếu</button>

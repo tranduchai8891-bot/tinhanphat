@@ -80,17 +80,20 @@ function printProfilePhieu(){
   printPhieu(r,p.name);
 }
 
-// ===== XẾP LOẠI QUÝ CẢ ĐỘI =====
-let gpQuarter=null;   // khóa quý đang xem, VD '2026-III'
+// ===== XẾP LOẠI QUÝ CẢ ĐỘI: bảng 8 quý, chọn ô rồi chọn loại ở khung dưới =====
+const GP_SPAN=8, GP_STEP=4;      // mỗi lần xem 8 quý; mũi tên lùi/tiến 4 quý (1 năm)
+let gpBack=0;                    // số quý lùi so với quý mới nhất
+let gpSel=null;                  // {pk: khóa hồ sơ, q: khóa quý} — ô đang chọn
+const GP_NAME={Tot:'Tốt',Kha:'Khá',TB:'TB',Kem:'Kém',No:'–'};
 function quarterList(today,n){
   const out=[];
-  for(let y=today.getFullYear()+1;y>=today.getFullYear()-3&&out.length<n;y--){
+  for(let y=today.getFullYear()+1;y>=today.getFullYear()-Math.ceil(n/4)-1&&out.length<n;y--){
     for(let i=QUARTER_DEFS.length-1;i>=0&&out.length<n;i--){
       const q=QUARTER_DEFS[i];
       const end=new Date(y,q.endMonth-1,lastDayOfMonth(y,q.endMonth));
       if(end>today)continue;
       const start=new Date(y+q.startYearOffset,q.startMonth-1,1);
-      out.push({key:y+'-'+q.name, label:'Quý '+q.name+'/'+y, start, end});
+      out.push({key:y+'-'+q.name, name:q.name, y, label:'Quý '+q.name+'/'+y, start, end});
     }
   }
   return out;   // mới nhất trước
@@ -98,63 +101,173 @@ function quarterList(today,n){
 function openGrades(){
   if(needUnlock(openGrades))return;
   closeTeamPages('grades');
+  gpBack=0;gpSel=null;
   renderGrades();
   document.getElementById('gradeOverlay').style.display='flex';
   document.getElementById('gradeScroll').scrollTop=0;
   setNav('grades');
 }
 function closeGrades(){document.getElementById('gradeOverlay').style.display='none';setNav(null);}
-function gradeRowsFor(qk){
+// Xếp loại từng quý của mỗi hồ sơ: quý chọn tay, quý tự xếp theo Điều 25, 26, còn lại mặc định Khá.
+// cell(q) = {g, note, manual} hoặc {off: lý do}
+function gradeRowsAll(){
   const today=profileToday();
   return loadProfiles().map((p,i)=>{
-    const d=p.data;
-    if(!d)return {p,i,off:'Hồ sơ cũ chưa có dữ liệu chi tiết'};
+    const d=p.data, rel=parseVnDate(p.release), done=!!(rel&&rel<today);
+    if(!d)return {p,i,done,miss:'old',cell:()=>({off:'Hồ sơ cũ chưa có dữ liệu chi tiết'})};
     const arrival=parseStrictDateText(d.arrival);
-    if(!arrival)return {p,i,off:'Chưa có ngày đến trại'};
-    const qs=completedQuarters(arrival,today);
-    if(!qs.some(q=>q.key===qk))return {p,i,off:'Chưa đủ thời gian xếp loại quý này'};
+    if(!arrival)return {p,i,done,miss:done?null:'arrival',cell:()=>({off:'Chưa có ngày đến trại'})};
+    const keys=new Set(completedQuarters(arrival,today).map(q=>q.key));
     const auto=autoGrades({arrival, today, k8on:!!d.k8on, k8dec:d.k8on?parseStrictDateText(d.k8dec):null,
       k8ok:d.k8on?parseStrictDateText(d.k8date):null, k9on:!!d.k9on});
     const manual=d.grades||{};
-    const g=effectiveGrade(qk,manual,auto);
-    const isManual=Object.prototype.hasOwnProperty.call(manual,qk);
-    const note=!isManual&&auto.kem[qk]?'Tự xếp Kém theo Điều 26':(!isManual&&auto.tb[qk]?'Tự xếp Trung bình theo Điều 25':(isManual?'':'Mặc định Khá'));
-    return {p,i,g,note,isManual};
-  }).sort((a,b)=>(!!a.off-!!b.off)||a.p.name.localeCompare(b.p.name,'vi',{sensitivity:'base'}));
+    return {p,i,done,cell:q=>{
+      if(!keys.has(q.key))return {off:'Chưa đủ thời gian xếp loại quý này'};
+      if(rel&&q.end>rel)return {off:'Đã hết án '+fmtDate(rel)};
+      const isManual=Object.prototype.hasOwnProperty.call(manual,q.key);
+      return {g:effectiveGrade(q.key,manual,auto),manual:isManual,
+        note:!isManual&&auto.kem[q.key]?'Tự xếp Kém theo Điều 26':(!isManual&&auto.tb[q.key]?'Tự xếp Trung bình theo Điều 25':(isManual?'':'Mặc định Khá'))};
+    }};
+  }).sort((a,b)=>(a.done-b.done)||a.p.name.localeCompare(b.p.name,'vi',{sensitivity:'base'}));
+}
+function gradeWindow(){
+  const all=quarterList(profileToday(),60);
+  gpBack=Math.max(0,Math.min(gpBack,all.length-GP_SPAN));
+  return {all,qs:all.slice(gpBack,gpBack+GP_SPAN).reverse()};     // cũ -> mới, trái sang phải
 }
 function renderGrades(){
-  const qsAll=quarterList(profileToday(),12);
-  if(!gpQuarter||!qsAll.some(q=>q.key===gpQuarter))gpQuarter=qsAll[0].key;
-  const idx=qsAll.findIndex(q=>q.key===gpQuarter), q=qsAll[idx];
-  const rows=gradeRowsFor(q.key);
-  // Tóm tắt: số đã xếp loại (Tốt/Khá/TB/Kém) / tổng số phạm nhân trong danh sách, kèm số từng loại
+  const {all,qs}=gradeWindow(), rows=gradeRowsAll();
+  const box=document.getElementById('gradeBody'), foot=document.getElementById('gradeFoot');
+  if(!rows.length){box.innerHTML='<div class="tp-empty"><b>Chưa có hồ sơ nào.</b><br>Lưu hồ sơ phạm nhân để xếp loại.</div>';foot.hidden=true;return;}
+  foot.hidden=false;
+  // Ô đang chọn: giữ nguyên nếu còn hợp lệ; chưa có -> người đầu tiên xếp được ở quý mới nhất đang xem
+  const find=()=>{const r=gpSel&&rows.find(r=>profKey(r.p)===gpSel.pk), q=gpSel&&qs.find(q=>q.key===gpSel.q);return r&&q&&!r.cell(q).off?{r,q}:null;};
+  let cur=find();
+  if(!cur){
+    const lastQ=qs.find(q=>gpSel&&q.key===gpSel.q)||qs[qs.length-1], r=rows.find(r=>!r.cell(lastQ).off);
+    gpSel=r?{pk:profKey(r.p),q:lastQ.key}:null;cur=find();
+  }
+  const curQ=cur?cur.q:qs[qs.length-1];
+  // Tóm tắt quý đang chọn: số đã xếp loại / tổng số, kèm số từng loại
   const cnt={Tot:0,Kha:0,TB:0,Kem:0};
-  rows.forEach(r=>{if(!r.off&&cnt[r.g]!=null)cnt[r.g]++;});
+  rows.forEach(r=>{const c=r.cell(curQ);if(!c.off&&cnt[c.g]!=null)cnt[c.g]++;});
   const graded=cnt.Tot+cnt.Kha+cnt.TB+cnt.Kem;
-  const opt=(r,k,t)=>'<button type="button" class="gp-opt '+k+(r.g===k?' on':'')+'" aria-pressed="'+(r.g===k)+'" onclick="setTeamGrade('+r.i+',\''+k+'\')">'+t+'</button>';
-  let html='<div class="gp-q"><button type="button" class="gp-arrow" aria-label="Quý trước"'+(idx>=qsAll.length-1?' disabled':'')+' onclick="gpQuarter=\''+(qsAll[idx+1]||q).key+'\';renderGrades()">'
-    +'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg></button>'
-    +'<div class="gp-q-mid"><div class="gp-q-name">'+q.label+'</div><div class="gp-q-sub">'+fmtDate(q.start)+' – '+fmtDate(q.end)+'</div></div>'
-    +'<button type="button" class="gp-arrow" aria-label="Quý sau"'+(idx<=0?' disabled':'')+' onclick="gpQuarter=\''+(qsAll[idx-1]||q).key+'\';renderGrades()">'
-    +'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></button></div>'
-    +'<div class="gp-sum" id="gpSum"><b>'+graded+'/'+rows.length+'</b> phạm nhân được xếp loại: '
-    +cnt.Tot+' tốt; '+cnt.Kha+' khá; '+cnt.TB+' trung bình; '+cnt.Kem+' kém.</div>';
-  if(!rows.length)html+='<div class="tp-empty"><b>Chưa có hồ sơ nào.</b></div>';
-  html+=rows.map(r=>r.off
-    ?'<div class="gp-row off"><div class="gp-top"><span class="gp-name">'+escHtml(r.p.name)+'</span><span class="gp-note">'+r.off+'</span></div></div>'
-    :'<div class="gp-row"><div class="gp-top"><span class="gp-name">'+escHtml(r.p.name)+'</span><span class="gp-note'+(r.note.indexOf('Điều')>=0?' auto':'')+'">'+r.note+'</span></div>'
-      +'<div class="gp-opts" role="group" aria-label="Xếp loại '+escHtml(r.p.name)+'">'+opt(r,'Tot','Tốt')+opt(r,'Kha','Khá')+opt(r,'TB','TB')+opt(r,'Kem','Kém')+opt(r,'No','Chưa ĐK')+'</div></div>').join('');
-  document.getElementById('gradeBody').innerHTML=html;
+  const years=[];qs.forEach(q=>{const l=years[years.length-1];if(l&&l.y===q.y)l.n++;else years.push({y:q.y,n:1});});
+  const arrow=(dir,lbl,dis)=>'<button type="button" class="gp-arrow" aria-label="'+lbl+'"'+(dis?' disabled':'')+' onclick="gpMove('+dir+')">'+icon(dir>0?'back':'chev',18)+'</button>';
+  let html='<div class="gp-q">'+arrow(GP_STEP,'Các quý trước',gpBack+GP_SPAN>=all.length)
+    +'<div class="gp-q-mid"><div class="gp-q-name">'+(gpBack?'Quý '+qs[0].name+'/'+qs[0].y+' – '+qs[qs.length-1].name+'/'+qs[qs.length-1].y:'Tám quý gần nhất')+'</div>'
+    +'<div class="gp-q-sub">'+(gpBack?'Tám quý':'Quý '+qs[0].name+'/'+qs[0].y+' – Quý '+qs[qs.length-1].name+'/'+qs[qs.length-1].y)+'</div></div>'
+    +arrow(-GP_STEP,'Các quý sau',gpBack<=0)+'</div>'
+    +'<div class="gp-sum" id="gpSum">'+curQ.label+': <b>'+graded+'/'+rows.length+'</b> phạm nhân được xếp loại: '
+    +cnt.Tot+' tốt; '+cnt.Kha+' khá; '+cnt.TB+' trung bình; '+cnt.Kem+' kém.</div>'
+    +'<table class="qm" id="gradeTable"><thead><tr><th scope="col" rowspan="2" class="qm-n">Phạm nhân</th>'+years.map(y=>'<th scope="colgroup" colspan="'+y.n+'">'+y.y+'</th>').join('')+'</tr>'
+    +'<tr>'+qs.map(q=>'<th scope="col"'+(q.key===curQ.key?' class="on"':'')+' title="'+fmtDate(q.start)+' – '+fmtDate(q.end)+'">'+q.name+'</th>').join('')+'</tr></thead><tbody>'
+    +rows.map(r=>{
+      const on=cur&&r===cur.r;
+      return '<tr class="'+(on?'on':'')+(r.done?' out':'')+'"><th scope="row"><button type="button" onclick="openProfDetail('+r.i+')">'+escHtml(r.p.name)+'</button></th>'
+        +qs.map(q=>{
+          const c=r.cell(q), nm=escHtml(r.p.name)+', '+q.label+': ';
+          if(c.off)return '<td><button type="button" class="qc na" disabled title="'+escHtml(c.off)+'" aria-label="'+nm+escHtml(c.off)+'">–</button></td>';
+          const sel=on&&q.key===cur.q.key, def=!c.manual&&c.note==='Mặc định Khá';
+          return '<td><button type="button" class="qc '+c.g+(def?' def':'')+(sel?' cur':'')+'" data-i="'+r.i+'" data-q="'+q.key+'" onclick="gpPick('+r.i+',\''+q.key+'\')" title="'+(c.note||q.label)+'" aria-pressed="'+!!sel+'" aria-label="'+nm+(GRADE_SHORT[c.g]||c.g)+(def?' (mặc định)':'')+'">'+GP_NAME[c.g]+'</button></td>';
+        }).join('')+'</tr>';
+    }).join('')+'</tbody></table>'
+    +'<div class="qm-lg"><span><i class="qc Kha def" style="height:14px"></i>Mặc định Khá, chưa ghi nhận</span><span><i class="qc na" style="height:14px"></i>Không xếp loại</span></div>';
+  rows.filter(r=>r.miss==='arrival').forEach(r=>{
+    html+='<div class="gp-miss"><span><b>'+escHtml(r.p.name)+'</b>Thiếu ngày đến trại nên chưa xếp loại</span><button type="button" onclick="openArrival('+r.i+')">Nhập</button></div>';});
+  rows.filter(r=>r.miss==='old').forEach(r=>{
+    html+='<div class="gp-miss"><span><b>'+escHtml(r.p.name)+'</b>Hồ sơ cũ chưa có dữ liệu chi tiết: mở lại, tính án rồi lưu lại</span></div>';});
+  box.innerHTML=html;
+  // Khung chọn loại + nút chung
+  let ed='<div class="gp-ed"><div class="gp-top"><span class="gp-name">Chưa có ai xếp loại được ở quý này</span></div></div>';
+  if(cur){
+    const c=cur.r.cell(cur.q);
+    ed='<div class="gp-ed" id="gpEdit"><div class="gp-top"><span class="gp-name">'+escHtml(cur.r.p.name)+' · '+cur.q.label+'</span><span class="gp-note'+(c.note.indexOf('Điều')>=0?' auto':'')+'">'+(c.note||gradeStreakText(cur.r.p))+'</span></div>'
+      +'<div class="gp-opts" role="group" aria-label="Xếp loại '+escHtml(cur.r.p.name)+', '+cur.q.label+'">'
+      +[['Tot','Tốt'],['Kha','Khá'],['TB','TB'],['Kem','Kém'],['No','Chưa ĐK']].map(([k,t])=>'<button type="button" class="gp-opt '+k+(c.g===k?' on':'')+'" aria-pressed="'+(c.g===k)+'" onclick="gpSet(\''+k+'\')">'+t+'</button>').join('')+'</div></div>';
+  }
+  const left=rows.filter(r=>{const c=r.cell(curQ);return !c.off&&!c.manual&&c.note==='Mặc định Khá';}).length;
+  foot.innerHTML=ed+'<div class="rv-actions"><button type="button" class="modal-btn ghost" onclick="printGrades()">In bảng xếp loại</button>'
+    +'<button type="button" class="modal-btn close" id="gpAllKha"'+(left?'':' disabled style="opacity:.45"')+' onclick="gpAllKha()">'+(left?'Ghi nhận Khá ('+left+')':'Đã ghi nhận đủ')+'</button></div>';
 }
-function setTeamGrade(i,g){
-  const list=loadProfiles(), p=list[i];
-  if(!p||!p.data)return;
-  p.data.grades=p.data.grades||{};
-  p.data.grades[gpQuarter]=g;
+function gradeStreakText(p){
+  const a=parseStrictDateText(p.data&&p.data.arrival);if(!a)return '';
+  const t=profileToday();return gradeStats(completedQuarters(a,t),profileGradeFn(p.data,a,t)).adj+' quý Khá liên tục';
+}
+function gpKeep(fn){const sc=document.getElementById('gradeScroll'),top=sc.scrollTop;fn();sc.scrollTop=top;}
+function gpMove(n){gpBack+=n;if(gpSel)gpSel=null;renderGrades();}
+function gpPick(i,q){const p=loadProfiles()[i];if(!p)return;gpSel={pk:profKey(p),q};gpKeep(renderGrades);}
+// Chọn loại cho ô đang chọn, rồi chuyển sang người kế tiếp ở cùng quý để nhập nhanh cả đội
+function gpSet(g){
+  if(!gpSel)return;
+  const i=loadProfiles().findIndex(p=>profKey(p)===gpSel.pk);
+  if(i<0)return;
+  setProfileGrades([i],gpSel.q,g);
+  const q=gradeWindow().qs.find(q=>q.key===gpSel.q), rows=gradeRowsAll(), k=rows.findIndex(r=>profKey(r.p)===gpSel.pk);
+  const nx=rows.slice(k+1).find(r=>!r.cell(q).off);
+  if(nx)gpSel={pk:profKey(nx.p),q:q.key};
+  gpKeep(renderGrades);
+  const c=document.querySelector('#gradeTable .qc.cur');if(c)c.scrollIntoView({block:'nearest'});
+}
+// Ghi xếp loại một quý cho các hồ sơ (chỉ số trong mảng lưu trữ)
+function setProfileGrades(idx,qk,g){
+  const list=loadProfiles();let n=0;
+  idx.forEach(i=>{
+    const p=list[i];if(!p||!p.data)return;
+    p.data.grades=p.data.grades||{};p.data.grades[qk]=g;n++;
+    // Đang mở đúng phạm nhân này trên trang giảm án -> đồng bộ luôn
+    if(typeof rmCtx!=='undefined'&&rmCtx&&prisonerKey(p.name,p.arrestDate)===rmCtx.key)quarterGrades[qk]=g;
+  });
+  if(n)persistProfiles(list);
+  return n;
+}
+// Ghi nhận Khá cho mọi người còn ở mức mặc định của quý đang chọn (không đụng tới quý đã chọn tay, quý tự xếp Kém/Trung bình)
+function gpAllKha(){
+  const {qs}=gradeWindow(), q=qs.find(q=>gpSel&&q.key===gpSel.q)||qs[qs.length-1];
+  const idx=gradeRowsAll().filter(r=>{const c=r.cell(q);return !c.off&&!c.manual&&c.note==='Mặc định Khá';}).map(r=>r.i);
+  if(!idx.length)return;
+  askConfirm('Ghi nhận loại Khá '+q.label+' cho '+idx.length+' người chưa được xếp loại?','Ghi nhận',()=>{setProfileGrades(idx,q.key,'Kha');gpKeep(renderGrades);});
+}
+function printGrades(){
+  const {qs}=gradeWindow(), rows=gradeRowsAll();
+  if(!rows.length)return;
+  openPrintInfo(()=>{
+    const body='<table class="pr-table"><thead><tr><th>STT</th><th>Họ và tên</th>'+qs.map(q=>'<th>'+q.name+'/'+q.y+'</th>').join('')+'<th>Quý Khá liên tục</th></tr></thead><tbody>'
+      +rows.map((r,k)=>'<tr><td class="c">'+(k+1)+'</td><td>'+escHtml(r.p.name)+'</td>'+qs.map(q=>{const c=r.cell(q);return '<td class="c">'+(c.off?'–':(GP_NAME[c.g]==='–'?'Chưa ĐK':GP_NAME[c.g]))+'</td>';}).join('')
+        +'<td class="c">'+(gradeStreakText(r.p).replace(/ quý.*/,'')||'–')+'</td></tr>').join('')+'</tbody></table>';
+    printDoc('BẢNG XẾP LOẠI THI ĐUA CHẤP HÀNH ÁN PHẠT TÙ','Từ '+qs[0].label+' đến '+qs[qs.length-1].label+' · Tổng số: '+rows.length+' phạm nhân',body,true);
+  });
+}
+
+// ===== NHẬP NGÀY ĐẾN TRẠI cho hồ sơ còn thiếu =====
+let arrivalKey=null;
+function openArrival(i){
+  const p=loadProfiles()[i];if(!p||!p.data)return;
+  arrivalKey=profKey(p);
+  document.getElementById('arrivalTitle').textContent='Ngày đến trại: '+p.name;
+  const inp=document.getElementById('arrivalInput');
+  inp.value=p.data.arrival||'';
+  clearFieldErrors(document.getElementById('arrivalField'));dateAdjustNote(inp,'');toggleClearBtn(inp);
+  document.getElementById('arrivalNote').textContent='Ngày bắt '+p.arrestDate+'. Quý được xếp loại tính từ ngày đến trại (Điều 21 Nghị định 170/2026/NĐ-CP).';
+  document.getElementById('arrivalOverlay').style.display='flex';
+  setTimeout(()=>{try{inp.focus();}catch(e){}},120);
+}
+function closeArrival(){document.getElementById('arrivalOverlay').style.display='none';arrivalKey=null;}
+function saveArrival(){
+  const inp=document.getElementById('arrivalInput');
+  expandYearOnBlur(inp);
+  clearFieldErrors(document.getElementById('arrivalField'));
+  const list=loadProfiles(), p=list.find(x=>profKey(x)===arrivalKey);
+  if(!p||!p.data)return closeArrival();
+  const d=parseStrictDateText(inp.value), a=parseVnDate(p.arrestDate), t=profileToday();
+  if(!d)return fieldError(['arrivalInput'],'Nhập đủ ngày/tháng/năm và là ngày có thật, ví dụ 05/11/2024.');
+  if(a&&d<a)return fieldError(['arrivalInput'],'Ngày đến trại không được trước ngày bắt ('+p.arrestDate+').');
+  if(d>t)return fieldError(['arrivalInput'],'Ngày đến trại không được sau hôm nay ('+fmtDate(t)+').');
+  p.data.arrival=fmtDate(d);
   persistProfiles(list);
-  // Đang mở đúng phạm nhân này trên trang giảm án -> đồng bộ luôn
-  if(typeof rmCtx!=='undefined'&&rmCtx&&prisonerKey(p.name,p.arrestDate)===rmCtx.key)quarterGrades[gpQuarter]=g;
-  const sc=document.getElementById('gradeScroll'), top=sc.scrollTop;
-  renderGrades();
-  sc.scrollTop=top;
+  // Đang mở đúng phạm nhân này ở trang giảm án -> đồng bộ để lần lưu sau không ghi đè ngày cũ
+  if(rmCtx&&prisonerKey(p.name,p.arrestDate)===rmCtx.key){rmCtx.arrival=p.data.arrival;const el=document.getElementById('rmArrival');if(el)el.value=p.data.arrival;}
+  closeArrival();
+  if(document.getElementById('gradeOverlay').style.display==='flex')gpKeep(renderGrades);
+  if(document.getElementById('profilesOverlay').style.display==='flex')renderProfiles();
 }

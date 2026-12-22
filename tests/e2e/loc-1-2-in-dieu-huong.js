@@ -43,19 +43,14 @@ const file='file://'+path.resolve(process.argv[2]);
   ok(new Date(kD[2],kD[1]-1,kD[0])>new Date(2026,11,19),
      'Hồ sơ có thời gian trốn: mốc 1/2 bị dời sau hôm nay ('+kM+')');
 
-  // ===== 1. Ô "Danh sách đã chấp hành 1/2" ở Tổng quan đội =====
+  // ===== 1. Ô "Đã chấp hành 1/2" ở Tổng quan đội =====
   await pg.click('#bottomNav .bn-item[data-k="team"]');await pg.waitForTimeout(600);
-  const T=await ev(()=>{const ts=[...document.querySelectorAll('#teamBody .tp-stats>.tp-stat')],h=document.getElementById('tpHalfTile'),g=document.querySelector('#teamBody .tp-stats').getBoundingClientRect(),
-      hr=h.getBoundingClientRect(),cs=getComputedStyle(h),c0=getComputedStyle(ts[0]);
-    return {n:ts.length,last:ts[4]===h,cls:h.className,l:h.querySelector('.tp-stat-l').textContent,v:h.querySelector('.tp-stat-v').firstChild.textContent,
-      sm:h.querySelector('.tp-stat-v small').textContent,exp:h.getAttribute('aria-expanded'),full:Math.abs(hr.width-g.width)<1,
-      same:cs.borderRadius===c0.borderRadius&&cs.minHeight===c0.minHeight&&getComputedStyle(h.querySelector('.tp-stat-l')).fontSize===getComputedStyle(ts[0].querySelector('.tp-stat-l')).fontSize
-        &&getComputedStyle(h.querySelector('.tp-stat-v')).fontSize===getComputedStyle(ts[0].querySelector('.tp-stat-v')).fontSize,
-      panel:document.getElementById('tpHalfWrap').classList.contains('open'),inert:document.getElementById('tpHalf').hasAttribute('inert'),
+  const T=await ev(()=>{const ts=[...document.querySelectorAll('#teamBody .tp-stats>.tp-stat')],h=document.getElementById('tpHalfTile');
+    return {n:ts.length,last:ts[3]===h,l:h.querySelector('.tp-stat-l').textContent,v:h.querySelector('.tp-stat-v').textContent,dang:ts[0].querySelector('.tp-stat-v').textContent,
+      exp:h.getAttribute('aria-expanded'),panel:document.getElementById('tpHalfWrap').classList.contains('open'),inert:document.getElementById('tpHalf').hasAttribute('inert'),
       ph:Math.round(document.getElementById('tpHalfWrap').getBoundingClientRect().height),filter:!!document.querySelector('.tp-filter,.tp-filter-btn'),
       soonH:(document.getElementById('tpSoon')||{}).textContent,soonCls:(document.getElementById('tpSoon')||{}).className};});
-  ok(T.n===5&&T.last&&T.cls.includes('wide')&&T.full&&T.l==='Danh sách đã chấp hành 1/2'&&T.v==='5','Tổng quan: thêm ô thứ 5 “Danh sách đã chấp hành 1/2” rộng hết hàng dưới 4 ô, số 5');
-  ok(T.same&&T.sm==='phạm nhân đã qua mốc 1/2 mức án','  Cùng kiểu với 4 ô số liệu (bo góc, cỡ chữ nhãn và số, chiều cao)');
+  ok(T.n===4&&T.last&&T.l==='Đã chấp hành 1/2'&&T.v==='4'&&T.dang==='7','Tổng quan: 4 ô số liệu, ô “Đã chấp hành 1/2” ghi 4 (không tính người đã hết án), đang chấp hành 7');
   ok(T.exp==='false'&&!T.panel&&T.inert&&T.ph===0,'  Mặc định thu gọn (cao 0, không bấm/Tab vào được)');
   ok(!T.filter&&T.soonH==='Sắp hết án (60 ngày tới) và đã đến hạn'&&T.soonCls.includes('tp-h'),'  Bỏ nút lọc; phần “Sắp hết án” trở lại như trước');
   // Bấm ô: không dựng lại trang (cùng phần tử), không chạy lại hiệu ứng hiện lần lượt của các ô -> không chớp nháy
@@ -73,23 +68,23 @@ const file='file://'+path.resolve(process.argv[2]);
       inert:p.hasAttribute('inert'),hgt:Math.round(w.getBoundingClientRect().height),ph:Math.round(p.getBoundingClientRect().height),
       chev:getComputedStyle(h.querySelector('.tp-stat-chev')).transform,note:p.querySelector('.tp-list-note').textContent,
       btn:p.querySelector('.tp-head-btn').textContent.trim(),print:!!document.querySelector('.tp-print'),
-      soon:[...document.querySelectorAll('#teamBody > .tp-item .tp-item-name')].map(x=>x.textContent).join(',')};});
-  ok(O.exp==='true'&&O.ctl==='tpHalf'&&O.after&&!O.inert&&O.hgt>=O.ph&&O.ph>100,'  Danh sách hiện ngay bên dưới 4+1 ô số liệu, đủ chiều cao');
+      soon:[...document.querySelectorAll('#tpSoon ~ .tp-item .tp-item-name')].map(x=>x.textContent).join(',')};});
+  ok(O.exp==='true'&&O.ctl==='tpHalf'&&O.after&&!O.inert&&O.hgt>=O.ph&&O.ph>100,'  Danh sách hiện ngay bên dưới các ô số liệu, đủ chiều cao');
   ok(O.chev!=='none'&&O.note==='Tính đến ngày 19/12/2026','  Mũi tên lật lên; dòng ghi chú chỉ còn “Tính đến ngày 19/12/2026”');
   ok(O.btn==='Ngày xét'&&!O.print,'  Nút “In danh sách” đổi thành “Ngày xét”');
   ok(O.soon==='Nguyễn Văn A,Vũ Văn H','  Danh sách Sắp hết án bên dưới không đổi');
   const L=await ev(()=>[...document.querySelectorAll('#tpHalf .tp-item')].map(x=>({n:x.querySelector('.tp-item-name').textContent,
     sub:[...x.querySelectorAll('.tp-item-sub')].map(y=>y.textContent).join(' | '),pill:(x.querySelector('.tp-pill')||{}).textContent||'',pc:(x.querySelector('.tp-pill')||{}).className||''})));
-  ok(L.map(x=>x.n).join(',')==='Nguyễn Văn A,Vũ Văn H,Đỗ Văn G,Trần Văn B,Phạm Văn D','  Đúng 5 người, xếp theo ngày đạt mốc 1/2 — '+L.map(x=>x.n).join(', '));
-  ok(L.find(x=>x.n==='Phạm Văn D').sub==='Đạt 1/2 ngày 19/12/2026 | Hết án 19/12/2028','  Đạt mốc 1/2 đúng hôm nay: có trong danh sách (2 dòng: ngày đạt 1/2, ngày hết án)');
+  ok(L.map(x=>x.n).join(',')==='Vũ Văn H,Đỗ Văn G,Trần Văn B,Phạm Văn D','  Đúng 4 người đang chấp hành án, xếp theo ngày đạt mốc 1/2 — '+L.map(x=>x.n).join(', '));
+  ok(L.find(x=>x.n==='Phạm Văn D').sub==='Đạt 1/2: 19/12/2026 | Hết án: 19/12/2028','  Đạt mốc 1/2 đúng hôm nay: có trong danh sách (2 dòng: ngày đạt 1/2, ngày hết án)');
   ok(!L.some(x=>x.n==='Hoàng Văn E'||x.n==='Lê Văn C'||x.n==='Bùi Văn K'),'  Chưa đạt (mốc 1/2 ngày mai, năm 2028, bị dời do trốn): không có trong danh sách');
-  ok(L.find(x=>x.n==='Nguyễn Văn A').pill==='Đã hết án'&&L.find(x=>x.n==='Nguyễn Văn A').pc.includes('red'),'  Người đã hết án: nhãn đỏ “Đã hết án”');
+  ok(!L.some(x=>x.n==='Nguyễn Văn A'),'  Người đã hết án (Nguyễn Văn A) không còn trong danh sách');
   ok(L.find(x=>x.n==='Đỗ Văn G').pill==='Còn 11 tháng 12 ngày'&&L.find(x=>x.n==='Trần Văn B').pill==='Còn 3 năm 2 tháng'&&L.find(x=>x.n==='Phạm Văn D').pill==='Còn 2 năm'
      &&L.find(x=>x.n==='Trần Văn B').pc.includes('green')
      &&L.find(x=>x.n==='Vũ Văn H').pill==='Còn 22 ngày','  Nhãn thời gian còn lại gọn (tối đa 2 đơn vị, bỏ đơn vị 0; ≤ 60 ngày đếm như danh sách Sắp hết án) — '+L.map(x=>x.pill).join(' / '));
-  ok(L.find(x=>x.n==='Đỗ Văn G').sub.startsWith('Đạt 1/2 ngày 01/12/2025'),'  Có tạm giam 6 tháng: mốc 1/2 sớm hơn 6 tháng (01/12/2025)');
+  ok(L.find(x=>x.n==='Đỗ Văn G').sub.startsWith('Đạt 1/2: 01/12/2025'),'  Có tạm giam 6 tháng: mốc 1/2 sớm hơn 6 tháng (01/12/2025)');
   // Đối chiếu với hàm tính: mốc 1/2 của từng hồ sơ = kết quả tính lại theo hôm nay
-  const X=await ev(()=>{const t=profileToday();return refreshProfiles().map(p=>{const r=liveProfileCompute(p,t);return {n:p.name,same:fmtDate(r.m50)===p.m50,reached:r.m50<=t};});});
+  const X=await ev(()=>{const t=profileToday();return refreshProfiles().map(p=>{const r=liveProfileCompute(p,t);return {n:p.name,same:fmtDate(r.m50)===p.m50,reached:r.m50<=t&&r.releaseDate>=t};});});
   ok(X.every(x=>x.same)&&X.filter(x=>x.reached).map(x=>x.n).sort().join()===L.map(x=>x.n).sort().join(),'  Danh sách trùng khớp mốc 1/2 tính lại bằng hàm tính án (8/8 hồ sơ)');
   // Bấm vào một người: mở chi tiết hồ sơ
   await ev(()=>[...document.querySelectorAll('#tpHalf .tp-item')].find(x=>x.textContent.includes('Trần Văn B')).click());await pg.waitForTimeout(300);
@@ -107,51 +102,51 @@ const file='file://'+path.resolve(process.argv[2]);
       title:document.getElementById('halfDateTitle').textContent,lbl:o.querySelector('label').textContent,v:document.getElementById('halfDateInput').value,
       inpCls:document.getElementById('halfDateInput').className===document.getElementById('rvDateInput').className,
       btns:[...o.querySelectorAll('.modal-btn')].map(b=>b.textContent+':'+b.className).join(),note:document.getElementById('halfDateNote').textContent};});
-  ok(HD.vis&&HD.z==='2100'&&HD.box&&HD.inpCls&&HD.lbl==='Ngày xét'&&HD.btns==='Hủy:modal-btn ghost,Lưu:modal-btn close','Bấm “Ngày xét”: mở popup cùng cấu trúc popup sửa ngày xét đợt (ô Ngày xét, Hủy, Lưu)');
-  ok(HD.title==='Ngày xét danh sách đã chấp hành 1/2'&&HD.v==='19/12/2026'&&HD.note.includes('tính đến hôm nay (19/12/2026)'),'  Mặc định là hôm nay, có ghi chú cách dùng');
+  ok(HD.vis&&HD.z==='2100'&&HD.box&&HD.inpCls&&HD.lbl==='Ngày cần xem'&&HD.btns==='Hủy:modal-btn ghost,Lưu:modal-btn close','Bấm “Ngày xét”: mở popup cùng cấu trúc popup sửa ngày xét đợt (ô nhập ngày, Hủy, Lưu)');
+  ok(HD.title==='Xem đội vào ngày'&&HD.v==='19/12/2026'&&HD.note.includes('về hôm nay (19/12/2026)'),'  Mặc định là hôm nay, có ghi chú cách dùng');
   // ngày không có thật / trước hôm nay -> báo lỗi tại ô, popup vẫn mở
   await pg.fill('#halfDateInput','31/02/2027');
   ok((await ev(()=>document.getElementById('halfDateInput').value))==='28/02/2027','  Ngày không có thật (31/02/2027) tự chỉnh về 28/02/2027 như các ô ngày khác');
   await pg.fill('#halfDateInput','20/12');await pg.click('#halfDateOverlay .modal-btn.close');await pg.waitForTimeout(150);
   let E=await ev(()=>({vis:getComputedStyle(document.getElementById('halfDateOverlay')).display==='flex',t:document.getElementById('halfDateField').textContent}));
-  ok(E.vis&&E.t.includes('Ngày xét chưa đúng'),'  Nhập thiếu (20/12): báo lỗi tại ô, không lưu');
+  ok(E.vis&&E.t.includes('Ngày chưa đúng'),'  Nhập thiếu (20/12): báo lỗi tại ô, không lưu');
   await pg.fill('#halfDateInput','18/12/2026');await pg.click('#halfDateOverlay .modal-btn.close');await pg.waitForTimeout(150);
   E=await ev(()=>({vis:getComputedStyle(document.getElementById('halfDateOverlay')).display==='flex',t:document.getElementById('halfDateField').textContent}));
   ok(E.vis&&E.t.includes('không được trước hôm nay (19/12/2026)'),'  Ngày trước hôm nay: báo lỗi, không lưu');
   // Hủy: không đổi
   await pg.fill('#halfDateInput','01/01/2030');await pg.click('#halfDateOverlay .modal-btn.ghost');await pg.waitForTimeout(150);
   let H=await half();
-  ok(!(await vis('halfDateOverlay'))&&H.note==='Tính đến ngày 19/12/2026'&&H.n==='5','  Bấm Hủy: giữ nguyên ngày 19/12/2026, 5 người');
+  ok(!(await vis('halfDateOverlay'))&&H.note==='Tính đến ngày 19/12/2026'&&H.n==='4','  Bấm Hủy: giữ nguyên ngày 19/12/2026, 4 người');
   // Lưu 20/12/2026 (gõ số liền như ô ngày bắt): Hoàng Văn E đạt 1/2 đúng ngày đó
   await pg.click('#tpHalfDateBtn');await pg.waitForTimeout(150);
   await pg.fill('#halfDateInput','');await pg.type('#halfDateInput','20122026');
   ok((await ev(()=>document.getElementById('halfDateInput').value))==='20/12/2026','  Gõ “20122026” tự thành 20/12/2026 như ô ngày bắt');
   await pg.click('#halfDateOverlay .modal-btn.close');await pg.waitForTimeout(500);
   H=await half();
-  ok(!(await vis('halfDateOverlay'))&&H.open&&H.note==='Tính đến ngày 20/12/2026'&&H.n==='6'&&H.L.map(x=>x.n).join(',')==='Nguyễn Văn A,Vũ Văn H,Đỗ Văn G,Trần Văn B,Phạm Văn D,Hoàng Văn E',
-     'Lưu ngày xét 20/12/2026: danh sách tính lại — thêm Hoàng Văn E (đạt 1/2 ngày 20/12/2026), ô ghi 6');
-  ok(H.L.find(x=>x.n==='Vũ Văn H').pill==='Còn 21 ngày'&&H.L.find(x=>x.n==='Phạm Văn D').pill.startsWith('Còn 1 năm 11 tháng')&&H.L.find(x=>x.n==='Hoàng Văn E').sub==='Đạt 1/2 ngày 20/12/2026 | Hết án 20/12/2028',
+  ok(!(await vis('halfDateOverlay'))&&H.open&&H.note==='Tính đến ngày 20/12/2026'&&H.n==='5'&&H.L.map(x=>x.n).join(',')==='Vũ Văn H,Đỗ Văn G,Trần Văn B,Phạm Văn D,Hoàng Văn E',
+     'Lưu ngày xét 20/12/2026: danh sách tính lại — thêm Hoàng Văn E (đạt 1/2 ngày 20/12/2026), ô ghi 5');
+  ok(H.L.find(x=>x.n==='Vũ Văn H').pill==='Còn 21 ngày'&&H.L.find(x=>x.n==='Phạm Văn D').pill.startsWith('Còn 1 năm 11 tháng')&&H.L.find(x=>x.n==='Hoàng Văn E').sub==='Đạt 1/2: 20/12/2026 | Hết án: 20/12/2028',
      '  Thời gian còn lại tính đến ngày xét — '+H.L.map(x=>x.pill).join(' / '));
-  ok((await ev(()=>localStorage.getItem('prison_half_date')))==='20/12/2026'&&(await ev(()=>document.getElementById('tpHalf').classList.contains('tp-swap'))),'  Ngày xét được ghi nhớ trên máy; các dòng hiện dần sau khi tính lại');
+  const DN=await ev(()=>({t:document.getElementById('teamDate').textContent,b:document.getElementById('tlDateBtn').textContent,r:document.getElementById('tlRange').value,sw:document.getElementById('tpHalf').classList.contains('tp-swap')}));
+  ok(DN.t==='(ngày 20/12/2026)'&&DN.b==='20/12/2026'&&DN.r==='1'&&DN.sw,'  Cả trang theo cùng một ngày: tiêu đề, dòng thời gian, thanh kéo; các dòng hiện dần sau khi tính lại');
   // Xem trước một ngày xa hơn: người bị dời mốc vì trốn cũng vào danh sách khi tới mốc
   const kM2=await ev(()=>loadProfiles().find(p=>p.name==='Bùi Văn K').m50);
   await pg.click('#tpHalfDateBtn');await pg.waitForTimeout(150);await pg.fill('#halfDateInput',kM2);await pg.click('#halfDateOverlay .modal-btn.close');await pg.waitForTimeout(400);
   H=await half();
-  ok(H.L.some(x=>x.n==='Bùi Văn K'&&x.sub.startsWith('Đạt 1/2 ngày '+kM2))&&!H.L.some(x=>x.n==='Lê Văn C'),'  Ngày xét '+kM2+' (mốc 1/2 của người có thời gian trốn): người đó vào danh sách, người mốc 2028 thì chưa');
+  ok(H.L.some(x=>x.n==='Bùi Văn K'&&x.sub.startsWith('Đạt 1/2: '+kM2))&&!H.L.some(x=>x.n==='Lê Văn C'),'  Ngày xét '+kM2+' (mốc 1/2 của người có thời gian trốn): người đó vào danh sách; người mốc 2028 thì chưa');
+  await ev(()=>setTeamDate(new Date(2027,0,11)));H=await half();
+  ok(!H.L.some(x=>x.n==='Vũ Văn H')&&(await ev(()=>document.querySelector('.tp-stat-v[data-n="dang"]').textContent))==='6','  Xem ngày 11/01/2027: người hết án 10/01/2027 không còn trong danh sách, đang chấp hành còn 6');
   // Escape đóng popup
   await pg.click('#tpHalfDateBtn');await pg.waitForTimeout(150);await pg.keyboard.press('Escape');await pg.waitForTimeout(100);
   ok(!(await vis('halfDateOverlay')),'  Phím Esc đóng popup Ngày xét');
-  // Đóng rồi mở lại Tổng quan: giữ ngày xét
+  // Đóng rồi mở lại Tổng quan: về hôm nay (tránh đọc nhầm số liệu của ngày khác)
   await ev(()=>{closeTeam();});await pg.click('#bottomNav .bn-item[data-k="team"]');await pg.waitForTimeout(600);
-  ok((await half()).note==='Tính đến ngày '+kM2,'Đóng rồi mở lại Tổng quan: giữ ngày xét đã lưu');
+  H=await half();ok(H.note==='Tính đến ngày 19/12/2026'&&H.n==='4','Đóng rồi mở lại Tổng quan: về hôm nay');
+  await ev(()=>tlSlide(100));await pg.waitForTimeout(150);
   // Để trống rồi Lưu: về hôm nay
   await pg.click('#tpHalfDateBtn');await pg.waitForTimeout(150);await pg.fill('#halfDateInput','');await pg.click('#halfDateOverlay .modal-btn.close');await pg.waitForTimeout(400);
   H=await half();
-  ok(H.note==='Tính đến ngày 19/12/2026'&&H.n==='5'&&(await ev(()=>localStorage.getItem('prison_half_date')))===null,'Để trống rồi bấm Lưu: về tính đến hôm nay, 5 người');
-  // Ngày xét đã lưu nhưng nay đã qua: tự về hôm nay
-  await ev(()=>{localStorage.setItem('prison_half_date','18/12/2026');renderTeam();});
-  ok((await half()).note==='Tính đến ngày 19/12/2026'&&(await ev(()=>localStorage.getItem('prison_half_date')))===null,'Ngày xét đã lưu nay đã qua: tự về hôm nay');
-
+  ok(H.note==='Tính đến ngày 19/12/2026'&&H.n==='4','Để trống rồi bấm Lưu: về tính đến hôm nay, 4 người');
   // Thẻ "Hết án ≤ 30 ngày" vẫn cuộn tới phần Sắp hết án như trước
   await ev(()=>document.querySelector('.tp-stat.red').click());await pg.waitForTimeout(700);
   ok(await ev(()=>{const r=document.getElementById('tpSoon').getBoundingClientRect(),sr=document.getElementById('teamScroll').getBoundingClientRect();return r.top>=sr.top-2&&r.top<sr.bottom-40;}),
@@ -170,12 +165,12 @@ const file='file://'+path.resolve(process.argv[2]);
   await pg.click('#tpHalfTile');await pg.waitForTimeout(450);
   let N=await ev(()=>{const h=document.getElementById('tpHalfTile');
     return {dis:h.disabled,v:h.querySelector('.tp-stat-v').textContent,t:document.getElementById('tpHalf').textContent,btn:!!document.getElementById('tpHalfDateBtn')};});
-  ok(!N.dis&&N.v==='0chưa có phạm nhân nào'&&N.t.includes('Chưa có phạm nhân nào đạt mốc 1/2 mức án tính đến ngày 19/12/2026.')&&N.btn,
+  ok(!N.dis&&N.v==='0'&&N.t.includes('Chưa có phạm nhân nào đạt mốc 1/2 mức án tính đến ngày 19/12/2026.')&&N.btn,
      'Chưa ai đạt 1/2: ô ghi 0, vẫn mở được, báo trống và có nút Ngày xét');
   await pg.click('#tpHalfDateBtn');await pg.waitForTimeout(150);await pg.fill('#halfDateInput','20/12/2026');await pg.click('#halfDateOverlay .modal-btn.close');await pg.waitForTimeout(400);
   H=await half();
   ok(H.n==='1'&&H.L.map(x=>x.n).join()==='Hoàng Văn E','  Chọn ngày xét 20/12/2026: có 1 người (Hoàng Văn E)');
-  await ev(()=>{localStorage.removeItem('prison_half_date');persistProfiles(JSON.parse(window.__bak));renderTeam();});
+  await ev(()=>{tlAt=null;persistProfiles(JSON.parse(window.__bak));renderTeam();});
   ok((await ev(()=>refreshProfiles().length))===8,'  (khôi phục 8 hồ sơ mẫu)');
 
   // ===== 3. In ổn định trên mọi trình duyệt =====
@@ -238,7 +233,7 @@ const file='file://'+path.resolve(process.argv[2]);
      'Trên đầu trang không còn mép thẻ phía sau nhô ra');
   await pg.click('#bottomNav .bn-item[data-k="team"]');await pg.waitForTimeout(60);
   let I=await ind();
-  ok(I.i==='1'&&I.jelly&&I.on==='team'&&I.cur==='team'&&I.tf.includes('transform'),'Bấm Tổng quan: viên nền trượt tới mục 2 (co giãn), mục được chọn đúng');
+  ok(I.i==='0'&&I.jelly&&I.on==='team'&&I.cur==='team'&&I.tf.includes('transform'),'Bấm Tổng quan: viên nền trượt tới mục 1 (co giãn), mục được chọn đúng');
   ok((await cls('teamOverlay')).includes('nav-up'),'  Từ màn hình Tính án: trang Tổng quan trồi lên');
   ok(await ev(()=>document.querySelector('#bottomNav .bn-item[data-k="team"]').classList.contains('tap')),'  Chạm vào mục: có gợn sóng');
   ok((await cls('teamOverlay')).includes('nav-stagger'),'  Nội dung hiện lần lượt khi vừa mở trang');
@@ -257,7 +252,7 @@ const file='file://'+path.resolve(process.argv[2]);
   await pg.waitForTimeout(600);
   ok((await disp('teamOverlay'))==='none'&&!(await cls('teamOverlay')).includes('nav-')&&!(await cls('profilesOverlay')).includes('nav-bgoff')&&(await vis('profilesOverlay')),
      '  Xong hiệu ứng: trang cũ ẩn hẳn, trang mới có nền tối bình thường');
-  I=await ind();ok(I.i==='2'&&I.on==='profiles','  Viên nền ở mục Hồ sơ');
+  I=await ind();ok(I.i==='1'&&I.on==='profiles','  Viên nền ở mục Hồ sơ');
   await pg.click('#bottomNav .bn-item[data-k="team"]');await pg.waitForTimeout(60);
   ok((await cls('teamOverlay')).includes('nav-l')&&(await cls('profilesOverlay')).includes('nav-xr')&&(await cls('profilesOverlay')).includes('nav-bgoff'),
      'Hồ sơ → Tổng quan: thẻ trên cùng trượt ra phải, để lộ thẻ phía sau');
@@ -266,7 +261,7 @@ const file='file://'+path.resolve(process.argv[2]);
         &&m.getAnimations().some(x=>x.animationName==='navFromBack');}),'  Thẻ trượt ra nằm trên (z 991), thẻ phía sau nhô lên từ chồng và sáng dần');
   await pg.waitForTimeout(600);
   await ev(()=>document.querySelector('.tp-stat').click());await pg.waitForTimeout(60);   // thẻ "Hồ sơ quản lý" -> goNav('profiles')
-  ok((await cls('profilesOverlay')).includes('nav-r')&&(await ind()).i==='2','Mở trang từ thẻ trong Tổng quan: cũng có hiệu ứng, viên nền theo đúng mục');
+  ok((await cls('profilesOverlay')).includes('nav-r')&&(await ind()).i==='1','Mở trang từ thẻ trong Tổng quan: cũng có hiệu ứng, viên nền theo đúng mục');
   await pg.waitForTimeout(600);
   await pg.click('#bottomNav .bn-item[data-k="review"]');await pg.waitForTimeout(600);
   ok((await vis('reviewOverlay'))&&!(await vis('profilesOverlay'))&&(await ind()).i==='4','Hồ sơ → Xét giảm: chỉ còn trang Xét giảm');
@@ -280,13 +275,13 @@ const file='file://'+path.resolve(process.argv[2]);
   await pg.click('#bottomNav .bn-item[data-k="team"]');await pg.waitForTimeout(500);
   ok((await disp('teamOverlay'))==='flex'&&(await ind()).on==='team','Bấm Tính án rồi bấm ngay Tổng quan: trang Tổng quan vẫn mở');
   // Bấm liên tục nhiều mục: chỉ còn đúng một trang hiện
-  for(const k of ['profiles','grades','review','team','grades'])await pg.click('#bottomNav .bn-item[data-k="'+k+'"]');
+  for(const k of ['profiles','cal','review','team','cal'])await pg.click('#bottomNav .bn-item[data-k="'+k+'"]');
   await pg.waitForTimeout(700);
-  const open=await ev(()=>['teamOverlay','profilesOverlay','gradeOverlay','reviewOverlay'].filter(i=>getComputedStyle(document.getElementById(i)).display!=='none'));
-  ok(open.join()==='gradeOverlay'&&(await ind()).on==='grades'&&!(await cls('teamOverlay')).includes('nav-'),'Bấm liên tục 5 mục: chỉ còn trang Xếp loại, không sót lớp hiệu ứng');
+  const open=await ev(()=>['teamOverlay','profilesOverlay','calOverlay','gradeOverlay','reviewOverlay'].filter(i=>getComputedStyle(document.getElementById(i)).display!=='none'));
+  ok(open.join()==='calOverlay'&&(await ind()).on==='cal'&&!(await cls('teamOverlay')).includes('nav-'),'Bấm liên tục 5 mục: chỉ còn trang Lịch, không sót lớp hiệu ứng');
   // Đóng bằng nút Đóng / khóa PIN: ẩn ngay như trước
-  await ev(()=>closeGrades());
-  ok((await disp('gradeOverlay'))==='none'&&(await ind()).i==='0','Nút Đóng: ẩn ngay, viên nền về Tính án');
+  await ev(()=>closeCal());
+  ok((await disp('calOverlay'))==='none'&&(await ind()).i==='2'&&(await ev(()=>document.getElementById('bottomNav').classList.contains('mid'))),'Nút Đóng: ẩn ngay, sáng lại nút Tính án');
   // Người dùng tắt hiệu ứng (giảm chuyển động): không chạy hiệu ứng trang
   await pg.emulateMedia({reducedMotion:'reduce'});
   await pg.click('#bottomNav .bn-item[data-k="team"]');await pg.waitForTimeout(50);

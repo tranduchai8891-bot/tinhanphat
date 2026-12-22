@@ -6,13 +6,9 @@ function persistProfiles(list){
   if(!writeStore('profiles',list))
     showWarn(lockIsOpen()?'Không lưu được hồ sơ (bộ nhớ đầy).':'Hồ sơ đang khóa — vui lòng mở khóa bằng mã PIN.');
 }
-// ===== NÚT LẬT: Sao chép <-> Lưu hồ sơ =====
-let flipIsSave=false;      // true khi đang ở trang Tra cứu giảm án
-function setFlipAction(toSave){
-  flipIsSave=!!toSave;
-  const inner=document.getElementById('flipInner');
-  if(inner)inner.classList.toggle('flipped',flipIsSave);
-}
+// Đang ở trang Tra cứu giảm án hay không (nút "Lưu hồ sơ" ở chân màn hình dùng chung cho cả hai trang)
+let flipIsSave=false;
+function setFlipAction(toSave){flipIsSave=!!toSave;}
 function onFlipAction(ev){
   if(flipIsSave)saveProfileFromRemission();
   else copyResultText(ev);
@@ -248,6 +244,7 @@ function renderProfiles(){
   const ps=refreshProfiles();   // cập nhật thông số theo ngày hiện tại
   if(btns)btns.style.display=ps.length?'':'none';
   if(empty)empty.style.display=ps.length?'none':'';
+  if(isDesk())renderDeskProfiles();else document.getElementById('profilesOverlay').classList.remove('none');
   if(!ps.length){list.innerHTML='';if(cnt)cnt.textContent='';return;}
   if(cnt)cnt.textContent=' ('+ps.length+'/'+PROFILES_MAX+')';
   list.innerHTML=backupReminderHTML()+sortProfiles(ps).map(o=>{
@@ -380,6 +377,7 @@ function openProfDetail(i){
     + gradeBlock
     + discBlock
     + '<p class="annex-note" style="margin-top:4px">Hồ sơ lưu lúc '+escHtml(p.saved||'')+'</p>';
+  document.getElementById('profDetailSim').hidden=!lr||lr.left<=0;     // đã hết án: không còn gì để giả định
   document.getElementById('profDetailOverlay').style.display='flex';
 }
 function closeProfDetail(){

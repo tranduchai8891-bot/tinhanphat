@@ -29,6 +29,19 @@ const [,,file,outFile,NS='120',PURE='1']=process.argv;
     window.__txt=(sel)=>{const el=typeof sel==='string'?document.querySelector(sel):sel;if(!el)return null;const c=el.cloneNode(true);c.querySelectorAll('#progressPct,#progressBar,#rmAnnexBox,script,style').forEach(x=>x.remove());return c.textContent.replace(/\s+/g,' ').trim();};
     window.__vis=(id)=>{const el=document.getElementById(id);if(!el)return 'none';const cs=getComputedStyle(el);return cs.display+'/'+cs.visibility+'/'+el.className;};
   });
+  // Màn hình Kết quả đổi bố cục từ v108. Mẫu chuẩn ghi chữ của popup cũ, nên ở đây đổ từng số liệu đang hiện (theo id)
+  // vào khung popup cũ rồi mới so: bố cục khác đi, còn mọi con số phải giống hệt mẫu chuẩn.
+  await pg.evaluate(old=>{
+    window.__resTxt=()=>{
+      const h=document.createElement('div');h.innerHTML=old;const g=id=>document.getElementById(id), o=id=>h.querySelector('#'+id);
+      ['calcModeNote','alertIcon','alertText','r-arrest','r-original','r-class','r-reduced','r-predet','r-esc-n','r-esc','r-release','r-served','r-remaining','m-25','m-33','m-50','eligibleText','timeline','remissionPageBody']
+        .forEach(id=>{o(id).innerHTML=g(id).innerHTML;});
+      const nm=g('resTitle').textContent;o('resultName').textContent=nm===RES_TITLE?'':nm;
+      o('resultRefDate').textContent=g('resultRefDate').textContent.replace(/^Tính (đến ngày .*)$/,'(tính $1)');
+      o('progressDaysLeft').textContent=/^Còn /.test(g('progressDaysLeft').textContent)?'Còn '+g('r-remaining').textContent:'✅ '+g('progressDaysLeft').textContent;
+      return window.__txt(o('modalOverlay'));
+    };
+  },fs.readFileSync(path.join(__dirname,'khung-ket-qua-cu.html'),'utf8'));
   const ev=(f,...a)=>pg.evaluate(f,...a);
   let seed=987654321; const rnd=()=>{seed^=seed<<13;seed^=seed>>>17;seed^=seed<<5;return ((seed>>>0)%1000003)/1000003;}; const ri=n=>Math.floor(rnd()*n);
   const pad=n=>String(n).padStart(2,'0');
@@ -86,7 +99,7 @@ const [,,file,outFile,NS='120',PURE='1']=process.argv;
     const fe=await ev(()=>[...document.querySelectorAll('.field-err')].map(e=>e.textContent).join(' | '));
     if(fe)rec.fieldErr=fe;
     if(!shown){scen.push(rec);continue;}
-    const capRes=()=>ev(()=>({modal:__txt('#modalOverlay'),copy:lastResultText,pct:lastProgressPct,alert:__vis('alertBanner'),mode:CALC_MODE,note:__txt('#calcModeNote'),cls:document.getElementById('r-class').className}));
+    const capRes=()=>ev(()=>({modal:__resTxt(),copy:lastResultText,pct:lastProgressPct,alert:__vis('alertBanner'),mode:CALC_MODE,note:__txt('#calcModeNote'),cls:document.getElementById('r-class').className}));
     rec.res1=await capRes();
     if(ri(3)===0){await ev((m)=>setCalcMode(m,false),inp.defMode==='qlpn'?'thuc':'qlpn');rec.res2=await capRes();
       if(ri(2)){await ev((m)=>setCalcMode(m,false),inp.defMode);rec.res3=await capRes();}}
@@ -126,7 +139,7 @@ const [,,file,outFile,NS='120',PURE='1']=process.argv;
     if(ri(6)===0){await ev((n)=>{const h=loadHistory();if(h.length>2)saveProfileFromHistory(2,'Lịch Sử '+n);},s);}
     rec.lists=await ev(()=>({hist:__txt('#historyList'),prof:__txt('#profileList'),hc:__txt('#historyCount'),pc:__txt('#profileCount')}));
     if(s%5===4){
-      rec.hdet=await ev((k)=>{const h=loadHistory();if(!h.length)return null;const i=k%h.length;openHistoryDetail(i);const r={modal:__txt('#modalOverlay'),copy:lastResultText,pct:lastProgressPct,mode:CALC_MODE};closeModal();return r;},s);
+      rec.hdet=await ev((k)=>{const h=loadHistory();if(!h.length)return null;const i=k%h.length;openHistoryDetail(i);const r={modal:__resTxt(),copy:lastResultText,pct:lastProgressPct,mode:CALC_MODE};closeModal();return r;},s);
       rec.pdet=await ev((k)=>{const p=loadProfiles();if(!p.length)return null;const i=k%p.length;openProfDetail(i);const r=__txt('#profDetailBody');closeProfDetail();return r;},s);
     }
     scen.push(rec);

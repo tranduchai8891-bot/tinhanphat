@@ -45,7 +45,7 @@ const file='file://'+path.resolve(process.argv[2]);
   ok(E&&E.rel==='24/07/2031'&&E.ne===2,'  Ô ngày kiểu số + "đến" giữa 2 ngày trốn: hết án 24/07/2031');
   ok(S&&S.arr==='20/03/2022'&&S.minor===true&&S.pen==='1'&&S.rm==='1 năm 3 tháng'&&S.pd==='2 tháng','  Cột chữ "6 năm", "2 tháng", "1 năm 3 tháng", chưa thành niên "x", 1 tiền án');
   // Nhập lại cùng file -> cập nhật, không nhân đôi, giữ xếp loại đã nhập trong app
-  await ev(()=>{const i=loadProfiles().findIndex(p=>p.name==='Phạm Thị Số');gpQuarter='2026-III';setTeamGrade(i,'Kem');});
+  await ev(()=>{const i=loadProfiles().findIndex(p=>p.name==='Phạm Thị Số');setProfileGrades([i],'2026-III','Kem');});
   await pg.setInputFiles('#xlImportInput',FIX+'real.xlsx');await pg.waitForTimeout(800);
   ok((await ev(()=>loadProfiles().find(p=>p.name==='Phạm Thị Số').data.grades['2026-III']))==='Kem','  Nhập lại: giữ nguyên xếp loại quý đã chọn trong app');
   ok((await lastWarn()).startsWith('Đã nhập 2 hồ sơ từ file (thêm mới 0, cập nhật 2)')&&(await ev(()=>loadProfiles().length))===4,'Nhập lại cùng file: cập nhật 2 hồ sơ, không nhân đôi');

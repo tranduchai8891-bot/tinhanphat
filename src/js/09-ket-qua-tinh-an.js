@@ -96,9 +96,7 @@ function escResultLines(res){
 function renderResult(res,opt){
   opt=opt||{};
   const setText=(id,t)=>{document.getElementById(id).textContent=t;};
-  const nameEl=document.getElementById('resultName');
-  if(res.inp.name){nameEl.textContent=res.inp.name;nameEl.style.display='flex';}
-  else{nameEl.textContent='';nameEl.style.display='none';}
+  setText('resTitle',res.inp.name||RES_TITLE);
   setText('r-arrest',fmtDate(res.arrestDate));
   setText('r-original',fmtDays(res.sentMonths,res.sD));
   renderCrimeClass(res.sentMonths,res.sD);
@@ -115,21 +113,26 @@ function renderResult(res,opt){
   escN.className='metric-sub'+(res.esc?' show c3':''); escN.textContent=res.esc?res.esc.length+' lần':'';
 
   lastProgressPct=res.pct;
-  const bar=document.getElementById('progressBar');
+  lastShare=resultShares(res);
+  const bar=document.getElementById('progressBar'), red=document.getElementById('progressRed');
   if(opt.keepProgress){
-    bar.style.transition='width .8s cubic-bezier(.4,0,.2,1)';
-    bar.style.width=res.pct+'%';
-    setText('progressPct','Đã chấp hành: '+res.pct+'%');
+    bar.style.transition=red.style.transition='width .8s cubic-bezier(.4,0,.2,1)';
+    bar.style.width=lastShare.served+'%';
+    setText('progressPct',progressLabel(lastShare.pct));
   }else{
-    bar.style.transition='none';
+    bar.style.transition=red.style.transition='none';
     bar.style.width='0%';
-    setText('progressPct','Đã chấp hành: 0%');
+    setText('progressPct',progressLabel(0));
   }
-  setText('progressDaysLeft',res.left>0?('Còn '+fmtDaysFull(res.remainingDiff)):'✅ Đã hết án');
+  red.style.width=lastShare.red+'%';
+  setText('progressDaysLeft',res.left>0?('Còn '+shortSpan(fmtDaysFull(res.remainingDiff))):'Đã hết án');
 
   setText('m-25',fmtDate(res.m25));
   setText('m-33',fmtDate(res.m33));
   setText('m-50',fmtDate(res.m50));
+  // Mốc đã đạt (tính đến ngày tham chiếu): nền xanh, dấu tích; chưa đạt: nền xám
+  [['ms25',res.m25],['ms33',res.m33],['ms50',res.m50]].forEach(([id,d])=>document.getElementById(id).classList.toggle('wait',d>res.today));
+  document.getElementById('btnSimRes').hidden=res.left<=0;   // đã hết án: không còn gì để giả định
 
   // Đợt xét giảm án đủ điều kiện thời gian (mốc 1/3 có trừ tạm giam, đối chiếu 3 đợt xét/năm)
   const oneThirdDate=escShift(calcOneThirdDate(res.arrestDate,res.sentMonths,res.sD,res.preDetMonths,res.pdD),res.esc);
@@ -139,7 +142,7 @@ function renderResult(res,opt){
   setEligibleText(oneThirdDate,eligibleReview,res.today);
 
   updateAlert(res.left);
-  setText('resultRefDate','(tính đến ngày '+fmtDate(res.today)+')');
+  setText('resultRefDate','Tính đến ngày '+fmtDate(res.today));
 
   // Dòng thời gian
   document.getElementById('timeline').innerHTML=timelineHTML(res);
@@ -147,6 +150,33 @@ function renderResult(res,opt){
   lastResultText=buildResultText(res);
   lastCalcRaw=res;              // để tính lại khi đổi chế độ tính ngày lẻ
   syncCalcModeButtons();
+}
+
+// Tên màn hình khi phạm nhân chưa có tên
+const RES_TITLE='Kết quả tính toán';
+// Tỷ lệ trên thanh tiến độ, so với MỨC ÁN: phần đã chấp hành (gồm tạm giam), phần được giảm, còn lại là phần chưa chấp hành.
+// (Trước v108 thanh này chỉ tính từ ngày bắt nên bỏ sót tạm giam và phần được giảm.)
+let lastShare={served:0,red:0,pct:0};
+function resultShares(res){
+  const mon=o=>o.years*12+o.months+o.days/30;
+  const s=mon(res.servedDiff), r=res.remMonths, l=mon(res.remainingDiff), T=Math.max(s+r+l,1/30);
+  const served=Math.min(100,s/T*100);
+  let pct=Math.round(served);
+  if(l>0&&r===0&&pct>99)pct=99;      // còn ngày phải chấp hành thì không ghi 100%
+  return {served,red:Math.min(100-served,r/T*100),pct};
+}
+const progressLabel=p=>'Đã chấp hành ('+p+'%)';
+// Mở/thu gọn "Dòng thời gian" ở màn hình kết quả
+function toggleResTimeline(){
+  const b=document.getElementById('btnTimeline'), box=document.getElementById('resTimeline'), open=box.hidden;
+  box.hidden=!open;
+  b.setAttribute('aria-expanded',open?'true':'false');
+  if(open&&!isDesk())b.scrollIntoView({block:'nearest',behavior:'smooth'});
+}
+// Nút "Lưu hồ sơ" ở chân màn hình kết quả và trang Tra cứu giảm án
+function saveResultProfile(){
+  if(lockIsOpen())saveProfileFromRemission();
+  else saveProfileFromHistory(shownHistoryIdx);       // đang khóa: hỏi mã PIN rồi lưu
 }
 
 // Đổi chế độ tính ngày lẻ khi đang xem kết quả

@@ -1,0 +1,68 @@
+<!-- MENU BÊN TRÁI TRÊN MÁY TÍNH (thay thanh công cụ dưới đáy khi màn hình đủ rộng) -->
+<nav class="side" id="sideNav" aria-label="Điều hướng chính trên máy tính">
+    <div class="side-id"><img id="sideLogo" alt="" width="38" height="31"><span>Tính án phạt tù</span></div>
+    <button type="button" data-k="team" onclick="goNav('team')"><svg class="ic" width="19" height="19" aria-hidden="true"><use href="#ic-home"/></svg><span>Tổng quan</span></button>
+    <button type="button" data-k="profiles" onclick="goNav('profiles')"><svg class="ic" width="19" height="19" aria-hidden="true"><use href="#ic-users"/></svg><span>Hồ sơ đội</span></button>
+    <button type="button" data-k="calc" onclick="goNav('calc')"><svg class="ic" width="19" height="19" aria-hidden="true"><use href="#ic-calc"/></svg><span>Tính án</span></button>
+    <button type="button" data-k="grades" onclick="goNav('grades')"><svg class="ic" width="19" height="19" aria-hidden="true"><use href="#ic-star"/></svg><span>Xếp loại quý</span></button>
+    <button type="button" data-k="review" onclick="goNav('review')"><svg class="ic" width="19" height="19" aria-hidden="true"><use href="#ic-review"/></svg><span>Đề nghị xét giảm</span></button>
+    <button type="button" data-k="sim" onclick="goNav('sim')"><svg class="ic" width="19" height="19" aria-hidden="true"><use href="#ic-swap"/></svg><span>Giả định giảm án</span></button>
+    <button type="button" data-k="cal" onclick="goNav('cal')"><svg class="ic" width="19" height="19" aria-hidden="true"><use href="#ic-cal"/></svg><span>Lịch mốc</span></button>
+    <div class="side-gap"></div>
+    <div class="side-ft">
+    <button type="button" onclick="openShareOpt()"><svg class="ic" width="18" height="18" aria-hidden="true"><use href="#ic-swap"/></svg><span>Chia sẻ dữ liệu</span></button>
+    <button type="button" onclick="openSecurity()"><svg class="ic" width="18" height="18" aria-hidden="true"><use href="#ic-lock"/></svg><span>Bảo mật</span></button>
+    <button type="button" onclick="openGuide()"><svg class="ic" width="18" height="18" aria-hidden="true"><use href="#ic-help"/></svg><span>Hướng dẫn</span></button>
+    </div>
+</nav>
+
+<!-- TRANG LỊCH MỐC -->
+<div class="modal-overlay team-page" id="calOverlay" onclick="if(event.target===this)closeCal()">
+  <div class="modal-box">
+    <div class="modal-scroll" id="calScroll">
+      <div class="tp-head"><div class="result-header" style="margin:0">Lịch mốc</div>
+        <button type="button" class="link-clear" onclick="closeCal()">Đóng</button></div>
+      <div id="calBody"></div>
+    </div>
+  </div>
+</div>
+
+<!-- TRANG GIẢ ĐỊNH GIẢM ÁN (toàn màn hình trên điện thoại; một trang bên phải menu trên máy tính) -->
+<div class="modal-overlay team-page sim-ov" id="simOverlay">
+  <div class="modal-box">
+    <header class="pg-head">
+      <button type="button" class="pg-back" onclick="closeSim()" aria-label="Quay lại"><svg class="ic" width="22" height="22" aria-hidden="true"><use href="#ic-back"/></svg></button>
+      <div class="pg-ttl"><h1>Giả định giảm án</h1><div class="pg-sub" id="simSub"></div></div>
+      <button type="button" class="pg-act" id="simPrint" onclick="printSim()" aria-label="In bảng so sánh"><svg class="ic" width="20" height="20" aria-hidden="true"><use href="#ic-print"/></svg><span>In bảng so sánh</span></button>
+    </header>
+    <div class="modal-scroll sim-scroll" id="simScroll"><div class="sim-in" id="simBody"></div></div>
+  </div>
+</div>
+
+<!-- POPUP NHẬP NGÀY ĐẾN TRẠI (từ trang Xếp loại, Tổng quan) -->
+<div class="modal-overlay" id="arrivalOverlay" style="z-index:2100" onclick="if(event.target===this)closeArrival()">
+  <div class="qpick-box rvdate-box" role="dialog" aria-modal="true" aria-labelledby="arrivalTitle">
+    <div class="qpick-title" id="arrivalTitle">Ngày đến trại</div>
+    <div class="field" id="arrivalField">
+      <label for="arrivalInput">Ngày đến trại</label>
+      <div class="input-clearable">
+        <input type="text" id="arrivalInput" class="date-single-input" placeholder="ngày/tháng/năm" inputmode="numeric" maxlength="10" oninput="formatDateInput(this);toggleClearBtn(this)" onfocus="toggleClearBtn(this)" onblur="expandYearOnBlur(this);toggleClearBtn(this)" onkeydown="if(event.key==='Enter'){event.preventDefault();saveArrival();}">
+        <button type="button" class="input-clear-btn" onclick="clearInput('arrivalInput');clearFieldErrors(document.getElementById('arrivalField'))" title="Xóa">✕</button>
+      </div>
+    </div>
+    <div class="rvdate-note" id="arrivalNote"></div>
+    <div style="display:flex;gap:8px;margin-top:12px">
+      <button class="modal-btn ghost" style="flex:1" onclick="closeArrival()">Hủy</button>
+      <button class="modal-btn close" style="flex:1" onclick="saveArrival()">Lưu</button>
+    </div>
+  </div>
+</div>
+
+<!-- POPUP XẾP LOẠI NHIỀU NGƯỜI MỘT LẦN (máy tính) -->
+<div class="modal-overlay" id="bulkGradeOverlay" style="z-index:2100" onclick="if(event.target===this)closeBulkGrade()">
+  <div class="qpick-box" role="dialog" aria-modal="true" aria-labelledby="bulkGradeTitle">
+    <div class="qpick-title" id="bulkGradeTitle"></div>
+    <div id="bulkGradeList"></div>
+    <button class="modal-btn ghost" style="flex:none;width:100%;margin-top:4px" onclick="closeBulkGrade()">Hủy</button>
+  </div>
+</div>

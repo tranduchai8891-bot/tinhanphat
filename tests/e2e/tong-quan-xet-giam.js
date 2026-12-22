@@ -91,20 +91,22 @@ const N=+(process.argv[3]||30);
     navTop:getComputedStyle(document.getElementById('bottomNav')).zIndex>getComputedStyle(document.getElementById('teamOverlay')).zIndex,
     tiles:[...document.querySelectorAll('#teamBody .tp-stat')].map(t=>t.textContent)}));
   const nProf=await ev(()=>loadProfiles().length);
-  ok(T.tiles[0]==='Hồ sơ quản lý'+nProf&&T.text.includes('Đợt xét gần nhất')&&T.text.includes('Tết Nguyên Đán 2027')&&T.text.includes('còn 46 ngày'),'Tổng quan: số hồ sơ, đợt xét gần nhất Tết 2027 (còn 46 ngày)');
+  const CT=await ev(()=>{const t=profileToday(),ps=loadProfiles(),D=parseVnDate,on=ps.filter(p=>D(p.release)>=t);return [on.length,on.filter(p=>dayDiff(D(p.release),t)<=30).length,on.filter(p=>D(p.m33)<=t).length,on.filter(p=>D(p.m50)<=t).length];});
+  ok(T.tiles.join('|')==='Đang chấp hành'+CT[0]+'|Hết án ≤ 30 ngày'+CT[1]+'|Đã đạt 1/3'+CT[2]+'|Đã chấp hành 1/2'+CT[3]&&T.text.includes('Đợt xét gần nhất')&&T.text.includes('Tết Nguyên Đán 2027')&&T.text.includes('còn 46 ngày'),'Tổng quan: '+T.tiles.join(', ')+'; đợt xét gần nhất Tết 2027 (còn 46 ngày)');
   ok(T.nav==='team'&&T.navTop,'Thanh điều hướng nằm trên trang, đang sáng mục Tổng quan');
-  // Thanh điều hướng v98: 5 mục, cao 3/4 (khoảng 47px); mục Xếp loại nằm giữa Hồ sơ và Xét giảm
-  const NB=await ev(()=>({items:[...document.querySelectorAll('#bottomNav .bn-item')].map(b=>b.textContent.trim()),
-    h:document.getElementById('bottomNav').getBoundingClientRect().height,
-    fit:[...document.querySelectorAll('#bottomNav .bn-item span')].every(s=>s.scrollWidth<=s.parentElement.getBoundingClientRect().width+0.5)}));
-  ok(NB.items.join(' · ')==='Tính án · Tổng quan · Hồ sơ · Xếp loại · Xét giảm','Thanh dưới có 5 mục: '+NB.items.join(' · '));
-  ok(NB.h>=45&&NB.h<=48&&NB.fit,'  Cao '+Math.round(NB.h)+'px (3/4 so với 63px trước đây), chữ từng mục vừa ô');
-  await pg.click('#bottomNav .bn-item[data-k="grades"]');await pg.waitForTimeout(600);   // chờ hiệu ứng chuyển trang (trang cũ lùi lại 0,44 giây) xong
-  ok((await vis('gradeOverlay'))&&!(await vis('teamOverlay'))&&(await ev(()=>document.querySelector('#bottomNav .bn-item.on').dataset.k))==='grades',
-    'Bấm "Xếp loại": mở trang Xếp loại thi đua, đóng Tổng quan, mục Xếp loại sáng');
+  // Thanh công cụ v108: 5 mục, nút "Tính án" nổi ở giữa; Xếp loại mở từ Tổng quan
+  await pg.waitForTimeout(400);
+  const NB=await ev(()=>{const n=document.getElementById('bottomNav').getBoundingClientRect(),f=document.querySelector('.bn-fab').getBoundingClientRect(),h=[...document.querySelectorAll('#bottomNav .bn-item')].map(b=>b.getBoundingClientRect());
+    return {items:[...document.querySelectorAll('#bottomNav .bn-item')].map(b=>b.textContent.trim()),h:n.height,up:n.top-f.top,mid:Math.abs((f.left+f.right)/2-innerWidth/2),
+    fit:[...document.querySelectorAll('#bottomNav .bn-item span')].every(s=>s.scrollWidth<=s.parentElement.getBoundingClientRect().width+0.5),tap:h.every(b=>b.height>=44&&b.width>=44)};});
+  ok(NB.items.join(' · ')==='Tổng quan · Hồ sơ · Tính án · Lịch · Xét giảm','Thanh dưới có 5 mục: '+NB.items.join(' · '));
+  ok(NB.up>=12&&NB.mid<1&&NB.fit&&NB.tap&&NB.h<=70,'  Nút Tính án nổi lên '+Math.round(NB.up)+'px, ở chính giữa; mọi mục đủ lớn để chạm, chữ vừa ô');
+  await pg.click('#tpGrades');await pg.waitForTimeout(600);   // chờ hiệu ứng chuyển trang (trang cũ lùi lại 0,44 giây) xong
+  ok((await vis('gradeOverlay'))&&!(await vis('teamOverlay'))&&(await ev(()=>document.querySelector('#bottomNav .bn-item.on').dataset.k))==='team',
+    'Bấm "Xếp loại thi đua theo quý" ở Tổng quan: mở trang Xếp loại, đóng Tổng quan');
   await pg.click('#bottomNav .bn-item[data-k="team"]');await pg.waitForTimeout(200);
   const okCount=await ev(()=>{const rd=upcomingReviews(profileToday(),1)[0];return loadProfiles().filter(p=>reviewStatus(p,rd).kind==='ok').length;});
-  ok(T.tiles[2]==='Đủ ĐK đợt tới'+okCount,'Ô "Đủ ĐK đợt tới" = '+okCount+' (khớp danh sách xét)');
+  ok(T.text.includes(' · '+okCount+' người đủ điều kiện'),'Thẻ đợt xét gần nhất: '+okCount+' người đủ điều kiện (khớp danh sách xét)');
 
   // 4. Trang Đề nghị xét giảm
   await pg.click('#bottomNav .bn-item[data-k="review"]');await pg.waitForTimeout(600);   // chờ hiệu ứng chuyển trang (trang cũ lùi lại 0,44 giây) xong

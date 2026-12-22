@@ -119,6 +119,7 @@ async function lockNow(){
   const hd=document.getElementById('historyDetailOverlay'); if(hd)hd.classList.remove('show');
   closeModal();
   if(typeof closeTeamPages==='function'){closeTeamPages();setNav(null);}
+  closeArrival();closeBulkGrade();closeHalfDate();closeRvDate();
   document.body.style.overflow='';
   renderHistory(); renderProfiles();
 }
