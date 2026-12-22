@@ -719,6 +719,14 @@ body.typing .bottom-nav{transform:translateY(120%)}
 .rv-info{font-size:11.5px;color:#525866;line-height:1.45}
 .rv-more{width:44px;height:44px;border:none;background:none;color:#7f1d1d;display:flex;align-items:center;justify-content:center;cursor:pointer;margin:2px 2px 0 0}
 .rv-note{grid-column:1/-1;font-size:11px;color:#6b4a0f;background:#fbf8f1;border-top:1px solid #efe6d2;padding:7px 11px 8px;border-radius:0 0 11px 11px;line-height:1.45}
+.rv-note.near{color:#7a3a08;background:#fdf3e7;border-top-color:#f3dcbd}
+/* Nhóm người hết án trước ngày xét: không có ô chọn */
+.rv-out{margin-top:14px}
+.rv-out-h{display:flex;justify-content:space-between;font-size:12px;font-weight:700;color:#7f1d1d;margin:0 2px 7px}
+.rv-out-row{display:flex;flex-direction:column;gap:2px;width:100%;text-align:left;background:#f4f5f7;border:1.5px solid #e2e5ea;border-radius:12px;padding:9px 12px;margin-bottom:7px;
+  font-family:'Be Vietnam Pro',-apple-system,sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.rv-out-row .rv-name{color:#525866}
+.rv-out-row:active{background:#ebedf0}
 .rv-foot{border-top:1px solid #f0f0f0;padding:10px 18px 14px;background:#fff;border-radius:0 0 16px 16px}
 .rv-count{font-size:12.5px;color:#525866;margin-bottom:8px}.rv-count b{color:#1a1a2e}
 .rv-actions{display:flex;gap:10px}
@@ -6411,10 +6419,22 @@ function upcomingReviews(from,n){
   return out;
   });
 }
-// Kết quả xét của 1 hồ sơ cho 1 đợt: kind = ok (đủ điều kiện đợt này) | later | wait | no | na
+// Ngày hết án của hồ sơ, tính lại bằng đúng cách tính của màn hình tính án (đã trừ tạm giam, giảm án, cộng trốn/tạm đình chỉ)
+function profileRelease(p,at){
+  const v=liveProfileValues(p,at);
+  return parseVnDate(v?v.release:p.release);
+}
+// Kết quả xét của 1 hồ sơ cho 1 đợt: kind = ok (đủ điều kiện đợt này) | later | wait | no | na | done
+//   done = hết án trước hoặc đúng ngày xét của đợt: KHÔNG được chọn vào danh sách đề nghị.
 // Luôn xét theo bộ ngày xét HIỆN HÀNH (ngày đã sửa ở trang này), kể cả hồ sơ lưu trước đó.
 function reviewStatus(p,rd){return withReviewDates(savedReviewDates,()=>reviewStatusAt(p,rd));}
 function reviewStatusAt(p,rd){
+  const rel=profileRelease(p,rd.date);
+  if(rel&&rel<=rd.date){
+    const past=rel<=profileToday();
+    return {kind:'done', rel, tag:past?'Đã hết án':'Hết án trước ngày xét',
+      note:past?('Đã hết án ngày '+fmtDate(rel)+'.'):('Hết án ngày '+fmtDate(rel)+(sameDay(rel,rd.date)?', đúng ngày xét ':', trước ngày xét ')+fmtDate(rd.date)+'.')};
+  }
   const c=profileRemissionCtx(p,rd.date);
   if(!c)return {kind:'na', tag:'Thiếu dữ liệu', note:'Mở lại hồ sơ, tính án rồi lưu lại để cập nhật.'};
   const r=evaluateRemission(c.e,c.x);
@@ -6423,13 +6443,20 @@ function reviewStatusAt(p,rd){
   const ms=remissionMilestone(c.e,c.x);
   const qs=c.x.arrival?completedQuarters(c.x.arrival,rd.date):[];
   const st=gradeStats(qs,remissionGradeFn(c.e,c.x));
-  const base={ms, qTotal:st.total, qAdj:st.adj, qCount:qs.length, head, note, cls:r.cls};
+  const base={ms, rel, qTotal:st.total, qAdj:st.adj, qCount:qs.length, head, note, cls:r.cls};
   if(/\bok\b/.test(r.cls)){
     if(r.review&&sameDay(r.review.date,rd.date))return Object.assign(base,{kind:'ok', tag:'Đủ điều kiện'});
     if(r.review)return Object.assign(base,{kind:'later', tag:'Đợt '+shortReviewLabel(r.review.name,r.review.date)});
     return Object.assign(base,{kind:'wait', tag:'Cần xem'});
   }
   return Object.assign(base,{kind:/\bpending\b/.test(r.cls)?'wait':'no', tag:head||'Chưa đủ điều kiện'});
+}
+// Còn trong diện xét nhưng sắp hết án ngay sau ngày xét: nhắc để cân nhắc trước khi lập danh sách
+const RV_NEAR_DAYS=60;
+function reviewNearNote(s,rd){
+  if(!s.rel||s.kind==='done')return '';
+  const n=Math.round((s.rel-rd.date)/86400000);
+  return n<=RV_NEAR_DAYS?('Hết án ngày '+fmtDate(s.rel)+', chỉ '+n+' ngày sau ngày xét.'):'';
 }
 function reviewInfoLine(p,s){
   if(!s.ms)return s.note;
@@ -6468,6 +6495,7 @@ function renderTeam(){
   const st=ps.map((p,i)=>({p,i,s:reviewStatus(p,next)}));
   const ok=st.filter(o=>o.s.kind==='ok').length;
   const check=st.filter(o=>o.s.kind==='wait'||o.s.kind==='na').length;
+  const inTerm=st.filter(o=>o.s.kind!=='done').length;   // còn chấp hành án vào ngày xét
   const days=p=>{const r=parseVnDate(p.release);return r?Math.round((r-today)/86400000):null;};
   const soon=ps.map((p,i)=>({p,i,d:days(p)})).filter(o=>o.d!==null&&o.d<=60).sort((a,b)=>a.d-b.d);
   const in30=soon.filter(o=>o.d>=0&&o.d<=30).length;
@@ -6489,7 +6517,7 @@ function renderTeam(){
     +  '<div class="tp-round-top"><span class="pd-sub" style="margin:0">Đợt xét gần nhất</span><span class="tp-days">còn '+daysToReview+' ngày</span></div>'
     +  '<div class="tp-round-name">'+escHtml(next.label)+'</div>'
     +  '<div class="tp-round-sub">Ngày xét '+fmtDate(next.date)+' · <b>'+ok+'</b> người đủ điều kiện'+(check?(', '+check+' người cần xem lại'):'')+'</div>'
-    +  '<div class="tp-bar"><div style="width:'+Math.round(ok/ps.length*100)+'%"></div></div>'
+    +  '<div class="tp-bar"><div style="width:'+Math.round(ok/Math.max(1,inTerm)*100)+'%"></div></div>'
     +  '<button type="button" class="modal-btn close tp-wide" onclick="openReview()">Lập danh sách đề nghị</button>'
     +'</div>'
     +'<button type="button" class="tp-link" onclick="openGrades()"><span><b>Xếp loại thi đua theo quý</b><small>Nhập Tốt/Khá/TB/Kém cho cả đội trên một màn hình</small></span>'
@@ -6639,11 +6667,12 @@ function reviewData(){
   const sel=rvSel[rd.key]||(rvSel[rd.key]={});
   const rows=ps.map((p,i)=>{
     const s=reviewStatus(p,rd), k=profKey(p);
-    if(!(k in sel))sel[k]=(s.kind==='ok');
-    return {p,i,s,k,on:!!sel[k]};
+    if(s.kind==='done')delete sel[k];                      // đã hết án: không bao giờ được chọn
+    else if(!(k in sel))sel[k]=(s.kind==='ok');
+    return {p,i,s,k,on:s.kind!=='done'&&!!sel[k]};
   });
-  // Đủ điều kiện lên trước, rồi theo tên
-  const rank={ok:0,later:1,wait:2,na:3,no:4};
+  // Đủ điều kiện lên trước, rồi theo tên; người đã hết án xuống nhóm cuối
+  const rank={ok:0,later:1,wait:2,na:3,no:4,done:5};
   rows.sort((a,b)=>(rank[a.s.kind]-rank[b.s.kind])||a.p.name.localeCompare(b.p.name,'vi',{sensitivity:'base'}));
   return {rd,rows};
 }
@@ -6651,17 +6680,20 @@ function renderReview(){
   const {rd,rows}=reviewData();
   rvRoundKey=rd.key;
   const box=document.getElementById('reviewBody');
-  const nOk=rows.filter(r=>r.s.kind==='ok').length, nOther=rows.length-nOk;
+  const nOk=rows.filter(r=>r.s.kind==='ok').length, nDone=rows.filter(r=>r.s.kind==='done').length, nOther=rows.length-nOk-nDone;
+  if(rvFilter==='done'&&!nDone)rvFilter='all';
   const seg=reviewRounds().map(r=>'<button type="button" class="rv-seg-btn'+(r.key===rd.key?' on':'')+'" aria-pressed="'+(r.key===rd.key)+'" data-k="'+r.key+'"'
     +' title="Giữ 1 giây để sửa ngày xét">'+escHtml(r.label)+'<small>xét '+fmtDate(r.date)+'</small></button>').join('');
   const chip=(f,t)=>'<button type="button" class="rv-chip'+(rvFilter===f?' on':'')+'" aria-pressed="'+(rvFilter===f)+'" onclick="rvFilter=\''+f+'\';renderReview()">'+t+'</button>';
-  const shown=rows.filter(r=>rvFilter==='all'||(rvFilter==='ok'?r.s.kind==='ok':r.s.kind!=='ok'));
+  const grp=r=>r.s.kind==='ok'?'ok':(r.s.kind==='done'?'done':'other');
+  const shown=rows.filter(r=>r.s.kind!=='done'&&(rvFilter==='all'||grp(r)===rvFilter));
+  const done=rvFilter==='all'||rvFilter==='done'?rows.filter(r=>r.s.kind==='done'):[];
   let html='<div class="rv-seg" role="group" aria-label="Chọn đợt xét">'+seg+'</div>'
     +'<div class="rv-seg-hint">Giữ 1 giây vào một đợt để sửa ngày xét.</div>'
-    +'<div class="rv-chips">'+chip('all','Tất cả · '+rows.length)+chip('ok','Đủ điều kiện · '+nOk)+chip('other','Chưa đủ · '+nOther)+'</div>';
+    +'<div class="rv-chips">'+chip('all','Tất cả · '+rows.length)+chip('ok','Đủ điều kiện · '+nOk)+chip('other','Chưa đủ · '+nOther)+(nDone?chip('done','Hết án · '+nDone):'')+'</div>';
   if(!rows.length)html+='<div class="tp-empty"><b>Chưa có hồ sơ nào.</b><br>Lưu hồ sơ phạm nhân để lập danh sách.</div>';
   html+=shown.map(r=>{
-    const s=r.s, cls=s.kind==='ok'?'ok':(s.kind==='later'?'later':(s.kind==='no'?'no':'wait'));
+    const s=r.s, cls=s.kind==='ok'?'ok':(s.kind==='later'?'later':(s.kind==='no'?'no':'wait')), near=reviewNearNote(s,rd);
     return '<div class="rv-row'+(r.on?' on':'')+'">'
       +'<label class="rv-check"><input type="checkbox"'+(r.on?' checked':'')+' data-k="'+escHtml(r.k)+'" onchange="rvToggle(this.dataset.k,this.checked)">'
       +'<span class="rv-main"><span class="rv-top"><span class="rv-name">'+escHtml(r.p.name)+'</span><span class="rv-tag '+cls+'">'+escHtml(s.tag)+'</span></span>'
@@ -6669,8 +6701,12 @@ function renderReview(){
       +'<button type="button" class="rv-more" aria-label="Xem hồ sơ '+escHtml(r.p.name)+'" onclick="openProfDetail('+r.i+')">'
       +'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></button>'
       +(s.kind!=='ok'&&s.note?('<div class="rv-note">'+escHtml(s.note)+'</div>'):'')
+      +(near?('<div class="rv-note near">'+escHtml(near)+'</div>'):'')
       +'</div>';
   }).join('');
+  // Người hết án trước (hoặc đúng) ngày xét: tách nhóm riêng, không có ô chọn
+  if(done.length)html+='<div class="rv-out" role="group" aria-label="Không đưa vào danh sách"><div class="rv-out-h"><span>Không đưa vào danh sách</span><span>'+done.length+' người</span></div>'
+    +done.map(r=>'<button type="button" class="rv-out-row" onclick="openProfDetail('+r.i+')"><span class="rv-name">'+escHtml(r.p.name)+'</span><span class="rv-info">'+escHtml(r.s.note)+'</span></button>').join('')+'</div>';
   box.innerHTML=html;
   box.querySelectorAll('.rv-seg-btn').forEach(bindRoundButton);
   const n=rows.filter(r=>r.on).length;
@@ -6744,7 +6780,7 @@ function saveRvDate(){
 
 function rvToggle(k,on){
   const rd=currentRound();
-  (rvSel[rd.key]||(rvSel[rd.key]={}))[k]=on;
+  (rvSel[rd.key]||(rvSel[rd.key]={}))[k]=on;   // người đã hết án bị loại lại ở reviewData()
   renderReview();
 }
 function reviewSelected(){
@@ -6754,7 +6790,7 @@ function reviewSelected(){
 function reviewTableRows(rows){
   return rows.map((r,i)=>[i+1,r.p.name,r.p.arrestDate,r.p.sentence,r.p.preDet||'',r.p.remission||'',r.p.escape||'',
     r.s.ms?(r.s.ms.txt+': '+fmtDate(r.s.ms.date)):'', r.s.qCount?(r.s.qAdj+' quý liên tục / '+r.s.qTotal+' quý'):'',
-    r.s.tag, r.s.kind==='ok'?'':r.s.note]);
+    r.s.tag, r.s.kind==='ok'?reviewNearNote(r.s,currentRound()):r.s.note]);
 }
 const REVIEW_HEAD=['STT','Họ tên','Ngày bắt','Mức án','Tạm giam','Đã giảm','Trốn/tạm đình chỉ','Mốc thời gian','Xếp loại Khá trở lên','Kết quả','Ghi chú'];
 function exportReviewExcel(){

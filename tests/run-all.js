@@ -12,6 +12,7 @@ const SUITES=[
   ['Khóa PIN, file dữ liệu có mật khẩu','e2e/khoa-pin.js'],
   ['Trốn/tạm đình chỉ','e2e/tron-tam-dinh-chi.js'],
   ['Tổng quan đội, đề nghị xét giảm, in','e2e/tong-quan-xet-giam.js'],
+  ['Danh sách đề nghị loại người đã hết án','e2e/het-an-khong-de-nghi.js'],
   ['Xếp loại quý, dòng thời gian, phiếu in','e2e/xep-loai-dong-thoi-gian-in.js'],
   ['Nhập hồ sơ từ Excel/CSV','e2e/nhap-excel.js'],
   ['Báo lỗi tại ô nhập, chân trang','e2e/bao-loi-chan-trang.js'],

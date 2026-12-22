@@ -109,7 +109,7 @@ const N=+(process.argv[3]||30);
   // 4. Trang Đề nghị xét giảm
   await pg.click('#bottomNav .bn-item[data-k="review"]');await pg.waitForTimeout(600);   // chờ hiệu ứng chuyển trang (trang cũ lùi lại 0,44 giây) xong
   ok(await vis('reviewOverlay')&&!(await vis('teamOverlay')),'Chuyển sang Xét giảm: đóng Tổng quan, mở danh sách đề nghị');
-  const R=await ev(()=>({seg:[...document.querySelectorAll('.rv-seg-btn')].map(b=>b.textContent),rows:document.querySelectorAll('.rv-row').length,
+  const R=await ev(()=>({seg:[...document.querySelectorAll('.rv-seg-btn')].map(b=>b.textContent),rows:document.querySelectorAll('.rv-row,.rv-out-row').length,
     checked:document.querySelectorAll('.rv-row input:checked').length,count:document.getElementById('reviewCount').textContent,
     okTags:[...document.querySelectorAll('.rv-row')].filter(r=>r.querySelector('.rv-tag.ok')).length}));
   ok(R.seg.join('|')==='Tết Nguyên Đán 2027xét 15/12/2026|30/4-1/5/2027xét 15/03/2027|2/9/2027xét 15/07/2027','3 đợt xét sắp tới: '+R.seg.join(' | '));

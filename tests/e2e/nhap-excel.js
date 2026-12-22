@@ -62,7 +62,7 @@ const file='file://'+path.resolve(process.argv[2]);
   ok((await lastWarn()).includes('Không đọc được file'),'File hỏng: báo không đọc được');
   // 6. Danh sách xét giảm dùng được ngay cho hồ sơ nhập từ Excel
   await ev(()=>goNav('review'));
-  ok((await ev(()=>document.querySelectorAll('.rv-row').length))===6,'Xét giảm: có đủ 6 hồ sơ vừa nhập');
+  ok((await ev(()=>document.querySelectorAll('.rv-row,.rv-out-row').length))===6,'Xét giảm: có đủ 6 hồ sơ vừa nhập');
   ok((await ev(()=>document.getElementById('profileCount').textContent))===' (6/200)','Giới hạn hồ sơ: 200');
   console.log('Lỗi JS:',errs.length?errs:'không');
   await b.close();
