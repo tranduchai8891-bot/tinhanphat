@@ -700,6 +700,14 @@ body.typing .bottom-nav{transform:translateY(120%)}
 .rv-info{font-size:11.5px;color:#525866;line-height:1.45}
 .rv-more{width:44px;height:44px;border:none;background:none;color:#7f1d1d;display:flex;align-items:center;justify-content:center;cursor:pointer;margin:2px 2px 0 0}
 .rv-note{grid-column:1/-1;font-size:11px;color:#6b4a0f;background:#fbf8f1;border-top:1px solid #efe6d2;padding:7px 11px 8px;border-radius:0 0 11px 11px;line-height:1.45}
+.rv-note.near{color:#7a3a08;background:#fdf3e7;border-top-color:#f3dcbd}
+/* Nhóm người hết án trước ngày xét: không có ô chọn */
+.rv-out{margin-top:14px}
+.rv-out-h{display:flex;justify-content:space-between;font-size:12px;font-weight:700;color:#7f1d1d;margin:0 2px 7px}
+.rv-out-row{display:flex;flex-direction:column;gap:2px;width:100%;text-align:left;background:#f4f5f7;border:1.5px solid #e2e5ea;border-radius:12px;padding:9px 12px;margin-bottom:7px;
+  font-family:'Be Vietnam Pro',-apple-system,sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.rv-out-row .rv-name{color:#525866}
+.rv-out-row:active{background:#ebedf0}
 .rv-foot{border-top:1px solid #f0f0f0;padding:10px 18px 14px;background:#fff;border-radius:0 0 16px 16px}
 .rv-count{font-size:12.5px;color:#525866;margin-bottom:8px}.rv-count b{color:#1a1a2e}
 .rv-actions{display:flex;gap:10px}

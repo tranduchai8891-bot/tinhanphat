@@ -175,7 +175,8 @@ let lastProgressPct=0;
 let progressAnimId=null;
 
 // Chạy thanh tiến độ mượt từ 0% đến target% với easing (ease-out), đồng bộ cả % chữ.
-function animateProgress(target){
+function animateProgress(target,pct){
+  if(pct==null)pct=Math.round(target);
   const bar=document.getElementById('progressBar');
   const pctLabel=document.getElementById('progressPct');
   if(!bar)return;
@@ -185,7 +186,7 @@ function animateProgress(target){
   // Tôn trọng người dùng tắt chuyển động
   if(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches){
     bar.style.width=target+'%';
-    if(pctLabel)pctLabel.textContent='Đã chấp hành: '+target+'%';
+    if(pctLabel)pctLabel.textContent=progressLabel(pct);
     return;
   }
   const duration=900; // ms
@@ -197,12 +198,12 @@ function animateProgress(target){
     const eased=1-Math.pow(1-t,3); // ease-out cubic
     const cur=target*eased;
     bar.style.width=cur+'%';
-    if(pctLabel)pctLabel.textContent='Đã chấp hành: '+Math.round(cur)+'%';
+    if(pctLabel)pctLabel.textContent=progressLabel(Math.min(pct,Math.round(cur)));
     if(t<1){
       progressAnimId=requestAnimationFrame(frame);
     }else{
       bar.style.width=target+'%';
-      if(pctLabel)pctLabel.textContent='Đã chấp hành: '+target+'%';
+      if(pctLabel)pctLabel.textContent=progressLabel(pct);
       progressAnimId=null;
     }
   }
@@ -217,7 +218,7 @@ function openModal(){
   if(rs)rs.scrollTop=0;
   // Chạy hiệu ứng thanh tiến độ sau khi modal hiện ra
   requestAnimationFrame(()=>{
-    setTimeout(()=>animateProgress(lastProgressPct),120);
+    setTimeout(()=>animateProgress(lastShare.served,lastShare.pct),120);
   });
 }
 
@@ -227,15 +228,10 @@ function closeModal(){
   closeRemissionPage();
 }
 
-function copyResultText(evt){
+function copyResultText(){
   if(!lastResultText)return;
-  // Đổi chữ ở đúng mặt đang hiển thị (tránh chữ hiện ngược ở mặt kia)
-  const sel=flipIsSave?'#flipInner .flip-back':'#flipInner .flip-front';
-  const face=document.querySelector(sel);
-  const btn=face||(evt&&evt.currentTarget);
-  if(!btn)return;
-  const oldText=btn.textContent;
-  const done=()=>{btn.textContent='✅ Đã sao chép';setTimeout(()=>{btn.textContent=oldText},1500)};
+  const btn=document.querySelector('#resCopyBtn span');
+  const done=()=>{btn.textContent='Đã chép';setTimeout(()=>{btn.textContent='Sao chép'},1500)};
 
   if(navigator.clipboard&&navigator.clipboard.writeText){
     navigator.clipboard.writeText(lastResultText).then(done).catch(()=>fallbackCopy(lastResultText,done));

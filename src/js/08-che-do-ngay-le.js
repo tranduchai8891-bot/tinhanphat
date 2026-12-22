@@ -21,6 +21,8 @@ function syncCalcModeButtons(){
     }
     note.innerHTML=t;
   }
+  const sub=document.getElementById('resModeSub');
+  if(sub)sub.textContent=' · cách tính '+(CALC_MODE==='thuc'?'QLPN mới':'QLPN cũ');
 }
 
 // Chế độ MẶC ĐỊNH mỗi khi mở kết quả. Người dùng có thể đổi bằng "Luôn áp dụng".

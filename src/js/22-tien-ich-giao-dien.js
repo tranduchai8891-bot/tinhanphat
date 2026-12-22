@@ -91,6 +91,10 @@ document.addEventListener('keydown',(e)=>{
     if(asO && asO.style.display==='flex'){closeAppShare();return;}
     const hd=document.getElementById('halfDateOverlay');
     if(hd && hd.style.display==='flex'){closeHalfDate();return;}
+    const open=id=>{const o=document.getElementById(id);return o&&o.style.display==='flex';};
+    if(open('arrivalOverlay')){closeArrival();return;}
+    if(open('bulkGradeOverlay')){closeBulkGrade();return;}
+    if(open('simOverlay')&&!isDesk()){closeSim();return;}
     const mc=document.getElementById('modeChoiceOverlay');
     if(mc && mc.classList.contains('show')){closeModeChoice();return;}
     const so=document.getElementById('scanOverlay');

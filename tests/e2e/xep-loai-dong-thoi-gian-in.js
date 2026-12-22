@@ -53,43 +53,66 @@ const file='file://'+path.resolve(process.argv[2]);
 
   // 2. Trang Xếp loại quý
   await ev(()=>goNav('team'));
-  await pg.click('.tp-link');
-  const G=await ev(()=>({q:document.querySelector('.gp-q-name').textContent,sub:document.querySelector('.gp-q-sub').textContent,
-    rows:[...document.querySelectorAll('.gp-row')].map(r=>r.querySelector('.gp-name').textContent+' | '+r.querySelector('.gp-note').textContent+' | '+((r.querySelector('.gp-opt.on')||{}).textContent||'-')),
-    nav:document.querySelector('#bottomNav .bn-item.on').dataset.k}));
-  ok(await vis('gradeOverlay')&&G.q==='Quý III/2026'&&G.sub==='01/06/2026 – 31/08/2026','Mở Xếp loại từ Tổng quan: mặc định quý gần nhất đã kết thúc (Quý III/2026, 01/06 – 31/08/2026)');
-  const row=n=>G.rows.find(r=>r.startsWith(n))||'';
-  ok(row('Bùi Văn A').endsWith('Mặc định Khá | Khá'),'Hồ sơ bình thường: mặc định Khá ('+row('Bùi Văn A')+')');
-  ok(row('Cao Văn B').includes('Tự xếp Kém theo Điều 26 | Kém'),'Phạm tội mới (Khoản 9): tự xếp Kém theo Điều 26 ('+row('Cao Văn B')+')');
-  ok(row('Đinh Văn C').includes('Chưa có ngày đến trại')&&row('Lương Văn D').includes('Chưa đủ thời gian xếp loại quý này'),'Chưa có ngày đến trại / đến trại sau quý: không cho chọn');
+  await pg.click('#tpGrades');await pg.waitForTimeout(500);
+  const cell2=(n,q)=>ev(([n,q])=>{const tr=[...document.querySelectorAll('#gradeTable tbody tr')].find(r=>r.querySelector('th').textContent===n);if(!tr)return null;
+    const qs=gradeWindow().qs,b=tr.querySelectorAll('.qc')[qs.findIndex(x=>x.key===q)];return {t:b.textContent,cls:b.className,dis:b.disabled,title:b.title};},[n,q]);
+  const G=await ev(()=>({q:document.querySelector('.gp-q-name').textContent,sub:document.querySelector('.gp-q-sub').textContent,on:document.querySelector('#gradeTable thead th.on').textContent,
+    cols:document.querySelectorAll('#gradeTable thead tr:nth-child(2) th').length,rows:document.querySelectorAll('#gradeTable tbody tr').length,nav:document.querySelector('#bottomNav .bn-item.on').dataset.k,
+    ed:document.querySelector('#gpEdit .gp-name').textContent}));
+  ok(await vis('gradeOverlay')&&G.q==='Tám quý gần nhất'&&G.sub==='Quý IV/2024 – Quý III/2026'&&G.cols===8&&G.rows===5&&G.on==='III','Mở Xếp loại từ Tổng quan: bảng 8 quý (Quý IV/2024 – Quý III/2026) của 5 người, đang chọn quý mới nhất đã kết thúc');
+  const a1=await cell2('Bùi Văn A','2026-III'), b1=await cell2('Cao Văn B','2026-III'), c1=await cell2('Đinh Văn C','2026-III'), d1=await cell2('Lương Văn D','2026-III');
+  ok(a1.t==='Khá'&&a1.cls.includes('def')&&a1.title==='Mặc định Khá','Hồ sơ bình thường: mặc định Khá, vẽ nhạt vì chưa ghi nhận');
+  ok(b1.t==='Kém'&&b1.title==='Tự xếp Kém theo Điều 26','Phạm tội mới (Khoản 9): tự xếp Kém theo Điều 26');
+  ok(c1.dis&&c1.title==='Chưa có ngày đến trại'&&d1.dis&&d1.title==='Chưa đủ thời gian xếp loại quý này','Chưa có ngày đến trại / đến trại sau quý: không cho chọn');
+  // Số trong bảng = hàm xếp loại dùng cho kết luận xét giảm (profileGradeFn), mọi người, mọi quý
+  const GX=await ev(()=>{const t=profileToday(),{qs}=gradeWindow();let n=0,same=0;gradeRowsAll().forEach(r=>{if(!r.p.data||!parseStrictDateText(r.p.data.arrival))return;const f=profileGradeFn(r.p.data,parseStrictDateText(r.p.data.arrival),t);qs.forEach(q=>{const c=r.cell(q);if(c.off)return;n++;if(c.g===f(q.key))same++;});});return {n,same};});
+  ok(GX.n>8&&GX.same===GX.n,'  Bảng trùng khớp cách xếp loại dùng khi xét giảm: '+GX.same+'/'+GX.n+' ô');
   // Chọn Kém cho Bùi Văn A -> lưu ngay vào hồ sơ, kết luận xét giảm đổi theo
   const before=await ev(()=>{const p=loadProfiles().find(p=>p.name==='Bùi Văn A');const c=profileRemissionCtx(p,profileToday());return evaluateRemission(c.e,c.x).html.replace(/<[^>]+>/g,'').slice(0,120);});
-  await pg.click('.gp-row:has(.gp-name:text-is("Bùi Văn A")) .gp-opt.Kem');
+  await pg.click('#gradeTable tbody tr:has(th button:text-is("Bùi Văn A")) .qc[data-q="2026-III"]');
+  ok((await ev(()=>document.querySelector('#gpEdit .gp-name').textContent))==='Bùi Văn A · Quý III/2026','Bấm một ô: khung bên dưới hiện đúng người, đúng quý');
+  await pg.click('#gpEdit .gp-opt.Kem');
   const after=await ev(()=>{const p=loadProfiles().find(p=>p.name==='Bùi Văn A');const c=profileRemissionCtx(p,profileToday());
-    return {g:p.data.grades['2026-III'],html:evaluateRemission(c.e,c.x).html.replace(/<[^>]+>/g,'').slice(0,120),
-      on:document.querySelector('.gp-row:has(.gp-name) .gp-opt.on')&&[...document.querySelectorAll('.gp-row')].find(r=>r.querySelector('.gp-name').textContent==='Bùi Văn A').querySelector('.gp-opt.on').textContent};});
-  ok(after.g==='Kem'&&after.on==='Kém','Chọn Kém: lưu ngay vào hồ sơ (Quý III/2026 = Kém)');
+    return {g:p.data.grades['2026-III'],html:evaluateRemission(c.e,c.x).html.replace(/<[^>]+>/g,'').slice(0,120),next:document.querySelector('#gpEdit .gp-name').textContent};});
+  ok(after.g==='Kem'&&(await cell2('Bùi Văn A','2026-III')).t==='Kém','Chọn Kém: lưu ngay vào hồ sơ (Quý III/2026 = Kém)');
+  ok(after.next==='Cao Văn B · Quý III/2026','  Tự chuyển sang người kế tiếp ở cùng quý');
   ok(before!==after.html,'  Kết luận xét giảm của hồ sơ đổi theo');
   // Mở lại hồ sơ -> trang Tra cứu giảm án thấy quý Kém
   await ev(()=>{closeGrades();const i=loadProfiles().findIndex(p=>p.name==='Bùi Văn A');loadProfile(i);k7PickShown=true;calculate();openRemissionPage();});
   const cell=await ev(()=>{const c=document.querySelector('#rmQGrid .qg-cell[data-k="2026-III"]');return c?c.textContent+'|'+c.className:'none';});
   ok(cell.includes('Kém')||cell.includes('qg-kem'),'Mở lại hồ sơ: bảng xếp loại trên trang giảm án có Quý III/2026 Kém ('+cell+')');
   await ev(()=>{closeRemissionPage();closeModal();});
-  // Chuyển quý; dòng tóm tắt "X/Y phạm nhân được xếp loại: … tốt; … khá; … trung bình; … kém."
-  await ev(()=>openGrades());
-  const sumChk=()=>ev(()=>{const on=[...document.querySelectorAll('#gradeBody .gp-row:not(.off) .gp-opt.on')].map(b=>b.textContent);
-    const c=k=>on.filter(t=>t===k).length, n=document.querySelectorAll('#gradeBody .gp-row').length;
+  // Chuyển quý; dòng tóm tắt "Quý …: X/Y phạm nhân được xếp loại: … tốt; … khá; … trung bình; … kém."
+  await ev(()=>openGrades());await pg.waitForTimeout(500);
+  const sumChk=()=>ev(()=>{const k=document.querySelector('#gradeTable .qc.cur').dataset.q,on=[...document.querySelectorAll('#gradeTable .qc[data-q="'+k+'"]')].map(b=>b.textContent);
+    const c=k=>on.filter(t=>t===k).length, n=document.querySelectorAll('#gradeTable tbody tr').length;
     return {txt:document.getElementById('gpSum').textContent,
-      exp:(c('Tốt')+c('Khá')+c('TB')+c('Kém'))+'/'+n+' phạm nhân được xếp loại: '+c('Tốt')+' tốt; '+c('Khá')+' khá; '+c('TB')+' trung bình; '+c('Kém')+' kém.',kem:c('Kém')};});
+      exp:document.querySelector('#gpEdit .gp-name').textContent.split(' · ')[1]+': '+(c('Tốt')+c('Khá')+c('TB')+c('Kém'))+'/'+n+' phạm nhân được xếp loại: '+c('Tốt')+' tốt; '+c('Khá')+' khá; '+c('TB')+' trung bình; '+c('Kém')+' kém.',kem:c('Kém')};});
   let sm=await sumChk();
-  ok(sm.txt===sm.exp&&sm.kem>=1,'Dòng tóm tắt Quý III/2026: "'+sm.txt+'" (khớp từng dòng bên dưới)');
-  await pg.click('.gp-arrow[aria-label="Quý trước"]');
-  ok((await ev(()=>document.querySelector('.gp-q-name').textContent))==='Quý II/2026','Nút quý trước: Quý II/2026');
+  ok(sm.txt===sm.exp&&sm.kem>=1,'Dòng tóm tắt: "'+sm.txt+'" (khớp cột đang chọn)');
+  ok(await ev(()=>document.querySelector('.gp-arrow[aria-label="Các quý sau"]').disabled),'Đang ở 8 quý mới nhất: không đi tiếp được');
+  await pg.click('.gp-arrow[aria-label="Các quý trước"]');
+  ok((await ev(()=>document.querySelector('.gp-q-name').textContent))==='Quý IV/2023 – III/2025','Mũi tên trái: lùi 1 năm (Quý IV/2023 – III/2025)');
   sm=await sumChk();
-  ok(sm.txt===sm.exp,'  Dòng tóm tắt Quý II/2026: "'+sm.txt+'"');
-  ok(await ev(()=>!document.querySelector('.gp-arrow[aria-label="Quý sau"]').disabled),'  (có thể quay lại quý sau)');
-  await pg.click('.gp-arrow[aria-label="Quý sau"]');
-  ok(await ev(()=>document.querySelector('.gp-arrow[aria-label="Quý sau"]').disabled),'Quý III/2026 là quý mới nhất: không đi tiếp được');
+  ok(sm.txt===sm.exp,'  Dòng tóm tắt: "'+sm.txt+'"');
+  await pg.click('.gp-arrow[aria-label="Các quý sau"]');
+  // Ghi nhận Khá một lần cho người còn ở mức mặc định: không đụng tới Kém đã chọn tay, Kém tự xếp
+  await ev(()=>{const i=loadProfiles().findIndex(p=>p.name==='Bùi Văn A');gpPick(i,'2026-II');});
+  await pg.click('#gpAllKha');await ev(()=>acceptConfirm());await pg.waitForTimeout(100);
+  const KH=await ev(()=>loadProfiles().map(p=>p.name+':'+JSON.stringify((p.data.grades||{}))).join(' '));
+  ok(KH.includes('Bùi Văn A:{"2026-III":"Kem","2026-II":"Kha"}')&&KH.includes('Cao Văn B:{}')&&(await cell2('Bùi Văn A','2026-II')).cls.includes('def')===false,'“Ghi nhận Khá”: chỉ ghi cho quý đang chọn, giữ nguyên quý Kém');
+  // Nhập ngày đến trại ngay trong trang
+  await pg.click('.gp-miss button');
+  await pg.fill('#arrivalInput','01/01/1980');await pg.click('#arrivalOverlay .modal-btn.close');
+  ok((await vis('arrivalOverlay'))&&(await ev(()=>document.getElementById('arrivalField').textContent)).includes('không được trước ngày bắt'),'Nhập ngày đến trại trước ngày bắt: báo lỗi, chưa lưu');
+  await pg.fill('#arrivalInput','');await pg.type('#arrivalInput','10062024');await pg.click('#arrivalOverlay .modal-btn.close');await pg.waitForTimeout(100);
+  const AR=await ev(()=>({n:document.querySelectorAll('.gp-miss').length,open:document.getElementById('arrivalOverlay').style.display}));
+  ok(AR.open==='none'&&AR.n===0&&(await ev(()=>loadProfiles().filter(p=>p.data.arrival==='10/06/2024').length))===1,'  Ngày hợp lệ: lưu vào hồ sơ, người đó vào bảng ngay');
+  // In bảng xếp loại
+  await ev(()=>{window.__printHTML='';printGrades();confirmPrintInfo();});await pg.waitForTimeout(150);
+  const PG=await ev(()=>({h:(window.__printHTML||'').replace(/<[^>]+>/g,' ').replace(/\s+/g,' '),page:document.getElementById('printPageStyle').textContent}));
+  ok(PG.h.includes('BẢNG XẾP LOẠI THI ĐUA')&&PG.h.includes('IV/2024')&&PG.h.includes('III/2026')&&PG.h.includes('Tổng số: 5 phạm nhân')&&PG.page.includes('landscape'),'In bảng xếp loại: khổ A4 ngang, đủ 8 quý, 5 người');
+  await pg.keyboard.press('Shift');
   await ev(()=>closeGrades());
 
   // 3. Dòng thời gian theo thứ tự ngày (popup kết quả)

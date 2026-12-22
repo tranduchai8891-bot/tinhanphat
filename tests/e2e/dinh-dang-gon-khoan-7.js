@@ -40,12 +40,14 @@ const file='file://'+path.resolve(process.argv[2]);
     s('arrestDateText','09/03/1984');s('sY','6 năm');s('sM','6 tháng');s('sD','20 ngày');s('pdM','2 tháng');s('pdD','15 ngày');
     remissions=[{years:1,months:0}];renderRemissions();escapes=[{from:'13/11/1985',to:'29/03/1986'}];escOwner=null;k7PickShown=true;setRefMode('today');calculate();
     const box=id=>document.getElementById(id).closest('.metric').getBoundingClientRect();
-    const red=box('r-reduced'),pre=box('r-predet'),esc=box('r-esc'),rel=box('r-release'),arr=box('r-arrest');
+    const hero=document.querySelector('.hero').getBoundingClientRect(),kv=document.querySelector('.kv').getBoundingClientRect(),rel=document.getElementById('r-release').getBoundingClientRect();
+    const rows=['r-arrest','r-original','r-predet','r-esc'].map(box);
     const t=id=>document.getElementById(id).textContent;
     return {predet:t('r-predet'),esc:t('r-esc'),escN:t('r-esc-n'),reduced:t('r-reduced'),
-      nextTo:Math.abs(pre.top-red.top)<2&&pre.left>red.right-1,below:esc.top>=red.bottom-1&&Math.abs(esc.left-red.left)<2,leftOf:Math.abs(esc.top-rel.top)<2&&esc.right<=rel.left+1,
-      same:[pre,esc].every(b=>Math.abs(b.width-arr.width)<1)};});
-  ok(lay.predet==='2 tháng 15 ngày'&&lay.nextTo,'Thẻ "Trừ tạm giam" ('+lay.predet+') nằm cạnh "Tổng được giảm" ('+lay.reduced+')');
+      first:rel.top>=hero.top&&rel.bottom<=hero.bottom&&hero.bottom<=kv.top,order:rows.every((b,i)=>!i||b.top>=rows[i-1].bottom-1),
+      same:rows.every(b=>Math.abs(b.width-rows[0].width)<1)};});
+  ok(lay.first,'Ngày hết án nằm trong khối đầu tiên, trên bảng số liệu');
+  ok(lay.predet==='2 tháng 15 ngày'&&lay.order,'Bảng số liệu theo thứ tự: Ngày bắt, Mức án, Trừ tạm giam ('+lay.predet+'), Trốn/tạm đình chỉ');
   // v99: "Tổng được giảm" chỉ gồm các kỳ giảm án (1 năm), không cộng tạm giam 2 tháng 15 ngày
   const red=await pg.evaluate(()=>({card:document.getElementById('r-reduced').textContent,copy:lastResultText,
     phieu:phieuHTML(lastCalcRaw,'').replace(/<[^>]+>/g,' ').replace(/\s+/g,' '),rel:fmtDate(lastCalcRaw.releaseDate)}));
@@ -53,11 +55,11 @@ const file='file://'+path.resolve(process.argv[2]);
   ok(red.copy.includes('Trừ tạm giam: 2 tháng 15 ngày')&&red.copy.includes('Tổng được giảm: 1 năm\n'),'  Nội dung Sao chép: "Trừ tạm giam: 2 tháng 15 ngày", "Tổng được giảm: 1 năm"');
   ok(red.phieu.includes('Thời gian tạm giam trước đó 2 tháng 15 ngày')&&red.phieu.includes('Tổng thời gian được giảm 1 năm (kỳ 1: 1 năm)'),'  Phiếu in: "Tổng thời gian được giảm 1 năm (kỳ 1: 1 năm)"');
   ok(red.rel==='30/11/1989','  Ngày hết án không đổi (vẫn trừ cả tạm giam lẫn giảm án): '+red.rel);
-  ok(lay.esc==='4 tháng 16 ngày'&&lay.escN==='1 lần'&&lay.below&&lay.leftOf,'Thẻ "Trốn/TĐC" ('+lay.esc+', '+lay.escN+') dưới "Tổng được giảm", bên trái "Ngày hết án dự kiến"');
-  ok(lay.same,'  Hai thẻ mới cùng cỡ với các thẻ Ngày bắt, Mức án…');
+  ok(lay.esc==='4 tháng 16 ngày'&&lay.escN==='1 lần','Dòng "Trốn/tạm đình chỉ": '+lay.esc+', '+lay.escN);
+  ok(lay.same,'  Các dòng số liệu rộng bằng nhau');
   const row=await pg.evaluate(()=>{const a=document.querySelector('#r-esc-n').getBoundingClientRect(),t=document.getElementById('r-esc').closest('.metric').querySelector('.lbl-txt');
     const b=t.getBoundingClientRect();return {txt:t.textContent,same:Math.abs((a.top+a.bottom)/2-(b.top+b.bottom)/2)<3};});
-  ok(row.txt==='Trốn/TĐC'&&row.same,'  Tên thẻ "Trốn/TĐC", nhãn số lần nằm cùng hàng với tên thẻ');
+  ok(row.txt==='Trốn/tạm đình chỉ'&&row.same,'  Nhãn số lần nằm cùng hàng với tên dòng');
   await pg.evaluate(()=>{closeModal();escapes=[];escOwner=null;remissions=[{years:0,months:0}];renderRemissions();document.getElementById('pdM').value='';document.getElementById('pdD').value='';});
   // 2. Nghị quyết 03/2024/NQ-HĐTP ghi đầy đủ
   const nq=await pg.evaluate(()=>{const t=document.body.textContent;return {bad:(t.match(/Nghị quyết 03(?!\/2024\/NQ-HĐTP)/g)||[]).length,full:(t.match(/Nghị quyết 03\/2024\/NQ-HĐTP/g)||[]).length};});
