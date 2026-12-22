@@ -1,5 +1,23 @@
 # Nhật ký thay đổi
 
+## v109 — 22/12/2026
+
+- **Thanh công cụ thấp lại còn 3/4**: 64px xuống 48px, điện thoại nằm ngang 52px xuống 39px; phần chừa cho vạch gạt Home của máy tai thỏ cũng lấy 3/4.
+- **Mở khóa ngay khi nhập đúng mã PIN**, không cần bấm "Đồng ý".
+  - Máy ghi thêm số chữ số của mã PIN (không ghi mã PIN). Nhập đủ số chữ số là kiểm tra; sai thì tính một lần sai như trước.
+  - Khóa đặt từ bản trước: lần mở đầu tiên thử từng độ dài từ 4 chữ số, đúng thì mở và ghi lại số chữ số.
+  - Vẫn giữ giới hạn sai 5 lần phải chờ 30 giây, kể cả khi xóa bớt, đóng popup hay tải lại trang để thử mã khác.
+- Kết quả tính án không đổi.
+
+## v108 — 22/12/2026
+
+- Màn hình Kết quả mới, thanh công cụ 5 mục, trang Lịch mốc, dòng thời gian của đội, bảng xếp loại 8 quý, Giả định giảm án, Bàn làm việc trên máy tính.
+- Kết quả tính án không đổi.
+
+## v107 — 22/12/2026
+
+- Danh sách đề nghị xét giảm không chọn được người hết án trước hoặc đúng ngày xét.
+
 ## v106 — 20/12/2026
 
 - **Chân trang mới (phương án F): dải tối liền mạch**.
