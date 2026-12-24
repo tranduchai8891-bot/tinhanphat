@@ -52,7 +52,7 @@ const file='file://'+path.resolve(process.argv[2]);
       full:Math.round(r.left)===Math.round(app.left)&&Math.round(r.right)===Math.round(app.right),toBottom:Math.abs(r.bottom-innerHeight)<=1&&Math.round(scrollY+innerHeight)===document.documentElement.scrollHeight,
       gap:Math.round(nav.top-c.bottom),dark:getComputedStyle(f).backgroundImage.includes('gradient')};});
   ok(FT.heads==='Tiện ích|Dữ liệu'&&FT.dark&&FT.full&&FT.logo,'Chân trang kiểu dải tối liền mạch: tràn hết bề ngang, có logo, 2 cột Tiện ích / Dữ liệu');
-  ok(FT.ver==='Phiên bản 2.9.2. Cập nhật 24/12/2026.','  Phiên bản: '+FT.ver);
+  ok(FT.ver==='Phiên bản 2.9.3. Cập nhật 24/12/2026.','  Phiên bản: '+FT.ver);
   ok(FT.law.join('|')==='Điều 134 Bộ luật Tố tụng hình sự 2015|Nghị quyết 03/2024/NQ-HĐTP|Điều 123 Luật Tư pháp người chưa thành niên|Nghị định 170/2026/NĐ-CP (hiệu lực 01/7/2026)',
      '  Căn cứ áp dụng: Điều 134 BLTTHS 2015 đứng đầu, đủ 4 căn cứ');
   ok(FT.lawLeft&&FT.lawX===1,'  Mỗi căn cứ một dòng, thẳng hàng theo lề trái');

@@ -403,7 +403,7 @@ html.desk #profilesOverlay:not(.none) .dk{display:flex;flex:1;min-width:0}
 .pc-dots i.on{width:18px;background:#d8ad55}
 /* Popup nằm giữa màn hình, phần chừa cho tai thỏ và vạch gạt Home đã có ở .modal-overlay: không cộng thêm ở đây */
 .pc-body{padding:20px}
-.pc-body h2{margin:0;font-family:'Playfair Display',Georgia,serif;font-size:23px;line-height:1.25;font-weight:700;color:#7f1d1d}
+.pc-body h2{margin:0;font-family:'Playfair Display',Georgia,serif;font-size:min(23px,calc((100vw - 68px)/14.5));line-height:1.25;font-weight:700;color:#7f1d1d;text-wrap:balance}   /* cỡ chữ theo bề ngang để tiêu đề nằm trọn một dòng */
 .pc-body p{margin:9px 0 0;font-size:15px;line-height:1.55;color:#454a55}
 .pc-body p b{color:#1c1f26;font-weight:600}
 .pc-acts{display:grid;gap:8px;margin-top:18px}
@@ -420,12 +420,12 @@ html.desk #profilesOverlay:not(.none) .dk{display:flex;flex:1;min-width:0}
   .pc-body{display:flex;flex-direction:column;justify-content:center;padding:26px}
   .pc-body h2{font-size:21px}
 }
-@media (min-width:960px){.pc-body h2{font-size:26px}}
+@media (min-width:1040px){.pc-body h2{font-size:22.5px}}
 @media (min-width:760px) and (max-height:480px){.pc-stage{padding:12px 48px 6px}.pc-nav{margin-top:4px}.pc-body{padding:12px 24px}}
 /* Điện thoại nhỏ: đủ nút trong một màn hình */
 @media (max-width:759px) and (max-height:640px){
   .pc-stage{padding:20px 20px 8px}.pc-nav{margin-top:8px}
-  .pc-body{padding:13px 18px 18px}.pc-body h2{font-size:21px}.pc-body p{margin-top:6px;font-size:14px;line-height:1.5}
+  .pc-body{padding:13px 18px 18px}.pc-body p{margin-top:6px;font-size:14px;line-height:1.5}
   .pc-acts{margin-top:12px;gap:7px}.pc-call{min-height:50px;padding:4px 14px}.pc-close{min-height:42px}
 }
 @media (prefers-reduced-motion:reduce){.pc-box{animation:none}.pc-dots i{transition:none}}
@@ -440,3 +440,9 @@ html.desk #profilesOverlay:not(.none) .dk{display:flex;flex:1;min-width:0}
 .pc-ban-t{flex:1;min-width:0;font-size:12.5px;line-height:1.45;color:#5b606b}
 .pc-ban-t b{display:block;font-size:14px;line-height:1.35;color:#7f1d1d}
 .pc-ban>svg{flex:none;color:#9a8f86}
+@media (max-width:479px){   /* điện thoại: tên phiên bản nằm trọn một dòng */
+  .pc-ban{gap:10px;padding:12px}
+  .pc-mini{width:66px}.pc-mini span{border-width:2px}.pc-mini::after{height:3px;margin:0 -3px}
+  .pc-ban>svg{width:16px;height:16px}
+  .pc-ban-t{font-size:12px;text-wrap:balance}.pc-ban-t b{font-size:clamp(12.8px,calc((100vw - 154px)/16),14px)}
+}
