@@ -62,6 +62,10 @@
    "joinNewline": true
   },
   {
+   "file": "src/markup/11c-ban-may-tinh.html",
+   "joinNewline": true
+  },
+  {
    "file": "src/markup/12-tong-quan-xet-giam.html",
    "joinNewline": false
   },
@@ -184,6 +188,10 @@
   },
   {
    "file": "src/js/24-chia-se-ung-dung.js",
+   "joinNewline": true
+  },
+  {
+   "file": "src/js/25-ban-may-tinh.js",
    "joinNewline": false
   },
   {

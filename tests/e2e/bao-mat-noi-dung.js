@@ -12,7 +12,7 @@ const file='file://'+path.resolve(process.argv[2]);
   // Ghi lại mọi lần CSP chặn, đăng ký trước khi mã của trang chạy
   await ctx.addInitScript(()=>{window.__csp=[];document.addEventListener('securitypolicyviolation',e=>window.__csp.push(e.effectiveDirective+' '+e.blockedURI));});
   const pg=await ctx.newPage();
-  await pg.addInitScript(()=>{document.addEventListener('DOMContentLoaded',()=>{try{localStorage.setItem('prison_share_hide','1')}catch(e){}},{once:true});});   // không hiện popup Chia sẻ ứng dụng khi kiểm thử (ghi lúc DOMContentLoaded: ghi sớm hơn dễ đè dữ liệu trang trước vừa lưu khi tải lại)
+  await pg.addInitScript(()=>{document.addEventListener('DOMContentLoaded',()=>{try{localStorage.setItem('prison_share_hide','1');localStorage.setItem('prison_pc_ad_seen','1')}catch(e){}},{once:true});});   // không hiện popup Chia sẻ ứng dụng khi kiểm thử (ghi lúc DOMContentLoaded: ghi sớm hơn dễ đè dữ liệu trang trước vừa lưu khi tải lại)
   await pg.clock.setFixedTime(new Date('2026-11-01T09:00:00+07:00'));
   // routed: yêu cầu THỰC SỰ đi tới lớp mạng (bộ chặn của kiểm thử nhận được); failed: lý do trình duyệt hủy yêu cầu
   const reqs=[],routed=[],failed={};pg.on('request',r=>{if(/^https?:/.test(r.url()))reqs.push(r.url());});

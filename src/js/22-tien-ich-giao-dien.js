@@ -89,6 +89,7 @@ document.addEventListener('keydown',(e)=>{
     if(rv && rv.style.display==='flex'){closeRvDate();return;}
     const asO=document.getElementById('appShareOverlay');
     if(asO && asO.style.display==='flex'){closeAppShare();return;}
+    if(pcAdOpen()){closePcAd();return;}
     const hd=document.getElementById('halfDateOverlay');
     if(hd && hd.style.display==='flex'){closeHalfDate();return;}
     const open=id=>{const o=document.getElementById(id);return o&&o.style.display==='flex';};

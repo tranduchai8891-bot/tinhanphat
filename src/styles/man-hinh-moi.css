@@ -381,3 +381,64 @@ html.desk #profilesOverlay:not(.none) .dk{display:flex;flex:1;min-width:0}
 .dk-link{border:none;background:none;color:#7f1d1d;font-family:var(--ff);font-size:13px;font-weight:700;min-height:36px;cursor:pointer}
 @media (max-width:1239px){.dk-side{display:none!important}}
 @media (prefers-reduced-motion: reduce){.bn-fab,.bn-mid,.act-go,.tp-stat-chev{transition:none!important}html.desk .team-page .modal-box{animation:none}}
+
+/* ===== GIỚI THIỆU BẢN DÙNG TRÊN MÁY TÍNH: popup (hiện một lần) và dải giới thiệu cuối trang Tính án ===== */
+#pcAdOverlay{z-index:1500}
+.pc-box{position:relative;width:min(440px,100%);max-height:100%;overflow-y:auto;overscroll-behavior:contain;background:#fff;border-radius:20px;outline:none;box-shadow:0 18px 50px rgba(0,0,0,.4);animation:asIn .46s cubic-bezier(.2,.9,.25,1)}
+.pc-x{position:absolute;right:10px;top:10px;z-index:2;display:flex;align-items:center;justify-content:center;width:40px;height:40px;border:none;border-radius:50%;background:rgba(0,0,0,.28);color:#fff;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.pc-stage{padding:58px 20px 14px;color:#f3ead8;background:radial-gradient(85% 60% at 50% 42%,rgba(216,173,85,.3),rgba(216,173,85,0) 70%),linear-gradient(180deg,#5c0d0d 0%,#3a0808 60%,#2a0606 100%)}
+.pc-lap{border:7px solid #17110f;border-bottom-width:9px;border-radius:12px 12px 3px 3px;background:#17110f;box-shadow:0 0 0 1px rgba(255,255,255,.16),0 14px 34px rgba(0,0,0,.45)}
+.pc-track{display:flex;aspect-ratio:1360/850;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;touch-action:pan-x pan-y;border-radius:4px;outline:none}
+.pc-track::-webkit-scrollbar{display:none}
+.pc-track:focus-visible{box-shadow:0 0 0 2px #d8ad55}
+.pc-track img{flex:0 0 100%;width:100%;height:100%;object-fit:cover;scroll-snap-align:start;scroll-snap-stop:always;-webkit-user-drag:none;user-select:none}
+.pc-base{height:11px;margin:0 -12px;border-radius:2px 2px 12px 12px;background:linear-gradient(180deg,#e2dbd4,#a79d95);position:relative}
+.pc-base::before{content:'';position:absolute;left:50%;top:0;width:62px;height:5px;margin-left:-31px;border-radius:0 0 6px 6px;background:#857b74}
+.pc-nav{display:flex;align-items:center;justify-content:space-between;margin-top:14px}
+.pc-ar{display:flex;align-items:center;justify-content:center;width:40px;height:40px;border:none;border-radius:50%;background:rgba(255,255,255,.1);color:#f3ead8;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.pc-ar:active{background:rgba(255,255,255,.2)}
+.pc-x:focus-visible,.pc-ar:focus-visible{outline:2px solid #d8ad55;outline-offset:2px}
+.pc-cap{display:flex;flex-direction:column;align-items:center;gap:7px;font-size:14px;font-weight:600}
+.pc-dots{display:flex;gap:6px}
+.pc-dots i{width:6px;height:6px;border-radius:3px;background:rgba(243,234,216,.35);transition:width .3s ease,background .3s ease}
+.pc-dots i.on{width:18px;background:#d8ad55}
+.pc-body{padding:20px 20px calc(18px + env(safe-area-inset-bottom))}
+.pc-body h2{margin:0;font-family:'Playfair Display',Georgia,serif;font-size:23px;line-height:1.25;font-weight:700;color:#7f1d1d}
+.pc-body p{margin:9px 0 0;font-size:15px;line-height:1.55;color:#454a55}
+.pc-body p b{color:#1c1f26;font-weight:600}
+.pc-acts{display:grid;gap:8px;margin-top:18px}
+.pc-call{display:flex;align-items:center;justify-content:center;gap:12px;min-height:56px;padding:7px 16px;box-sizing:border-box;border-radius:13px;background:#7f1d1d;color:#fff;text-decoration:none;-webkit-tap-highlight-color:transparent}
+.pc-call span{display:flex;flex-direction:column;font-size:13px;line-height:1.35}
+.pc-call b{font-size:18px;letter-spacing:.4px}
+.pc-call:active{background:#5c0d0d}
+.pc-close{min-height:46px;border:none;border-radius:13px;background:#f3efec;color:#3f2a2a;font-family:inherit;font-size:15px;font-weight:600;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.pc-call:focus-visible,.pc-close:focus-visible{outline:2px solid #7f1d1d;outline-offset:2px}
+/* Máy tính, điện thoại nằm ngang: ảnh bên trái, chữ bên phải */
+@media (min-width:760px){
+  .pc-box{display:grid;grid-template-columns:minmax(0,1.62fr) minmax(0,1fr);width:min(1000px,100%)}
+  .pc-stage{padding:34px 36px 20px;display:flex;flex-direction:column;justify-content:center}
+  .pc-body{display:flex;flex-direction:column;justify-content:center;padding:52px 26px 26px}
+  .pc-x{background:#f3efec;color:#3f2a2a}
+  .pc-body h2{font-size:21px}
+}
+@media (min-width:960px){.pc-body h2{font-size:26px}}
+@media (min-width:760px) and (max-height:480px){.pc-stage{padding:12px 48px 6px}.pc-nav{margin-top:4px}.pc-body{padding:44px 24px 12px}}
+/* Điện thoại nhỏ: đủ nút trong một màn hình */
+@media (max-width:759px) and (max-height:640px){
+  .pc-x{right:6px;top:4px;width:38px;height:38px}
+  .pc-stage{padding:44px 20px 8px}.pc-nav{margin-top:8px}
+  .pc-body{padding:13px 18px 12px}.pc-body h2{font-size:21px}.pc-body p{margin-top:6px;font-size:14px;line-height:1.5}
+  .pc-acts{margin-top:12px;gap:7px}.pc-call{min-height:50px;padding:4px 14px}.pc-close{min-height:42px}
+}
+@media (prefers-reduced-motion:reduce){.pc-box{animation:none}.pc-dots i{transition:none}}
+/* Dải giới thiệu cuối trang Tính án */
+.pc-ban{display:flex;align-items:center;gap:14px;width:calc(100% - 24px);margin:14px 12px 0;padding:13px 14px;box-sizing:border-box;border:1px solid #ead9b8;border-radius:14px;background:linear-gradient(100deg,#fffaf0,#fff);text-align:left;font-family:inherit;color:#1c1f26;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.pc-ban:active{background:#fdf3df}
+.pc-ban:focus-visible{outline:2px solid #7f1d1d;outline-offset:2px}
+.pc-mini{flex:none;width:92px}
+.pc-mini span{display:block;border:3px solid #17110f;border-radius:5px 5px 1px 1px;background:#17110f;overflow:hidden}
+.pc-mini img{display:block;width:100%;aspect-ratio:1360/850;object-fit:cover}
+.pc-mini::after{content:'';display:block;height:4px;margin:0 -5px;border-radius:1px 1px 5px 5px;background:#b3a9a1}
+.pc-ban-t{flex:1;min-width:0;font-size:12.5px;line-height:1.45;color:#5b606b}
+.pc-ban-t b{display:block;font-size:14px;line-height:1.35;color:#7f1d1d}
+.pc-ban>svg{flex:none;color:#9a8f86}

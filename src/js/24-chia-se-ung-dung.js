@@ -2,7 +2,7 @@
 // Hiện ngay sau màn hình intro (gọi từ 11-man-hinh-khoi-dong.js), trừ khi người dùng chọn "Không hiện lại".
 // 3 trang trượt ngang: Giới thiệu | 1. Cài đặt trên iPhone | 2. Cài đặt trên Android (nội dung nằm sẵn trong
 // 11b-chia-se-ung-dung.html; lần mở đầu chỉ thêm các nút: sao chép/gửi đường dẫn, Tiếp, Cài đặt ngay).
-const APP_SHARE_HIDE_KEY='prison_share_hide';
+const APP_SHARE_HIDE_KEY='prison_share_hide', APP_SHARE_SEEN_KEY='prison_share_seen';
 const APP_SHARE_URL='https://tranduchai8891-bot.github.io/tinhanphat/';
 let appShareBuilt=false, appShareIdx=-1, appShareInstallEvt=null;
 
@@ -65,11 +65,16 @@ function closeAppShare(){
   const o=document.getElementById('appShareOverlay');
   if(o)o.style.display='none';
 }
-// Gọi khi màn hình intro kết thúc
+// Gọi khi màn hình intro kết thúc. Mỗi lần mở ứng dụng chỉ hiện một popup.
 function maybeShowAppShare(){
-  if(appShareHidden())return;
   if(location.hash==='#kiemthu')return;              // trang tự kiểm tra
   if(typeof anyOverlayOpen==='function'&&anyOverlayOpen())return;
+  let seen=false;                                    // popup này đã hiện ở lần mở trước chưa
+  try{seen=localStorage.getItem(APP_SHARE_SEEN_KEY)==='1';}catch(e){}
+  // Giới thiệu bản máy tính (25-ban-may-tinh.js): hiện một lần, sau khi người dùng đã qua popup cách cài đặt
+  if((seen||appShareHidden())&&!pcAdSeen()){openPcAd();return;}
+  if(appShareHidden())return;
+  try{localStorage.setItem(APP_SHARE_SEEN_KEY,'1');}catch(e){}
   openAppShare();
 }
 function appShareReduced(){try{return window.matchMedia('(prefers-reduced-motion: reduce)').matches;}catch(e){return false;}}

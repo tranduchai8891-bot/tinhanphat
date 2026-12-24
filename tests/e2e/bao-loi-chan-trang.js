@@ -6,7 +6,7 @@ const file='file://'+path.resolve(process.argv[2]);
   const b=await chromium.launch();
   const ctx=await b.newContext({viewport:{width:360,height:780},deviceScaleFactor:2,isMobile:true,hasTouch:true,timezoneId:'Asia/Ho_Chi_Minh',locale:'vi-VN'});
   const pg=await ctx.newPage();
-  await pg.addInitScript(()=>{document.addEventListener('DOMContentLoaded',()=>{try{localStorage.setItem('prison_share_hide','1')}catch(e){}},{once:true});});   // không hiện popup Chia sẻ ứng dụng khi kiểm thử (ghi lúc DOMContentLoaded: ghi sớm hơn dễ đè dữ liệu trang trước vừa lưu khi tải lại)
+  await pg.addInitScript(()=>{document.addEventListener('DOMContentLoaded',()=>{try{localStorage.setItem('prison_share_hide','1');localStorage.setItem('prison_pc_ad_seen','1')}catch(e){}},{once:true});});   // không hiện popup Chia sẻ ứng dụng khi kiểm thử (ghi lúc DOMContentLoaded: ghi sớm hơn dễ đè dữ liệu trang trước vừa lưu khi tải lại)
   await pg.clock.setFixedTime(new Date('2026-10-30T09:00:00+07:00'));
   await pg.route(/^https?:\/\//,r=>r.abort());
   const errs=[];pg.on('pageerror',e=>errs.push(e.message));pg.on('dialog',d=>{errs.push('dialog '+d.message());d.dismiss();});
@@ -52,7 +52,7 @@ const file='file://'+path.resolve(process.argv[2]);
       full:Math.round(r.left)===Math.round(app.left)&&Math.round(r.right)===Math.round(app.right),toBottom:Math.abs(r.bottom-innerHeight)<=1&&Math.round(scrollY+innerHeight)===document.documentElement.scrollHeight,
       gap:Math.round(nav.top-c.bottom),dark:getComputedStyle(f).backgroundImage.includes('gradient')};});
   ok(FT.heads==='Tiện ích|Dữ liệu'&&FT.dark&&FT.full&&FT.logo,'Chân trang kiểu dải tối liền mạch: tràn hết bề ngang, có logo, 2 cột Tiện ích / Dữ liệu');
-  ok(FT.ver==='Phiên bản 2.9.0. Cập nhật 22/12/2026.','  Phiên bản: '+FT.ver);
+  ok(FT.ver==='Phiên bản 2.9.1. Cập nhật 24/12/2026.','  Phiên bản: '+FT.ver);
   ok(FT.law.join('|')==='Điều 134 Bộ luật Tố tụng hình sự 2015|Nghị quyết 03/2024/NQ-HĐTP|Điều 123 Luật Tư pháp người chưa thành niên|Nghị định 170/2026/NĐ-CP (hiệu lực 01/7/2026)',
      '  Căn cứ áp dụng: Điều 134 BLTTHS 2015 đứng đầu, đủ 4 căn cứ');
   ok(FT.lawLeft&&FT.lawX===1,'  Mỗi căn cứ một dòng, thẳng hàng theo lề trái');
