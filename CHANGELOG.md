@@ -1,5 +1,10 @@
 # Nhật ký thay đổi
 
+## v112 — 24/12/2026
+
+- Đổi tên dải giới thiệu cuối trang Tính án và tiêu đề popup thành **"Phiên bản offline trên máy tính"**.
+- Kết quả tính án không đổi.
+
 ## v111 — 24/12/2026
 
 - **Popup giới thiệu bản máy tính gọn lại**: bỏ khoảng trống thừa dưới nút "Đóng" trên iPhone có vạch gạt Home (52px xuống 20px), bỏ dấu × ở góc trên.

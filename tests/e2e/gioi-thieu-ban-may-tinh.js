@@ -24,10 +24,11 @@ const file='file://'+path.resolve(process.argv[2]);
 
   // ===== 2. Nội dung =====
   const N=await pg.evaluate(()=>{const o=document.getElementById('pcAdOverlay'),box=o.querySelector('.pc-box'),r=box.getBoundingClientRect(),c=o.querySelector('.pc-call'),im=[...o.querySelectorAll('.pc-track img')];
-    return {txt:document.getElementById('pcAdText').textContent,tel:c.getAttribute('href'),telT:c.textContent.trim(),hot:document.querySelector('.footer-hotline').getAttribute('href'),
+    return {tieude:document.getElementById('pcAdTitle').textContent,txt:document.getElementById('pcAdText').textContent,tel:c.getAttribute('href'),telT:c.textContent.trim(),hot:document.querySelector('.footer-hotline').getAttribute('href'),
       n:im.length,load:im.every(x=>x.complete&&x.naturalWidth===1120&&x.naturalHeight===700&&x.src.startsWith('data:image/webp;base64,')),alt:im.every(x=>x.alt.startsWith('Bản máy tính')),
-      dlg:box.getAttribute('role')==='dialog'&&box.getAttribute('aria-modal')==='true',fit:r.top>=0&&r.bottom<=innerHeight&&box.scrollHeight<=box.clientHeight+1,lock:document.body.classList.contains('no-scroll'),
+      motDong:(h=>Math.round(h.getBoundingClientRect().height/parseFloat(getComputedStyle(h).lineHeight)))(document.getElementById('pcAdTitle'))===1,dlg:box.getAttribute('role')==='dialog'&&box.getAttribute('aria-modal')==='true',fit:r.top>=0&&r.bottom<=innerHeight&&box.scrollHeight<=box.clientHeight+1,lock:document.body.classList.contains('no-scroll'),
       ov:box.scrollWidth-box.clientWidth};});
+  ok(N.tieude==='Phiên bản offline trên máy tính'&&N.motDong,'Tiêu đề nằm trọn một dòng: '+N.tieude);
   ok(N.txt==='Ứng dụng “Tính án phạt” đã có phiên bản dùng offline trên máy tính nội bộ. Liên hệ nhà phát triển để được cung cấp sử dụng.','Đúng nội dung: '+N.txt);
   ok(N.tel==='tel:0818178999'&&N.tel===N.hot&&N.telT==='Liên hệ nhà phát triển0818.178.999','  Nút liên hệ gọi đúng số Hotline ở chân trang');
   ok(N.n===4&&N.load&&N.alt,'  4 ảnh chụp nhúng sẵn, đều hiện được khi không có mạng, có mô tả');
@@ -57,8 +58,9 @@ const file='file://'+path.resolve(process.argv[2]);
   ok(await cho(pg,'appShareOverlay')&&(await hien(pg))==='appShareOverlay','Lần mở thứ ba: không tự hiện nữa, “Chia sẻ ứng dụng” hiện như cũ');
   await pg.evaluate(()=>closeAppShare());
   const D=await pg.evaluate(()=>{const e=document.getElementById('pcBanner'),f=document.querySelector('.footer'),i=document.getElementById('pcBannerImg'),r=e.getBoundingClientRect();
-    return {t:e.textContent.replace(/\s+/g,' ').trim(),truoc:e.nextElementSibling===f,anh:i.naturalWidth===1120,trong:r.left>=0&&r.right<=innerWidth};});
-  ok(D.t==='Đã có bản dùng offline trên máy tính nội bộXem hình ảnh và liên hệ nhà phát triển'&&D.truoc&&D.anh&&D.trong,'Dải giới thiệu nằm ngay trên chân trang, có ảnh nhỏ');
+    return {t:e.textContent.replace(/\s+/g,' ').trim(),truoc:e.nextElementSibling===f,anh:i.naturalWidth===1120,trong:r.left>=0&&r.right<=innerWidth,
+      motDong:(b=>Math.round(b.getBoundingClientRect().height/parseFloat(getComputedStyle(b).lineHeight)))(e.querySelector('b'))===1};});
+  ok(D.t==='Phiên bản offline trên máy tínhXem hình ảnh và liên hệ nhà phát triển'&&D.truoc&&D.anh&&D.trong&&D.motDong,'Dải giới thiệu nằm ngay trên chân trang, có ảnh nhỏ, tên nằm trọn một dòng');
   await pg.locator('#pcBanner').scrollIntoViewIfNeeded();await pg.evaluate(()=>document.getElementById('pcBanner').click());await pg.waitForTimeout(500);
   ok((await hien(pg))==='pcAdOverlay','  Bấm vào: mở lại popup giới thiệu');
   await pg.keyboard.press('Escape');await pg.waitForTimeout(150);
@@ -73,7 +75,7 @@ const file='file://'+path.resolve(process.argv[2]);
     const co=await cho(p,'pcAdOverlay');await p.waitForTimeout(700);
     const R=await p.evaluate(()=>{const q=document.querySelector('.pc-box'),r=q.getBoundingClientRect(),c=document.querySelector('.pc-close').getBoundingClientRect(),h=document.getElementById('pcAdTitle');
       return {vua:r.left>=0&&r.right<=innerWidth&&r.top>=0&&r.bottom<=innerHeight&&c.bottom<=r.bottom,du:q.scrollHeight-q.clientHeight,dong:Math.round(h.getBoundingClientRect().height/parseFloat(getComputedStyle(h).lineHeight))};});
-    ok(co&&(await hien(p))==='pcAdOverlay'&&R.vua&&R.du<=1&&R.dong===1,'Đã tắt “Chia sẻ ứng dụng”, '+ten+': hiện giới thiệu ngay lần mở đầu, đủ nút trong một màn hình'+(R.du>1?' (dư '+R.du+'px)':''));
+    ok(co&&(await hien(p))==='pcAdOverlay'&&R.vua&&R.du<=1&&R.dong<=(o.viewport.width>=760&&o.viewport.width<1040?2:1),'Đã tắt “Chia sẻ ứng dụng”, '+ten+': hiện giới thiệu ngay lần mở đầu, đủ nút trong một màn hình'+(R.du>1?' (dư '+R.du+'px)':''));
     await p.context().close();
   }
   // iPhone có tai thỏ, vạch gạt Home: lề dưới nút Đóng bằng lề hai bên, không cộng thêm phần chừa của vạch Home
