@@ -1,5 +1,12 @@
 # Nhật ký thay đổi
 
+## v110 — 24/12/2026
+
+- **Giới thiệu bản dùng trên máy tính**: popup có 4 ảnh chụp bản máy tính (tên phạm nhân là tên giả), nội dung giới thiệu và nút liên hệ nhà phát triển (số Hotline ở chân trang).
+  - Tự hiện một lần sau màn hình intro. Mỗi lần mở ứng dụng chỉ hiện một popup: máy mới thì lần đầu vẫn là "Chia sẻ ứng dụng".
+  - Xem lại bằng dải giới thiệu ở cuối trang Tính án.
+- Kết quả tính án không đổi.
+
 ## v109 — 22/12/2026
 
 - **Thanh công cụ thấp lại còn 3/4**: 64px xuống 48px, điện thoại nằm ngang 52px xuống 39px; phần chừa cho vạch gạt Home của máy tai thỏ cũng lấy 3/4.

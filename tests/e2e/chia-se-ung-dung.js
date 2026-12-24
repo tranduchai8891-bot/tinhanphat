@@ -103,6 +103,7 @@ const file='file://'+path.resolve(process.argv[2]);
   await pg.click('#appShareSkip');await pg.waitForTimeout(200);
   ok(!(await open())&&!(await ev(()=>document.body.classList.contains('no-scroll'))),'Bấm “Bỏ qua”: đóng popup, trả lại cuộn trang');
   ok((await ev(()=>localStorage.getItem('prison_share_hide')))===null,'  (không chọn “Không hiện lại” thì không ghi nhớ gì)');
+  await ev(()=>localStorage.setItem('prison_pc_ad_seen','1'));   // đã xem giới thiệu bản máy tính (thứ tự hai popup: xem gioi-thieu-ban-may-tinh.js)
   await pg.reload();await pg.waitForFunction(()=>document.getElementById('appShareOverlay').style.display==='flex',null,{timeout:7000});
   ok(true,'Mở lại ứng dụng: popup lại hiện sau intro');
   await pg.waitForTimeout(600);

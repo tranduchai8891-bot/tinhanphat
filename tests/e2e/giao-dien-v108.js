@@ -18,7 +18,7 @@ const seed=P=>{
   const open=async(w,h,locked)=>{
     const ctx=await b.newContext({viewport:{width:w,height:h},timezoneId:'Asia/Ho_Chi_Minh',locale:'vi-VN',acceptDownloads:true});
     const pg=await ctx.newPage();
-    await pg.addInitScript(()=>{document.addEventListener('DOMContentLoaded',()=>{try{localStorage.setItem('prison_share_hide','1')}catch(e){}},{once:true});});
+    await pg.addInitScript(()=>{document.addEventListener('DOMContentLoaded',()=>{try{localStorage.setItem('prison_share_hide','1');localStorage.setItem('prison_pc_ad_seen','1')}catch(e){}},{once:true});});
     await pg.clock.setFixedTime(new Date('2026-12-22T09:00:00+07:00'));
     await pg.route(/^https?:\/\//,r=>r.abort());
     pg.on('pageerror',e=>errs.push(e.message));pg.on('dialog',d=>{errs.push('dialog '+d.message());d.dismiss();});
