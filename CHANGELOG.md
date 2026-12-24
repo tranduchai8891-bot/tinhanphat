@@ -1,5 +1,10 @@
 # Nhật ký thay đổi
 
+## v111 — 24/12/2026
+
+- **Popup giới thiệu bản máy tính gọn lại**: bỏ khoảng trống thừa dưới nút "Đóng" trên iPhone có vạch gạt Home (52px xuống 20px), bỏ dấu × ở góc trên.
+- Kết quả tính án không đổi.
+
 ## v110 — 24/12/2026
 
 - **Giới thiệu bản dùng trên máy tính**: popup có 4 ảnh chụp bản máy tính (tên phạm nhân là tên giả), nội dung giới thiệu và nút liên hệ nhà phát triển (số Hotline ở chân trang).

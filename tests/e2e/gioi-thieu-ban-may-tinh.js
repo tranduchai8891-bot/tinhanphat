@@ -76,6 +76,20 @@ const file='file://'+path.resolve(process.argv[2]);
     ok(co&&(await hien(p))==='pcAdOverlay'&&R.vua&&R.du<=1&&R.dong===1,'Đã tắt “Chia sẻ ứng dụng”, '+ten+': hiện giới thiệu ngay lần mở đầu, đủ nút trong một màn hình'+(R.du>1?' (dư '+R.du+'px)':''));
     await p.context().close();
   }
+  // iPhone có tai thỏ, vạch gạt Home: lề dưới nút Đóng bằng lề hai bên, không cộng thêm phần chừa của vạch Home
+  {
+    const c=await b.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true}),p=await c.newPage(),d=await c.newCDPSession(p);
+    p.on('pageerror',e=>errs.push(e.message));
+    await d.send('Emulation.setSafeAreaInsetsOverride',{insets:{top:47,bottom:34}});
+    await p.addInitScript(()=>{localStorage.setItem('prison_share_hide','1');});await p.route(/^https?:\/\//,r=>r.abort());await p.goto(file);
+    await cho(p,'pcAdOverlay');await p.waitForTimeout(700);
+    const R=await p.evaluate(()=>{const e=document.createElement('div');e.style.cssText='position:fixed;height:env(safe-area-inset-bottom)';document.body.appendChild(e);const sa=e.offsetHeight;e.remove();
+      const q=document.querySelector('.pc-box').getBoundingClientRect(),c=document.querySelector('.pc-close').getBoundingClientRect();
+      return {sa,duoi:Math.round(q.bottom-c.bottom),ben:Math.round(q.right-c.right),nut:document.querySelectorAll('.pc-box [aria-label="Đóng"],.pc-box .pc-x').length};});
+    ok(R.sa===34&&R.duoi===R.ben&&R.duoi===20,'iPhone có vạch gạt Home: dưới nút Đóng cách '+R.duoi+'px, bằng lề hai bên');
+    ok(R.nut===0,'  Không còn dấu × ở góc trên, chỉ còn nút Đóng');
+    await c.close();
+  }
   const g=await mo({viewport:{width:390,height:844},reducedMotion:'reduce'},()=>{localStorage.setItem('prison_share_hide','1');});
   await cho(g,'pcAdOverlay');await g.waitForTimeout(300);S=await st(g);
   await g.evaluate(()=>pcAdStep(1));
