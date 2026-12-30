@@ -34,7 +34,7 @@
    "joinNewline": true
   },
   {
-   "file": "src/markup/06-nghi-dinh-170.html",
+   "file": "src/markup/06-thu-vien-phap-luat.html",
    "joinNewline": true
   },
   {
@@ -192,6 +192,10 @@
   },
   {
    "file": "src/js/25-ban-may-tinh.js",
+   "joinNewline": true
+  },
+  {
+   "file": "src/js/26-thu-vien-phap-luat.js",
    "joinNewline": false
   },
   {

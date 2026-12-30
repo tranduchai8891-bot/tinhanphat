@@ -154,13 +154,6 @@ function closeScanner(){
   if(video)video.srcObject=null;
 }
 
-// Gập/mở một điều trong accordion Nghị định
-function toggleDecree(btn){
-  const acc=btn.parentElement;
-  const open=acc.classList.toggle('open');
-  btn.setAttribute('aria-expanded', open?'true':'false');
-}
-
 function openGuide(){
   document.getElementById('guideOverlay').classList.add('show');
   document.body.style.overflow='hidden';

@@ -4,6 +4,7 @@
 // Không cần thư viện ngoài. Thứ tự ghép nằm trong src/build-plan.json.
 import fs from 'node:fs';
 import path from 'node:path';
+import zlib from 'node:zlib';
 import {fileURLToPath} from 'node:url';
 
 const root = path.dirname(fileURLToPath(import.meta.url));
@@ -18,6 +19,13 @@ function assetURI(name) {
   return 'data:' + MIME[ext] + ';base64,' + buf.toString('base64');
 }
 
+// Văn bản luật trong src/luat: nhúng bản nén .bin (dạng base64), sau khi kiểm tra đúng bằng bản .txt
+function luat(name) {
+  const p = path.join(root, 'src/luat', name), bin = fs.readFileSync(p + '.bin');
+  if (!zlib.inflateRawSync(bin).equals(fs.readFileSync(p + '.txt'))) throw new Error('src/luat/' + name + '.bin không khớp với .txt. Hãy chạy: node tools/nen-luat.mjs');
+  return bin.toString('base64');
+}
+
 export function buildHtml() {
   const plan = JSON.parse(read('src/build-plan.json'));
   let out = '';
@@ -28,7 +36,7 @@ export function buildHtml() {
       if (p.joinNewline) out += '\n';
     }
   }
-  return out.replace(/\{\{asset:([\w.-]+)\}\}/g, (m, n) => assetURI(n));
+  return out.replace(/\{\{asset:([\w.-]+)\}\}/g, (m, n) => assetURI(n)).replace(/\{\{luat:([\w-]+)\}\}/g, (m, n) => luat(n));
 }
 
 export function buildSw() {
