@@ -158,21 +158,6 @@ input[type="date"],input[type="number"]{font-size:16px!important}
 @keyframes scanHit{0%{transform:scale(1)}35%{transform:scale(1.06)}100%{transform:scale(1)}}
 @media (prefers-reduced-motion: reduce){.scan-frame.hit{animation:none}}
 .scan-tip{padding:14px 16px calc(16px + env(safe-area-inset-bottom));text-align:center;color:#e8c87a;font-size:12.5px;background:rgba(0,0,0,0.6);line-height:1.5}
-.decree-mucline{font-size:12.5px;font-weight:700;color:#7f1d1d;background:#fdf6e9;border-left:3px solid #c9a227;border-radius:0 7px 7px 0;padding:9px 12px;margin-bottom:12px;line-height:1.4}
-.decree-acc{border:1.5px solid #e8eaed;border-radius:10px;margin-bottom:8px;overflow:hidden;background:#fff;content-visibility:auto;contain-intrinsic-size:auto 52px}
-.decree-acc.open{border-color:#e8c87a}
-.decree-head{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;background:#f8f9fb;border:none;padding:12px 13px;font-family:'Be Vietnam Pro',-apple-system,sans-serif;font-size:12.5px;color:#1a1a1a;text-align:left;cursor:pointer;line-height:1.4}
-.decree-acc.open .decree-head{background:#fdf6e9}
-.decree-head-txt{flex:1}
-.decree-head-txt b{color:#7f1d1d}
-.decree-arrow{flex-shrink:0;color:#9b6a0a;font-size:13px;transition:transform .25s}
-.decree-acc.open .decree-arrow{transform:rotate(180deg)}
-.decree-body{display:none;padding:0 13px}
-.decree-acc.open .decree-body{display:block;padding:10px 13px 12px;animation:decreeFade .22s ease}
-@keyframes decreeFade{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}
-@media (prefers-reduced-motion: reduce){.decree-acc.open .decree-body{animation:none}.decree-arrow{transition:none}}
-.decree-p{font-size:12px;color:#374151;line-height:1.6;margin:0 0 8px;text-align:justify}
-.decree-p:last-child{margin-bottom:0}
 .annex-part{font-size:12px;font-weight:700;color:#fff;background:#7f1d1d;border-radius:7px;padding:5px 10px;margin:0 0 10px;letter-spacing:0.5px}
 .annex-section{background:#f8f9fb;border:1.5px solid #e8eaed;border-radius:10px;padding:10px 12px;margin-bottom:10px}
 .annex-title{font-size:13px;font-weight:700;color:#1a1a1a;margin-bottom:8px;line-height:1.4}

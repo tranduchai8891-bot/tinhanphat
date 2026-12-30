@@ -1,5 +1,14 @@
 # Nhật ký thay đổi
 
+## v113 — 30/12/2026
+
+- **Thư viện pháp luật** (nút ở trang Tính án, menu bên trái trên máy tính), dùng được khi không có mạng:
+  - Toàn văn Bộ luật Hình sự số 36/2026/QH16 (417 điều) và Bộ luật Tố tụng hình sự số 50/2026/QH16 (527 điều); Mục 4 Nghị định 170/2026/NĐ-CP và Phụ lục điều kiện xét giảm chuyển từ hai nút cũ vào đây.
+  - Tìm theo số điều hoặc từ khóa, có dấu hay không dấu; xem theo chương, mục; chuyển điều trước, điều sau; ghim, sao chép, đổi cỡ chữ.
+  - Mỗi điều có nhãn hiệu lực tính theo ngày xem, kể cả các điều của Bộ luật Tố tụng hình sự có ngày hiệu lực riêng (111, 112–117, 134).
+- Văn bản nằm ở `src/luat/*.txt`, nén bằng `tools/nen-luat.mjs`; `build.mjs` kiểm tra bản nén khớp bản chữ trước khi ghép.
+- Thư viện chỉ để tra cứu. Kết quả tính án không đổi.
+
 ## v112 — 24/12/2026
 
 - Đổi tên dải giới thiệu cuối trang Tính án và tiêu đề popup thành **"Phiên bản offline trên máy tính"**.

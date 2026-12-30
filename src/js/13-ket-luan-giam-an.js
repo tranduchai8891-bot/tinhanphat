@@ -338,23 +338,3 @@ function updatePriorityMilestone(isPriority){
     if(document.getElementById('rmK7')&&document.getElementById('rmK7').checked)buildK7Reviews();
   }
 }
-
-function openAnnex(){
-  document.getElementById('annexOverlay').classList.add('show');
-  document.body.style.overflow='hidden';
-}
-
-function closeAnnex(){
-  document.getElementById('annexOverlay').classList.remove('show');
-  document.body.style.overflow='';
-}
-
-function openDecree(){
-  document.getElementById('decreeOverlay').classList.add('show');
-  document.body.style.overflow='hidden';
-}
-
-function closeDecree(){
-  document.getElementById('decreeOverlay').classList.remove('show');
-  document.body.style.overflow='';
-}

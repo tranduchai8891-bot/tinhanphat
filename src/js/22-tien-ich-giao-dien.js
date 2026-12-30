@@ -55,7 +55,7 @@ document.addEventListener('touchmove', e => {
 let lastTouchEnd = 0;
 document.addEventListener('touchend', e => {
   const now = Date.now();
-  if (now - lastTouchEnd <= 300) e.preventDefault(); // chặn double-tap zoom
+  if (now - lastTouchEnd <= 300 && !(e.target.closest && e.target.closest('.lib'))) e.preventDefault(); // chặn double-tap zoom (thư viện dùng touch-action để còn bấm nhanh "Điều sau")
   lastTouchEnd = now;
 }, { passive: false });
 
@@ -90,6 +90,7 @@ document.addEventListener('keydown',(e)=>{
     const asO=document.getElementById('appShareOverlay');
     if(asO && asO.style.display==='flex'){closeAppShare();return;}
     if(pcAdOpen()){closePcAd();return;}
+    if(libIsOpen()){libEscKey();return;}
     const hd=document.getElementById('halfDateOverlay');
     if(hd && hd.style.display==='flex'){closeHalfDate();return;}
     const open=id=>{const o=document.getElementById(id);return o&&o.style.display==='flex';};
@@ -100,6 +101,6 @@ document.addEventListener('keydown',(e)=>{
     if(mc && mc.classList.contains('show')){closeModeChoice();return;}
     const so=document.getElementById('scanOverlay');
     if(so && so.classList.contains('show')){closeScanner();return;}
-    closeModal();closeAnnex();closeGuide();closeDecree();closeReceipt();
+    closeModal();closeGuide();closeReceipt();
   }
 });
