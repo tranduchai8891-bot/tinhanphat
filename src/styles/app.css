@@ -56,7 +56,7 @@ body::before{content:'';position:fixed;top:0;left:0;right:0;bottom:0;z-index:0;p
 .header-sub{font-size:11px;color:rgba(255,255,255,0.72);margin-top:10px;letter-spacing:0.2px;position:relative;z-index:1;padding-bottom:18px}
 .header-band{height:5px;position:relative;z-index:1;overflow:hidden;background:linear-gradient(90deg,#8a6510 0%,#b8860b 15%,#e8c87a 30%,#fff3cc 42%,#e8c87a 55%,#b8860b 72%,#d4a843 85%,#8a6510 100%);background-size:200% 100%;animation:bandGradient 20s ease-in-out infinite}
 .ticker{overflow:hidden;background:#fdf6e9;border-bottom:1px solid #f0e2c0;padding:6px 0;position:relative}
-.ticker-txt{display:inline-block;white-space:nowrap;font-size:11.5px;font-weight:500;color:#9b6a0a;padding-left:100%;animation:tickerRun 48s linear infinite;will-change:transform}
+.ticker-txt{display:inline-block;white-space:nowrap;font-size:11.5px;font-weight:500;color:#9b6a0a;padding-left:100%;animation:tickerRun 34s linear infinite;will-change:transform}
 @keyframes tickerRun{0%{transform:translateX(0)}100%{transform:translateX(-100%)}}
 @media (prefers-reduced-motion: reduce){.ticker-txt{animation:none;padding-left:12px;white-space:normal}}
 @keyframes bandGradient{

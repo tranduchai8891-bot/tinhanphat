@@ -15,7 +15,7 @@ src/
   head.html                  ← phần <head> của trang
   styles/app.css             ← toàn bộ giao diện (CSS)
   markup/01..12-*.html       ← nội dung trang, chia theo khu vực (form nhập, popup, hướng dẫn, ...)
-  js/01..26-*.js             ← mã chương trình, chia theo chức năng:
+  js/01..27-*.js             ← mã chương trình, chia theo chức năng:
       01-quy-dinh               danh sách điều, khoản, đợt xét giảm
       02-tinh-ngay              các hàm tính ngày tháng (quy ước 30 ngày)
       03-tron-tam-dinh-chi      cộng dồn thời gian trốn hoặc tạm đình chỉ
@@ -26,6 +26,7 @@ src/
       21-nhap-excel             đọc file Excel/CSV
       23-tu-kiem-tra            bộ tự kiểm tra độ chính xác (#kiemthu)
       26-thu-vien-phap-luat     tra cứu văn bản pháp luật
+      27-header-tet             header mừng Tết, tự tắt sau 15/02/2027
   luat/*.txt, *.bin          ← văn bản của Thư viện pháp luật. Sửa hoặc thêm tệp .txt rồi chạy "node tools/nen-luat.mjs"
                                để tạo lại .bin (bản nén được nhúng vào index.html). Chỉ để tra cứu, không dùng để tính án
   vendor/jsqr.min.js         ← thư viện đọc mã QR (không sửa)

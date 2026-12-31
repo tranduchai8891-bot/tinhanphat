@@ -25,6 +25,7 @@ const SUITES=[
   ['Popup Chia sẻ ứng dụng sau màn hình intro','e2e/chia-se-ung-dung.js'],
   ['Giới thiệu bản dùng trên máy tính','e2e/gioi-thieu-ban-may-tinh.js'],
   ['Thư viện pháp luật','e2e/thu-vien-phap-luat.js'],
+  ['Header Tết Đinh Mùi 2027','e2e/header-tet.js'],
   ['Giao diện v108: kết quả, lịch, dòng thời gian, giả định, máy tính','e2e/giao-dien-v108.js']
 ];
 if(!quick)SUITES.push(['400 kịch bản + hàm tính so với mẫu chuẩn','regression/so-sanh.js']);

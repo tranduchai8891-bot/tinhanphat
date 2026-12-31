@@ -1,6 +1,12 @@
 <div class="app">
 
-  <div class="header">
+  <!-- Hoa đào, hoa mai: 27-header-tet.js bật, tự tắt sau 15/02/2027 -->
+  <div class="header" id="appHeader">
+    <div class="tet" id="tetDeco" aria-hidden="true" hidden>
+      <img class="tet-wl" src="{{asset:tet-nhanh-dao.svg}}" alt=""><img class="tet-wr" src="{{asset:tet-nhanh-mai.svg}}" alt="">
+      <img class="tet-l" src="{{asset:tet-dao.svg}}" alt=""><img class="tet-r" src="{{asset:tet-mai.svg}}" alt="">
+      <i class="tet-roi d" style="left:4%;--x:10px;animation-duration:9s;animation-delay:-1.2s"></i><i class="tet-roi m" style="left:95%;--x:-8px;animation-duration:9.6s;animation-delay:-2.6s"></i><i class="tet-roi d" style="left:9%;--x:-8px;animation-duration:10.5s;animation-delay:-4.1s"></i><i class="tet-roi m" style="left:91%;--x:8px;animation-duration:10s;animation-delay:-5.5s"></i><i class="tet-roi d g" style="left:13%;--x:8px;animation-duration:8.4s;animation-delay:-6.8s"></i><i class="tet-roi m g" style="left:87.5%;--x:-8px;animation-duration:8.2s;animation-delay:-7.9s"></i><i class="tet-roi d" style="left:2%;--x:10px;animation-duration:9.8s;animation-delay:-8.6s"></i><i class="tet-roi m" style="left:97.5%;--x:-10px;animation-duration:8.8s;animation-delay:-0.4s"></i>
+    </div>
     <div class="logo-wrap">
       <img class="logo-img" src="{{asset:logo-cand.png}}" alt="Logo Cong an nhan dan Viet Nam">
       <div class="header-text">
@@ -8,10 +14,10 @@
         <div class="header-title">Tính thời hạn<br>chấp hành án phạt tù</div>
       </div>
     </div>
-    <div class="header-sub">Tra cứu thời gian chấp hành và điều kiện giảm án</div>
+    <div class="header-sub" id="headerSub">Tra cứu thời gian chấp hành và điều kiện giảm án</div>
   </div>
   <div class="header-band"></div>
-  <div class="ticker"><div class="ticker-txt">Tính năng Tra cứu giảm án chỉ mang tính chất tham khảo, cần đối chiếu với các Văn bản đang có hiệu lực pháp luật. Kết quả tính toán ngày hết án được tính theo 2 tuỳ chọn, đồng chí có thể lựa chọn phương pháp phù hợp với đơn vị mình.</div></div>
+  <div class="ticker"><div class="ticker-txt">Phần mềm đã cập nhật Bộ luật Hình sự 2026 &amp; Bộ luật tố tụng hình sự 2026 tại Thư viện pháp luật. Mọi kết quả tra cứu chỉ mang tính tham khảo.</div></div>
 
   <div class="card form-card">
     <div class="form-section">

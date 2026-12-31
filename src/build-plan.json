@@ -196,6 +196,10 @@
   },
   {
    "file": "src/js/26-thu-vien-phap-luat.js",
+   "joinNewline": true
+  },
+  {
+   "file": "src/js/27-header-tet.js",
    "joinNewline": false
   },
   {
