@@ -540,3 +540,21 @@ html.desk .lib-pn button{flex:0 0 150px}
 html.desk .lib-card:hover,html.desk .lib-row:hover,html.desk .lib-chb:hover{background:#fbf6f3}
 html.desk .lib-row.on{background:#fbf1ee}
 @media (prefers-reduced-motion:reduce){.lib{animation:none}}
+
+/* ===== HEADER TẾT ĐINH MÙI 2027 (27-header-tet.js bật, tắt theo ngày) ===== */
+.header.tet-on{background:linear-gradient(160deg,#a51f1f 0%,#7d1313 55%,#5c0d0d 100%)}
+.header.tet-on .header-sub{font-family:'Playfair Display',Georgia,serif;font-size:15px;font-weight:700;line-height:14px;letter-spacing:.3px;font-variant-numeric:lining-nums;white-space:nowrap;color:#ffe3a3}
+.tet{container-type:inline-size;position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+.tet[hidden]{display:none}
+.tet img{position:absolute;bottom:0;display:block}
+.tet-l,.tet-r{width:76px;height:120px}.tet-l{left:0}.tet-r{right:0}
+.tet .tet-wl,.tet .tet-wr{display:none;width:170px;height:116px}.tet-wl{left:44px}.tet-wr{right:44px}
+.tet-roi{position:absolute;top:-16px;width:11px;height:12px;background:url({{asset:tet-canh-dao.svg}}) no-repeat;opacity:.9;animation:tetRoi 9s linear infinite}
+.tet-roi.m{background-image:url({{asset:tet-canh-mai.svg}})}
+@keyframes tetRoi{0%{transform:translate(0,0) rotate(0)}50%{transform:translate(var(--x),92px) rotate(170deg)}100%{transform:translate(0,190px) rotate(350deg)}}
+@media(max-width:389px){.tet-l{left:-10px}.tet-r{right:-10px}}
+@media(max-width:374px){.tet-l{left:-22px}.tet-r{right:-22px}.tet-roi.g{display:none}}
+@media(max-width:344px){.tet-l{left:-40px}.tet-r{right:-40px}.header.tet-on .header-sub{font-size:14px}}
+/* Nhánh vươn ngang chỉ hiện khi chính header đủ rộng (máy tính, điện thoại xoay ngang) */
+@container(min-width:720px){.tet .tet-wl,.tet .tet-wr{display:block}}
+@media(prefers-reduced-motion:reduce){.tet-roi{display:none}}

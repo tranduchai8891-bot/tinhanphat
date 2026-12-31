@@ -1,5 +1,13 @@
 # Nhật ký thay đổi
 
+## v114 — 31/12/2026
+
+- **Header mừng Tết Đinh Mùi 2027**: cành đào bên trái, cành mai bên phải, vài cánh hoa rơi ở hai mép; Công an hiệu, tên ứng dụng và chiều cao header giữ nguyên.
+  - Dòng dưới tên ứng dụng: "Mừng xuân Đinh Mùi 2027"; từ mùng 1 (06/02/2027) là "Chúc mừng năm mới Đinh Mùi 2027"; hết mùng 10 (15/02/2027) tự trở về header cũ, không cần cập nhật.
+  - Máy bật chế độ giảm chuyển động thì không có cánh hoa rơi. Hình nhúng sẵn, dùng được khi không có mạng.
+- **Dòng thông báo chạy** đổi nội dung: đã cập nhật hai bộ luật 2026 tại Thư viện pháp luật; kết quả tra cứu chỉ mang tính tham khảo.
+- Kết quả tính án không đổi.
+
 ## v113 — 30/12/2026
 
 - **Thư viện pháp luật** (nút ở trang Tính án, menu bên trái trên máy tính), dùng được khi không có mạng:
